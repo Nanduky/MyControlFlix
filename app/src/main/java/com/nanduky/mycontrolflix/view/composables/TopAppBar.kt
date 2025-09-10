@@ -1,0 +1,87 @@
+package com.nanduky.mycontrolflix.view.composables
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import com.nanduky.mycontrolflix.R
+import com.nanduky.mycontrolflix.ui.theme.SetStatusBarColor
+import com.nanduky.mycontrolflix.view.core.navigation.SettingsObj
+
+
+/*
+ * Autor: Fernando Piñón (nanduky)
+ * Archivo: TopAppBar
+ * Fecha de creación: ???
+ * Composable para la barra de navegación superior
+ */
+
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+// Barra de navegación superior
+fun MyTopAppBar(
+    modifier: Modifier = Modifier,
+    navController: NavController,
+    onNavSelected: () -> Unit,
+    onOpenSettings: () -> Unit,
+    expandedSettings: Boolean,
+    onDismissSettings: () -> Unit,
+) {
+
+
+    // Variable que contendrá los colores de MaterialTheme
+    val myColors = MaterialTheme.colorScheme
+
+    SetStatusBarColor(color = myColors.background, darkIcons = false)
+
+    TopAppBar(
+        title = { Text(stringResource(R.string.title)) },
+        navigationIcon = {
+            Icon(
+                painter = painterResource(R.drawable.ic_menu),
+                contentDescription = stringResource(R.string.menu),
+                tint = myColors.onBackground,
+                modifier = modifier
+                    .clickable { onNavSelected() }
+                    .padding(start = 16.dp, end = 16.dp)
+            )
+        },
+        actions = {
+            Box{
+                Icon(
+                    painter = painterResource(R.drawable.ic_options),
+                    contentDescription = stringResource(R.string.settings),
+                    tint = myColors.onBackground,
+                    modifier = modifier
+                        .clickable { onOpenSettings() }
+                        .padding(end = 16.dp)
+                )
+
+                MyDropDownMenu(
+                    modifier = modifier,
+                    expandedSettings = expandedSettings,
+                    onDismiss = { onDismissSettings() },
+                    navigateToSettings = {
+                        navController.navigate(SettingsObj)
+                    }
+                )
+            }
+        },
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = myColors.secondary,
+            titleContentColor = myColors.onBackground
+        )
+    )
+}

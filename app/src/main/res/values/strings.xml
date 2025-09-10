@@ -1,0 +1,100 @@
+<resources>
+    <string name="app_name">MyControlFlix</string>
+
+    //Home.kt
+    <string name="date">Fecha</string>
+    <string name="select_today">Selecciona hoy</string>
+    <string name="other_day">Otro día</string>
+    <string name="selected_date">Selecciona fecha</string>
+    <string name="no">No</string>
+    <string name="yes">Si</string>
+    <string name="adr">ADR</string>
+    <string name="other_activities">Otras actividades</string>
+    <string name="working_hours">Horas de trabajo</string>
+    <string name="hour_start">Hora inicio</string>
+    <string name="hours_zero">00:00</string>
+    <string name="hour_end">Hora final</string>
+    <string name="total_hours">Total horas:</string>
+    <string name="diets">Dietas</string>
+    <string name="breakfast">Desayuno</string>
+    <string name="select">Selecciona</string>
+    <string name="diets_zero">00,00</string>
+    <string name="lunch">Comida</string>
+    <string name="dinner">Cena</string>
+    <string name="sleep">Dormir</string>
+    <string name="total_diets">Total dietas:</string>
+    <string name="save">Guardar</string>
+    <string name="clean">Limpiar</string>
+
+    //TopAppBar.kt
+    <string name="title">Control Flix</string>
+    <string name="menu">Menu</string>
+    <string name="settings">Ajustes</string>
+
+    //ModalDrawer.kt
+    <string name="home">Inicio</string>
+    <string name="document">Hoja Mensual</string>
+    <string name="archive">Archivo</string>
+
+    // MyDialogs.kt
+    <string name="select_start_time">Selecciona la hora de inicio</string>
+    <string name="select_end_time">Selecciona la hora final</string>
+    <string name="cancel">Cancelar</string>
+    <string name="confirm">Confirmar</string>
+
+    // OthersActivityScreen.kt
+    <string name="vacaciones">Vacaciones</string>
+    <string name="baja">Baja</string>
+    <string name="asuntos_propios">Asuntos Propios</string>
+    <string name="festivo">Festivo</string>
+    <string name="sanciones">Sanciones</string>
+    <string name="fin_de_semana">Fin de semana</string>
+    <string name="others">Otros</string>
+
+    // Buttons.kt
+    <string name="icon_home">Icon home</string>
+    <string name="close">Cerrar el menú lateral</string>
+
+    // ModalDrawer.kt
+    <string name="control_horario">Control horario y dietas</string>
+    <string name="trabajadores_flix">Trabajadores de Transportes Flix</string>
+    <string name="flix">Flix</string>
+
+    // SelectedDietsScreen.kt
+    <string name="Selec_tipe_diet">SELECCIONA UN TIPO DE DIETA</string>
+    <string name="diet_place">PLAZA</string>
+    <string name="diet_nacional">NACIONAL</string>
+    <string name="diet_adr">ADR</string>
+    <string name="diet_tir">TIR</string>
+    <string name="diet_italia">ITALIA</string>
+    <string name="diet_alemania">ALEMANIA</string>
+    <string name="delete_diet">BORRAR DIETA</string>
+
+    // MyToasts.kt
+    <string name="press_again_to_exit">Presiona de nuevo para salir</string>
+
+    // PlantillaDietas.kt
+    <string name="obj_lunch">Comida</string>
+    <string name="obj_dinner">Cena</string>
+    <string name="obj_sleep">Dormir</string>
+    <string name="obj_breakfast">Desayuno</string>
+
+    <string name="obj_place">Dieta Plaza</string>
+    <string name="obj_nacional">Dieta Nacional</string>
+    <string name="obj_adr">Dieta ADR</string>
+    <string name="obj_tir">Dieta TIR</string>
+    <string name="obj_italiana">Dieta Italiana</string>
+    <string name="obj_alemana">Dieta Alemana</string>
+
+    <string name="obj_normal">Normal</string>
+    <string name="obj_with_adr">Con ADR</string>
+
+    // NavigationBar
+    <string name="back">Atrás</string>
+    <string name="start">Inicio</string>
+    <string name="go_back">Volver atrás</string>
+    <string name="go_to_home">" Ir a inicio"</string>
+    <string name="Diets_by_years">Dietas por años</string>
+
+
+</resources>

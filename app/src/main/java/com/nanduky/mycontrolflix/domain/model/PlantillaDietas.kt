@@ -1,0 +1,31 @@
+package com.nanduky.mycontrolflix.domain.model
+
+/*
+ * Autor: Fernando Piñón (nanduky)
+ * Archivo: PlantillaDietas
+ * Fecha de creación: 27/08/2025 a las 13:58
+ * Variable que contiene un plantilla de como
+ * se distribuyen las dietas según el tipo
+ */
+
+
+// Plantilla de dietas y sus conceptos --> capa domain
+object PlantillaDietas {
+    private val listaCompleta: List<EnumDietaDetalle> = listOf(
+        EnumDietaDetalle.COMIDA,
+        EnumDietaDetalle.CENA,
+        EnumDietaDetalle.DORMIR,
+        EnumDietaDetalle.DESAYUNO // Desayuno
+    )
+
+    val plantillaDietas: Map<EnumDietaGeneral, List<EnumDietaDetalle>> = mapOf(
+        EnumDietaGeneral.PLAZA to listOf(EnumDietaDetalle.NORMAL, EnumDietaDetalle.CON_ADR),
+        EnumDietaGeneral.NACIONAL to listaCompleta,
+        EnumDietaGeneral.ADR to listaCompleta,
+        EnumDietaGeneral.TIR to listaCompleta,
+        EnumDietaGeneral.ITALIANA to listaCompleta,
+        EnumDietaGeneral.ALEMANA to listaCompleta,
+    )
+
+}
+
