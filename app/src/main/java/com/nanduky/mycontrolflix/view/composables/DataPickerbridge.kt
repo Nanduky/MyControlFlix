@@ -5,7 +5,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import java.util.Locale
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -18,7 +17,7 @@ import java.util.Locale
 fun DataPickerBridge(onDateChange: (day: Int, month: Int, year: Int) -> Unit) {
 
     // Variable para el estado del diálogo de selección de fecha
-    var showDateDialog by remember{ mutableStateOf(false) }
+    var showDateDialog by remember { mutableStateOf(false) }
 
     ButtonOtherDay { showDateDialog = true }
 
@@ -27,7 +26,7 @@ fun DataPickerBridge(onDateChange: (day: Int, month: Int, year: Int) -> Unit) {
             showDialog = true,
             onDismiss = { showDateDialog = false },
             onDateSelected = { day, month, year ->
-                onDateChange(day,month,year)
+                onDateChange(day, month, year)
                 showDateDialog = false
             }
         )

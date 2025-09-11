@@ -19,10 +19,6 @@ val MyBrushDark = Brush.linearGradient(
     listOf(Color.Yellow, Color.Red, Color.Green, Color.Red, Color.Yellow)
 )
 
-val MyBrushLight = Brush.linearGradient(
-    listOf(Color.Cyan, Color.Magenta, Color.Blue, Color.Magenta, Color.Cyan)
-)
-
 @Composable
 fun dynamicBrush(): Brush {
     val isDark = isSystemInDarkTheme()

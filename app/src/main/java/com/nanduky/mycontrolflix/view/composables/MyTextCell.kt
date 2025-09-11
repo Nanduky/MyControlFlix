@@ -1,8 +1,5 @@
 package com.nanduky.mycontrolflix.view.composables
 
-import android.R.attr.fontWeight
-import android.R.attr.text
-import android.R.attr.textColor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.fillMaxWidth
