@@ -5,13 +5,13 @@ import java.util.Locale
 
 /**
  * Autor: Fernando Piñón
- * Archivo: Calculator
+ * Archivo: UseCaseHorasCalculator.kt
  * Fecha de creación: 23/07/2025 a las 15:48
  * Función que calcula las horas trabajadas
  */
 
 
-fun calcularHoras(
+fun calcularTotalMinutosTrabajados(
     horaInicio: Int?,
     minutoInicio: Int?,
     horaFin: Int?,
@@ -39,7 +39,7 @@ fun formatHorasTrabajadas(
     minutoFin: Int?,
     default: String = "00:00"
 ): String {
-    val totalMinutos = calcularHoras(horaInicio, minutoInicio, horaFin, minutoFin)
+    val totalMinutos = calcularTotalMinutosTrabajados(horaInicio, minutoInicio, horaFin, minutoFin)
     return totalMinutos?.let {
         val h = it / 60
         val m = it % 60

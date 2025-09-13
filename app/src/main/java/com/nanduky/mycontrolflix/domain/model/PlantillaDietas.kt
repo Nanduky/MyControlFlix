@@ -6,6 +6,8 @@ package com.nanduky.mycontrolflix.domain.model
  * Fecha de creación: 27/08/2025 a las 13:58
  * Variable que contiene un plantilla de como
  * se distribuyen las dietas según el tipo
+ *
+ * Revisado
  */
 
 
@@ -28,4 +30,3 @@ object PlantillaDietas {
     )
 
 }
-
