@@ -1,7 +1,7 @@
 package com.nanduky.mycontrolflix.data.mapper
 
 import com.nanduky.mycontrolflix.R
-import com.nanduky.mycontrolflix.data.dataset.desglosePrecioPorAnio
+import com.nanduky.mycontrolflix.data.dataset.defaultDietPricesByYearMap
 import com.nanduky.mycontrolflix.domain.model.DetalleValorizado
 import com.nanduky.mycontrolflix.domain.model.DietaGeneralConDetalle
 import com.nanduky.mycontrolflix.domain.model.DietasPorAnio
@@ -20,13 +20,13 @@ import com.nanduky.mycontrolflix.domain.model.EnumDietaGeneral
 
 // Dieta plaza
 fun obtenerPreciosPlaza(anio: Int): List<Double> {
-    val precio = desglosePrecioPorAnio[anio]
+    val precio = defaultDietPricesByYearMap[anio]
     return listOf(precio?.plaNor ?: 0.0, precio?.plaAdr ?: 0.0)
 }
 
 // Dieta Nacional
 fun obtenerPreciosNacional(anio: Int): List<Double> {
-    val precio = desglosePrecioPorAnio[anio]
+    val precio = defaultDietPricesByYearMap[anio]
     return listOf(
         precio?.nacCom ?: 0.0, precio?.nacCen ?: 0.0,
         precio?.nacDor ?: 0.0, precio?.nacDes ?: 0.0
@@ -35,7 +35,7 @@ fun obtenerPreciosNacional(anio: Int): List<Double> {
 
 // Dieta ADR
 fun obtenerPreciosADR(anio: Int): List<Double> {
-    val precio = desglosePrecioPorAnio[anio]
+    val precio = defaultDietPricesByYearMap[anio]
     return listOf(
         precio?.adrCom ?: 0.0, precio?.adrCen ?: 0.0,
         precio?.adrDor ?: 0.0, precio?.adrDes ?: 0.0
@@ -44,7 +44,7 @@ fun obtenerPreciosADR(anio: Int): List<Double> {
 
 // Dieta TIR
 fun obtenerPreciosTIR(anio: Int): List<Double> {
-    val precio = desglosePrecioPorAnio[anio]
+    val precio = defaultDietPricesByYearMap[anio]
     return listOf(
         precio?.tirCom ?: 0.0, precio?.tirCen ?: 0.0,
         precio?.tirDor ?: 0.0, precio?.tirDes ?: 0.0
@@ -53,7 +53,7 @@ fun obtenerPreciosTIR(anio: Int): List<Double> {
 
 // Dieta Italiana
 fun obtenerPreciosItaliana(anio: Int): List<Double> {
-    val precio = desglosePrecioPorAnio[anio]
+    val precio = defaultDietPricesByYearMap[anio]
     return listOf(
         precio?.itaCom ?: 0.0, precio?.itaCen ?: 0.0,
         precio?.itaDor ?: 0.0, precio?.itaDes ?: 0.0
@@ -62,7 +62,7 @@ fun obtenerPreciosItaliana(anio: Int): List<Double> {
 
 // Dieta Alemana
 fun obtenerPreciosAlemana(anio: Int): List<Double> {
-    val precio = desglosePrecioPorAnio[anio]
+    val precio = defaultDietPricesByYearMap[anio]
     return listOf(
         precio?.aleCom ?: 0.0, precio?.aleCen ?: 0.0,
         precio?.aleDor ?: 0.0, precio?.aleDes ?: 0.0
@@ -102,7 +102,7 @@ fun dietasPorAnio(anio: Int, precios: Map<EnumDietaGeneral, List<Double>>): Diet
 
 // Función que según el año le pone la dieta correspondiente
 fun getPreciosDietas(): List<DietasPorAnio> {
-    return desglosePrecioPorAnio.map { (anio, _) ->
+    return defaultDietPricesByYearMap.map { (anio, _) ->
         dietasPorAnio(
             anio = anio,
             precios = mapOf(

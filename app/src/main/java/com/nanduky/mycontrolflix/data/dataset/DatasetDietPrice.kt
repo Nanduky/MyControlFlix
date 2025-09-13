@@ -4,7 +4,7 @@ import com.nanduky.mycontrolflix.domain.model.DesgloseDetallesDietas
 
 /*
  * Autor: Fernando Piñón (nanduky)
- * Archivo: DesglosePrecioPorAnio
+ * Archivo: DatasetDietPrice
  * Fecha de creación: 27/08/2025 a las 13:12
  * Descripción: Contiene los precios finales de cada dieta por año.
  *
@@ -14,7 +14,7 @@ import com.nanduky.mycontrolflix.domain.model.DesgloseDetallesDietas
 
 
 // Variable que contiene los precios de las dietas por año
-val desglosePrecioPorAnio = mapOf(
+val defaultDietPricesByYearMap = mapOf(
     2023 to DesgloseDetallesDietas(
         plaNor = 11.15, plaAdr = 11.41,
         nacCom = 15.26, nacCen = 15.26, nacDor = 14.36, nacDes = 5.76,

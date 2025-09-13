@@ -5,10 +5,10 @@ import com.nanduky.mycontrolflix.domain.model.DrawerItem
 
 /*
  * Autor: Fernando Piñón (nanduky)
- * Archivo: DrawerItemsList
+ * Archivo: DataDrawerMenu
  * Fecha de creación: 27/08/2025 a las 16:46
  *
- *
+ *Revisado
  */
 
 
