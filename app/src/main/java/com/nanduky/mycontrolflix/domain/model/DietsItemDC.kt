@@ -5,6 +5,8 @@ package com.nanduky.mycontrolflix.domain.model
  * Archivo: DietsItemDC
  * Fecha de creación: 12/08/2025 a las 7:55
  * Clase de datos para las dietas
+ *
+ * Revisado
  */
 
 // Representa un concepto dentro de una dieta (Por ejemplo: Comida, Cena, Dormir...)

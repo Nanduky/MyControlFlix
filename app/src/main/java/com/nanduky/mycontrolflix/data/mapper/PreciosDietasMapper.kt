@@ -13,6 +13,8 @@ import com.nanduky.mycontrolflix.domain.model.EnumDietaGeneral
  * Archivo: PreciosDietasMapper
  * Fecha de creación: 27/08/2025 a las 13:34
  * Contiene las funciones para obtener los precios de las dietas por año.
+ *
+ * Revisado
  */
 
 
@@ -115,4 +117,29 @@ fun getPreciosDietas(): List<DietasPorAnio> {
     }
 }
 
+/*
 
+Por ejemplo, si un DietViewModel necesita obtener todas las DietasPorAnio para mostrarlas en una
+pantalla de resumen o para que el usuario seleccione una:Kotlin// Dentro de un DietViewModel
+import com.nanduky.mycontrolflix.data.mapper.getPreciosDietas // Importar la función del mapper
+
+class DietViewModel : ViewModel() {
+    private val _allYearlyDiets = MutableStateFlow<List<DietasPorAnio>>(emptyList())
+    val allYearlyDiets: StateFlow<List<DietasPorAnio>> = _allYearlyDiets.asStateFlow()
+
+    init {
+        loadAllDiets()
+    }
+
+    private fun loadAllDiets() {
+        viewModelScope.launch {
+            // El ViewModel USA la función del mapper
+            val dietsData = getPreciosDietas()
+            _allYearlyDiets.value = dietsData
+        }
+    }
+}
+
+
+
+* */

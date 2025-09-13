@@ -2,10 +2,12 @@ package com.nanduky.mycontrolflix.domain.model
 
 /*
  * Autor: Fernando Piñón (nanduky)
- * Archivo: DesgloseTipoDietas
+ * Archivo: DesgloseDetallesDietas
  * Fecha de creación: 27/08/2025 a las 12:53
  * data class con las variables de los precios de
  * las dietas
+ *
+ * Revisado
  */
 
 // Clase que contiene las variables de precios de las dietas

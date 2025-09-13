@@ -34,7 +34,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.nanduky.mycontrolflix.R
-import com.nanduky.mycontrolflix.domain.model.DrawerItemsList
+import com.nanduky.mycontrolflix.data.dataset.DefaultDrawerItems
 import kotlinx.coroutines.launch
 
 /**
@@ -96,7 +96,7 @@ fun DrawerHeader() {
 fun DrawerContent(selectedIndex: Int, onItemSelected: (index: Int) -> Unit) {
 
     // Lista de los elementos que se mostrarán en el menú lateral
-    val myItems = DrawerItemsList.items
+    val myItems = DefaultDrawerItems.mainMenuItems
 
     // Variable que contendrá los colores de MaterialTheme
     val myColors = MaterialTheme.colorScheme
