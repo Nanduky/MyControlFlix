@@ -6,7 +6,7 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nanduky.mycontrolflix.R
-import com.nanduky.mycontrolflix.domain.usecase.formatHorasTrabajadas
+import com.nanduky.mycontrolflix.domain.usecase.UseCaseHorasCalculator
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -24,7 +24,7 @@ import java.util.Locale
  */
 
 
-class HomeViewModel(private val application: Application) : ViewModel() {
+class HomeViewModel(private val application: Application, private val horasCalculator: UseCaseHorasCalculator) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
         HomeUiState(
@@ -83,7 +83,7 @@ class HomeViewModel(private val application: Application) : ViewModel() {
 
     //Función para calcular el tiempo de trabajo formateado
     private fun calcularTotalTime(startTime: TimeSelected?, endTime: TimeSelected?): String {
-        return formatHorasTrabajadas(
+        return horasCalculator.formatHorasTrabajadas(
             startTime?.hour,
             startTime?.minute,
             endTime?.hour,
