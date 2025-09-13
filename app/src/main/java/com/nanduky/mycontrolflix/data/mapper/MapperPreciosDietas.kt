@@ -10,7 +10,7 @@ import com.nanduky.mycontrolflix.domain.model.EnumDietaGeneral
 
 /*
  * Autor: Fernando Piñón (nanduky)
- * Archivo: PreciosDietasMapper
+ * Archivo: MapperPreciosDietas
  * Fecha de creación: 27/08/2025 a las 13:34
  * Contiene las funciones para obtener los precios de las dietas por año.
  *
