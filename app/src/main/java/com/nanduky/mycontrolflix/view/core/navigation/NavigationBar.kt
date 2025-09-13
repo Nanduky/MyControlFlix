@@ -53,7 +53,6 @@ fun MyNavigationBarDietasPreview() {
     MyNavigationBarDietas(navController = fakeNavController)
 }
 
-
 @Composable
 fun MyNavigationBarDietas(navController: NavController) {
     // Strings para la barra de navegación
@@ -64,8 +63,8 @@ fun MyNavigationBarDietas(navController: NavController) {
 
     // Listado con los elementos de la barra de navegación
     val itemsList = listOf(
-        NavItemDietas(back, painterResource(R.drawable.ic_close), title = goBack),
-        NavItemDietas(start, painterResource(R.drawable.ic_home), title = goToHome)
+        NavItemDietas(back, R.drawable.ic_close, title = goBack),
+        NavItemDietas(start, R.drawable.ic_home, title = goToHome)
     )
     // Variable para el index del elemento seleccionado
     var selectedItemIndex by remember { mutableIntStateOf(0) }
@@ -98,7 +97,7 @@ fun RowScope.ControlFlixItems(
     NavigationBarItem(
         selected = isSelected,
         onClick = onClick,
-        icon = { Icon(painter = navItemDietas.icon, contentDescription = navItemDietas.title) },
+        icon = { Icon(painter = painterResource(id = navItemDietas.iconResId) , contentDescription = navItemDietas.title) },
         label = { Text(navItemDietas.name) },
         colors = NavigationBarItemDefaults.colors(
             selectedIconColor = MaterialTheme.colorScheme.onPrimary,

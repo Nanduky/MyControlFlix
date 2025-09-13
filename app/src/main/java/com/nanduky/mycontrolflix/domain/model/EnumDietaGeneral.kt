@@ -5,6 +5,8 @@ package com.nanduky.mycontrolflix.domain.model
  * Archivo: EnumDietaGeneral
  * Fecha de creación: 07/09/2025 a las 22:47
  * Enumeración con los tipos de dietas principales
+ *
+ * Revisado
  */
 
 enum class EnumDietaGeneral {
