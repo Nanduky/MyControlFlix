@@ -33,6 +33,8 @@ import kotlinx.coroutines.launch
  * Archivo: Buttons
  * Fecha de creación: 26/07/2025 a las 23:48
  * Archivo que contiene los botones como el FAB
+ *
+ * Revisado
  */
 
 
@@ -57,7 +59,6 @@ fun MyBoxButtonBig(text: String) {
         color = MaterialTheme.colorScheme.onPrimary,
         fontSize = 20.sp
     )
-
 }
 
 // Estilo Box botones normales
@@ -144,8 +145,8 @@ fun MyFABDrawer(drawerState: DrawerState, modifier: Modifier = Modifier) {
 
 }
 
-@Composable
+//@Composable
 // Botón que limpia el form
-fun MyButtonClean(modifier: Modifier = Modifier) {
-
-}
+//fun MyButtonClean(modifier: Modifier = Modifier) {
+//
+//}

@@ -60,3 +60,7 @@
 
     # Secrets (like API keys, if you put them in a gradle.properties not versioned)
     # gradle.properties # Only if you have secrets here and don't want to version it
+
+    # Otro archivos
+    .idea\deploymentTargetSelector.xml
+    .idea\deviceManager.xml

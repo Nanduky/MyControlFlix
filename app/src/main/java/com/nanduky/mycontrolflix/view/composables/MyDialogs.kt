@@ -2,6 +2,7 @@
 
 package com.nanduky.mycontrolflix.view.composables
 
+import android.content.res.Configuration
 import android.icu.util.Calendar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -29,10 +30,13 @@ import androidx.compose.material3.TimePickerLayoutType
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -53,22 +57,37 @@ import com.nanduky.mycontrolflix.R
 // Diálogo de selección de fecha para otros Días
 @Composable
 fun MyDateDialog(
-    showDialog: Boolean,
     onDismiss: () -> Unit,
     onDateSelected: (Int, Int, Int) -> Unit
 ) {
 
+    // Capturar la orientación de la pantalla
+    val configuration = LocalConfiguration.current
+
     // Variable que contendrá los colores de MaterialTheme
     val myColors = MaterialTheme.colorScheme
 
-    if (showDialog) {
-        val calendar = Calendar.getInstance().apply {
-            add(Calendar.DAY_OF_YEAR, -1)
+    // Determina el modo de visualización basado en la orientación
+    val currentDisplayMode =
+        if (configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+            DisplayMode.Input
+        } else {
+            DisplayMode.Picker
         }
 
+    key (currentDisplayMode) {
+        val initialCalendar = remember {
+            Calendar.getInstance().apply {
+                add(
+                    Calendar.DAY_OF_YEAR, -1
+                )
+            }
+        }
+
+
         val datePickerState = rememberDatePickerState(
-            initialSelectedDateMillis = calendar.timeInMillis,
-            initialDisplayMode = DisplayMode.Picker
+            initialSelectedDateMillis = initialCalendar.timeInMillis,
+            initialDisplayMode = currentDisplayMode
         )
 
         DatePickerDialog(

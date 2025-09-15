@@ -1,27 +1,34 @@
 package com.nanduky.mycontrolflix.ui.theme
 
-import androidx.activity.compose.LocalActivity
+import android.app.Activity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import androidx.core.view.WindowCompat
+import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowInsetsControllerCompat
 
+/*
+controlar si los iconos de la barra de estado (hora, batería, etc.) deben ser oscuros o claros.
+
+Revisado
+ */
+
 @Suppress("DEPRECATION")
+
 @Composable
+
 fun SetStatusBarColor(color: Color, darkIcons: Boolean) {
-    val activity = LocalActivity.current
-
+    // Usa LocalView.current para obtener el contexto de la vista actual,
+    // lo que es más seguro para WindowInsetsControllerCompat
+    val view = LocalView.current
     SideEffect {
-        if (activity != null) {
-            val window = activity.window
-            WindowCompat.setDecorFitsSystemWindows(window, false) // optional
-            window.statusBarColor = color.toArgb()
-
-            WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars =
-                darkIcons
+        val window = (view.context as? Activity)?.window
+        window?.let {
+            // Solo establece el color y el estilo de los iconos
+            it.statusBarColor = color.toArgb()
+            WindowInsetsControllerCompat(it, view).isAppearanceLightStatusBars = darkIcons
         }
     }
-}
 
+}

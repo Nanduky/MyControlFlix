@@ -23,6 +23,8 @@ import com.nanduky.mycontrolflix.view.composables.MyTextCell
  * Archivo: MostrarDietasPorAnio
  * Fecha de creación: 28/08/2025 a las 11:27
  * Contenedor para mostrar los precios de las dietas
+ *
+ * Revisado
  */
 
 
