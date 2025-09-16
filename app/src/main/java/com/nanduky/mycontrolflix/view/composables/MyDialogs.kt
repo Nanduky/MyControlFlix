@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.nanduky.mycontrolflix.R
+import com.nanduky.mycontrolflix.view.utils.dynamicBrush
 
 /**
  * Autor: Fernando Piñón

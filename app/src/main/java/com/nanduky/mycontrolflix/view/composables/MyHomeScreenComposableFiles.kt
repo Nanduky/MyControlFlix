@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.view.screens.home.ADRState
+import com.nanduky.mycontrolflix.view.utils.dynamicBrush
 
 /*
  * Autor: Fernando Piñón (nanduky)

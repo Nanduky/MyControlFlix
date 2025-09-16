@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
+import com.nanduky.mycontrolflix.view.utils.dynamicBrush
 
 /*
  * Autor: Fernando Piñón (nanduky)

@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.view.core.navigation.Home
+import com.nanduky.mycontrolflix.view.utils.dynamicBrush
 import kotlinx.coroutines.launch
 
 /*

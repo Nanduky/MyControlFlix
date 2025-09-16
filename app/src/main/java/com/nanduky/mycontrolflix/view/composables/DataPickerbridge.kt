@@ -11,6 +11,8 @@ import androidx.compose.runtime.setValue
  * Archivo: DataPickerbridge
  * Fecha de creación: 29/08/2025 a las 11:39
  * composable que actúa de “puente” entre HomeScreen y MyDateDialog.
+ *
+ * Revisado
  */
 
 @Composable

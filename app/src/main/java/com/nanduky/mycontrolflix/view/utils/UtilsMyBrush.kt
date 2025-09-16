@@ -1,4 +1,4 @@
-package com.nanduky.mycontrolflix.view.composables
+package com.nanduky.mycontrolflix.view.utils
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
@@ -11,6 +11,8 @@ import androidx.compose.ui.graphics.SolidColor
  * Archivo: MyBrush
  * Fecha de creación: 28/08/2025 a las 12:36
  * Borde personalizado
+ *
+ * Revisado
  */
 
 
