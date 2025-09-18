@@ -8,7 +8,7 @@ import androidx.compose.ui.graphics.SolidColor
 
 /*
  * Autor: Fernando Piñón (nanduky)
- * Archivo: MyBrush
+ * Archivo: UtilsMyBrush.kt
  * Fecha de creación: 28/08/2025 a las 12:36
  * Borde personalizado
  *
@@ -17,7 +17,7 @@ import androidx.compose.ui.graphics.SolidColor
 
 
 // Estilo del border de varios colores
-val MyBrushDark = Brush.linearGradient(
+private val MyBrushDark = Brush.linearGradient(
     listOf(Color.Yellow, Color.Red, Color.Green, Color.Red, Color.Yellow)
 )
 

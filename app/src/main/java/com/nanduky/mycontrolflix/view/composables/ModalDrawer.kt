@@ -42,13 +42,15 @@ import kotlinx.coroutines.launch
  * Archivo: ModalDrawer
  * Fecha de creación: 09/07/2025 a las 23:33
  * Para hacer el menú lateral deslizante
+ *
+ * Revisado
  */
 
 
 /******************************* CABECERA DEL MENU LATERAL ****************************************/
 
 @Composable
-fun DrawerHeader() {
+private fun DrawerHeader() {
     // Variable que contendrá los colores de MaterialTheme
     val myColors = MaterialTheme.colorScheme
     // Cabecera del menú lateral (logo, título y subtítulo)
@@ -93,7 +95,7 @@ fun DrawerHeader() {
 
 
 @Composable
-fun DrawerContent(selectedIndex: Int, onItemSelected: (index: Int) -> Unit) {
+private fun DrawerContent(selectedIndex: Int, onItemSelected: (index: Int) -> Unit) {
 
     // Lista de los elementos que se mostrarán en el menú lateral
     val myItems = DefaultDrawerItems.mainMenuItems

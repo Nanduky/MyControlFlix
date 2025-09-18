@@ -17,6 +17,8 @@ import androidx.compose.ui.unit.dp
  * Archivo: MySpacer
  * Fecha de creación: 28/08/2025 a las 12:33
  * Spacer personalizado
+ *
+ * Revisado
  */
 
 

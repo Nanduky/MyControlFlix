@@ -11,9 +11,11 @@ import kotlinx.coroutines.delay
 
 /*
  * Autor: Fernando Piñón (nanduky)
- * Archivo: MyToasts
+ * Archivo: BackPressHandler.kt
  * Fecha de creación: 02/08/2025 a las 18:50
  * Archivo donde iran los mensajes Toast
+ *
+ * Revisado
  */
 
 @Composable

@@ -33,6 +33,8 @@ import com.nanduky.mycontrolflix.view.utils.dynamicBrush
  * Archivo: MyHomeScreenComposableFiles
  * Fecha de creación: 05/08/2025 a las 21:24
  * Archivo que contendrá los composable de la pantalla HomesScreen.kt
+ *
+ * Revisado
  */
 
 

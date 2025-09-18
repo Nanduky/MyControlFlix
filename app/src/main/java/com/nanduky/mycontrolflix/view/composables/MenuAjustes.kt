@@ -22,6 +22,8 @@ import com.nanduky.mycontrolflix.view.utils.dynamicBrush
  * Archivo: MenuAjustes
  * Fecha de creación: 04/09/2025 a las 15:11
  * Composable que muestra los ajustes del menú.(tres puntitos)
+ *
+ * Revisado
  */
 
 @Composable

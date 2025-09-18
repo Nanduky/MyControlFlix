@@ -23,6 +23,8 @@ import androidx.compose.ui.unit.sp
  * Archivo: MyTextCell
  * Fecha de creación: 28/08/2025 a las 9:17
  * Composable para las celdas de texto personalizados
+ *
+ * Revisado
  */
 
 

@@ -58,7 +58,7 @@ fun NavigationWrapper(navController: NavHostController) {
 
         // Composable de la pantalla  de ajustes
         composable<SettingsObj> {
-            MySettingScreen(navController = navController)
+            MySettingScreen(/*navController = navController*/)
         }
 
 
