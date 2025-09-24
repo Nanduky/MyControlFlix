@@ -30,6 +30,7 @@ import kotlinx.serialization.Serializable
 // Vista para las dietas por año DietsAniosScreen.kt
 @Serializable object DrawerDietsAnios
 
+/*
 
 
 // Vista para las dietas para saver los precios
@@ -38,4 +39,5 @@ import kotlinx.serialization.Serializable
 // Vista para las seleccionar la dieta correspondiente
 @Serializable object SelectedDiet
 
+*/
 
