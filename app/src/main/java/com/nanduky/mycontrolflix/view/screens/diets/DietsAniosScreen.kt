@@ -23,7 +23,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.nanduky.mycontrolflix.R
-import com.nanduky.mycontrolflix.domain.model.DietasPorAnio
 import com.nanduky.mycontrolflix.view.composables.MyBoxButtonNormal
 import com.nanduky.mycontrolflix.view.composables.MyFABHome
 import com.nanduky.mycontrolflix.view.composables.MyTextCell
@@ -39,13 +38,13 @@ import com.nanduky.mycontrolflix.view.composables.MyTextCell
 @Composable
 fun DietasAniosList(
     dietsAniosViewModel: DietsAniosViewModel = viewModel(),
-    dietaPorAnioList: List<DietasPorAnio>,
+//    dietaPorAnioList: List<DietasPorAnio>,
     navController: NavController,
     onClickAnio: (Int) -> Unit
 ) {
 
     // Acceder al viewModel
-    val uiState = dietsAniosViewModel.uiState.collectAsStateWithLifecycle()
+    val uiState by dietsAniosViewModel.uiState.collectAsStateWithLifecycle()
     // Variable que contendrá los colores de MaterialTheme
     val myColors = MaterialTheme.colorScheme
 
@@ -72,7 +71,7 @@ fun DietasAniosList(
 
 
             // Invertimos la lista para mostrar del año más reciente al más antiguo
-            items(items =    dietaPorAnioList.asReversed()) { item ->
+            items(items = uiState.newListDietsAnio.asReversed()) { item ->
                 Box(
                     modifier = Modifier
                         .padding(vertical = 4.dp, horizontal = 8.dp)

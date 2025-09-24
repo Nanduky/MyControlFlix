@@ -64,17 +64,12 @@ fun NavigationWrapper(navController: NavHostController) {
         }
 
 
-
         // composable de la pantalla de los años en los que hay dietas
-        composable<DrawerDietsAnios> { navBackStackEntry ->
+        composable<DrawerDietsAnios> {
             DietasAniosList(
                 navController = navController,
-                dietaPorAnioList = getPreciosDietas(),
                 onClickAnio = { anio ->
-                    val rutasSisponibles = getPreciosDietas().map { it.anio }
-                    if (anio in rutasSisponibles) {
-                        navController.navigate(("diets/$anio"))
-                    }
+                    navController.navigate(("diets/$anio"))
                 }
             )
         }

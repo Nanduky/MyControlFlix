@@ -1,32 +1,68 @@
 package com.nanduky.mycontrolflix.view.screens.diets
 
-import android.util.Log.i
+
 import androidx.lifecycle.ViewModel
-import androidx.room.util.copy
+import androidx.lifecycle.viewModelScope
+import com.nanduky.mycontrolflix.data.mapper.getPreciosDietas
 import com.nanduky.mycontrolflix.domain.model.DietasPorAnio
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 /*
  * Autor: Fernando Piñón (nanduky)
  * Archivo: DietsAniosViewModel
  * Fecha de creación: 24/09/2025 a las 17:42
+ *
+ * ViewModel para las dietas
  */
 
-class DietsAniosViewModel: ViewModel()  {
+class DietsAniosViewModel : ViewModel() {
 
- private val _uiState = MutableStateFlow(DietsAniosViewModel())
-  val uiState: StateFlow<DietsAniosViewModel> = _uiState
+    private val _uiState = MutableStateFlow(DietsAniosUiState())
+    val uiState: StateFlow<DietsAniosUiState> = _uiState
 
- fun onAnioSelected(listAnios: List<DietsAniosViewModel>) {
-//   _uiState.update {it ->
-//       it.copy(newListDietsAnio = listAnios)
-   }
- }
+    // Llama a cargar los datos cuanado el ViewModel es creado
+    init {
+        cargarListaDeAnios()
+    }
+
+    private fun cargarListaDeAnios() {
+        viewModelScope.launch {
+            // 1. Indicar que estamos cargando (opcional pero bueno para UI)
+            _uiState.update { currentState ->
+                currentState.copy(isLoading = true)
+            }
+            try {
+                // 2. Obtener los datos (esta es la llamada clave)
+                val aniosDesdeFuenteDeDatos = getPreciosDietas()
+
+                // 3. Actualizar el estado con los datos cargados y poner isLoading a false
+                _uiState.update { currentState ->
+                    currentState.copy(
+                        newListDietsAnio = aniosDesdeFuenteDeDatos,
+                        isLoading = false,
+                        error = null // Limpiar errores previos si la carga fue exitosa
+                    )
+                }
+            } catch (e: Exception) {
+                // 4. Si falla, actualizar el estado con el error y poner isLoading a false
+                _uiState.update { currentState ->
+                    currentState.copy(
+                        isLoading = false,
+                        error = e.message ?: "Error al cargar los años"
+                    )
+                }
+            }
+        }
+    }
 
 
+}
 
 data class DietsAniosUiState(
- val newListDietsAnio: List<DietasPorAnio> = emptyList()
+    val newListDietsAnio: List<DietasPorAnio> = emptyList(),
+    val isLoading: Boolean = false,
+    val error: String? = null
 )
