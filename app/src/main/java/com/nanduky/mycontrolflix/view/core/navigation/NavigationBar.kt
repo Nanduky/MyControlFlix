@@ -26,6 +26,9 @@ import com.nanduky.mycontrolflix.domain.model.NavItemDietas
  * Fecha de creación: 24/08/2025 a las 19:19
  * Para la barra de navegación de la zona de 
  * abajo  de la pantalla con los precios de las dietas
+ *
+ * Revisado pero no me ha quedado claro, Si en el futuro se crea un dietsViewModel
+ * volver a revisar para refactorizar el código
  */
 
 

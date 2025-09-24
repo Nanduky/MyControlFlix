@@ -13,6 +13,10 @@ import java.util.Locale
  * Autor: Fernando Piñón (nanduky)
  * Archivo: TimePickerBridge
  * Fecha de creación: 29/08/2025 a las 12:51
+ *
+ * Composable para el TimePickerBridge o reloj
+ *
+ * Revisado
  */
 
 

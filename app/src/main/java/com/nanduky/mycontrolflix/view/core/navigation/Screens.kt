@@ -7,6 +7,8 @@ import kotlinx.serialization.Serializable
  * Archivo: Screens
  * Fecha de creación: 26/07/2025 a las 9:46
  * Para las pantallas de la aplicación
+ *
+ * Revisado
  */
 
 // Vista principal HomeScreen.kt

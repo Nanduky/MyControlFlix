@@ -21,6 +21,8 @@ import com.nanduky.mycontrolflix.view.screens.settings.MySettingScreen
  * Autor: Fernando Piñón (nanduky)
  * Archivo: NavigationWrapper
  * Fecha de creación: 26/07/2025 a las 9:37
+ *
+ * Revisado
  */
 
 @Composable

@@ -41,7 +41,8 @@ fun DietsScreen(anio: Int, navController: NavController) {
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        bottomBar = { MyNavigationBarDietas(navController = navController) }
+        bottomBar = {
+            MyNavigationBarDietas(navController = navController) }
     ) { innerPadding ->
 
         // Lista completa de los años con dietas ejemplo.[2002, 2023, 2024], busca el año
