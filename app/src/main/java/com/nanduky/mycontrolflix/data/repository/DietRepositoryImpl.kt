@@ -2,6 +2,7 @@ package com.nanduky.mycontrolflix.data.repository
 
 import com.nanduky.mycontrolflix.data.dataset.defaultDietPricesByYearMap
 import com.nanduky.mycontrolflix.data.mapper.obtenerPreciosADR
+import com.nanduky.mycontrolflix.data.mapper.obtenerPreciosAlemana
 import com.nanduky.mycontrolflix.data.mapper.obtenerPreciosItaliana
 import com.nanduky.mycontrolflix.data.mapper.obtenerPreciosNacional
 import com.nanduky.mycontrolflix.data.mapper.obtenerPreciosPlaza
@@ -53,7 +54,7 @@ class DietRepositoryImpl : DietsRepository {
     }
 
     override fun getAlemanaPrices(anio: Int): List<Double> {
-        return obtenerPreciosADR(anio)
+        return obtenerPreciosAlemana(anio)
     }
 
 }
