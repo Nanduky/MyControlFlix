@@ -2,9 +2,11 @@ package com.nanduky.mycontrolflix.view.screens.diets
 
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.nanduky.mycontrolflix.data.mapper.getPreciosDietas
+import com.nanduky.mycontrolflix.data.repository.DietRepositoryImpl
 import com.nanduky.mycontrolflix.domain.model.DietasPorAnio
+import com.nanduky.mycontrolflix.domain.usecase.UseCaseGetDietasPorAnioCompletas
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -18,12 +20,14 @@ import kotlinx.coroutines.launch
  * ViewModel para las dietas
  */
 
-class DietsAniosViewModel : ViewModel() {
+class DietsAniosViewModel(
+    private val getDietasPorAnioCompletas: UseCaseGetDietasPorAnioCompletas
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DietsAniosUiState())
     val uiState: StateFlow<DietsAniosUiState> = _uiState
 
-    // Llama a cargar los datos cuanado el ViewModel es creado
+    // Llama a cargar los datos cuando el ViewModel es creado
     init {
         cargarListaDeAnios()
     }
@@ -36,7 +40,7 @@ class DietsAniosViewModel : ViewModel() {
             }
             try {
                 // 2. Obtener los datos (esta es la llamada clave)
-                val aniosDesdeFuenteDeDatos = getPreciosDietas()
+                val aniosDesdeFuenteDeDatos = getDietasPorAnioCompletas()
 
                 // 3. Actualizar el estado con los datos cargados y poner isLoading a false
                 _uiState.update { currentState ->
@@ -57,8 +61,6 @@ class DietsAniosViewModel : ViewModel() {
             }
         }
     }
-
-
 }
 
 data class DietsAniosUiState(
@@ -66,3 +68,18 @@ data class DietsAniosUiState(
     val isLoading: Boolean = false,
     val error: String? = null
 )
+
+// Crear el Factory para la inyección de dependencias para el viewModel
+class DietsAniosViewModelFactory: ViewModelProvider.Factory{
+    // Creamos las dependencias aquí manualmente por ahora.
+    private val dietsRepository = DietRepositoryImpl()
+    private val getDietasPorAnioCompletas = UseCaseGetDietasPorAnioCompletas(dietsRepository)
+
+    override fun<T :  ViewModel>  create(modelClass: Class<T>): T {
+        if (modelClass.isAssignableFrom(DietsAniosViewModel::class.java)) {
+            @Suppress("UNCHECKED_CAST")
+            return DietsAniosViewModel(getDietasPorAnioCompletas) as T
+        }
+        throw IllegalArgumentException("Unknown ViewModel class")
+    }
+}

@@ -37,7 +37,7 @@ import com.nanduky.mycontrolflix.view.composables.MyTextCell
 
 @Composable
 fun DietasAniosList(
-    dietsAniosViewModel: DietsAniosViewModel = viewModel(),
+    dietsAniosViewModel: DietsAniosViewModel = viewModel(factory = DietsAniosViewModelFactory()),
 //    dietaPorAnioList: List<DietasPorAnio>,
     navController: NavController,
     onClickAnio: (Int) -> Unit
