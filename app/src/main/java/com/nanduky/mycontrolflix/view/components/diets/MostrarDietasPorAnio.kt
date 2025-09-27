@@ -36,6 +36,7 @@ fun MostrarDietasPorAnioPreview() {
     )
 }
 
+
 @Composable
 fun MostrarDietasPorAnio(dietasPorAnio: DietasPorAnio) {
 
@@ -52,14 +53,15 @@ fun MostrarDietasPorAnio(dietasPorAnio: DietasPorAnio) {
         }
 
         // Separador del año
-        item { Spacer(modifier = Modifier.height(height = 42.dp)) }
+        item { // Si no quieres animar este spacer, simplemente no lo envuelvas
+            Spacer(modifier = Modifier.height(height = 42.dp))
+        }
 
         // Cada dieta
         dietasPorAnio.dietas.forEach { dietaDetalleValor ->
             // Nombre de la dieta (ocupa 2 columnas)
-            item(span = { GridItemSpan(2) }) {
-                MyTextCell(text = stringResource(dietaDetalleValor.nombreId))
-            }
+            item(span = { GridItemSpan(2) }
+            ) { MyTextCell(text = stringResource(dietaDetalleValor.nombreId)) }
 
             // Conceptos y precios (cada concepto ocupa una celda)
             dietaDetalleValor.detallesValorizados.forEach { detalleValor ->
@@ -67,7 +69,7 @@ fun MostrarDietasPorAnio(dietasPorAnio: DietasPorAnio) {
                 item {
                     MyTextCell(
                         text = "%.2f €".format(detalleValor.precio),
-                        backgroundColor = MaterialTheme.colorScheme.primary,
+                        backgroundColor = MaterialTheme.colorScheme.primary
                     )
                 }
             }
@@ -77,18 +79,20 @@ fun MostrarDietasPorAnio(dietasPorAnio: DietasPorAnio) {
 
                 // Espacio en blanco antes del total
                 item(span = { GridItemSpan(currentLineSpan = 2) }) {
-                    Spacer(modifier = Modifier.height(height = 6.dp)) // espacio antes del total
+                    Spacer(
+                        modifier = Modifier.height(
+                            height = 6.dp
+                        )
+                    ) /* espacio antes del total */
                 }
                 // El total de la dieta
-                item {
-                    MyTextCell("TOTAL: ")
-                }
-                item {
-                    MyTextCell(" %.2f €".format(dietaDetalleValor.total))
-                }
+                item { MyTextCell("TOTAL: ") }
+                item { MyTextCell(" %.2f €".format(dietaDetalleValor.total)) }
             }
             // Espacio en blanco después de cada dieta
-            item { Spacer(modifier = Modifier.height(height = 50.dp)) }
+            item { // Si no quieres animar este spacer, no lo envuelvas
+                Spacer(modifier = Modifier.height(height = 50.dp))
+            }
         }
     }
 }

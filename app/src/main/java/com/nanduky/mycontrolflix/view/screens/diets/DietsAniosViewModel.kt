@@ -18,6 +18,8 @@ import kotlinx.coroutines.launch
  * Fecha de creación: 24/09/2025 a las 17:42
  *
  * ViewModel para las dietas
+ *
+ * Revisado
  */
 
 class DietsAniosViewModel(

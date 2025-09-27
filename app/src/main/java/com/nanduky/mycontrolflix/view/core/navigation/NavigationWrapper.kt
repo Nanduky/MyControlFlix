@@ -7,7 +7,6 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
-import com.nanduky.mycontrolflix.data.mapper.getPreciosDietas
 import com.nanduky.mycontrolflix.view.screens.archive.ArchiveScreen
 import com.nanduky.mycontrolflix.view.screens.diets.DietasAniosList
 import com.nanduky.mycontrolflix.view.screens.diets.DietsAniosViewModel
@@ -70,9 +69,9 @@ fun NavigationWrapper(navController: NavHostController) {
         // composable de la pantalla de los años en los que hay dietas
         composable<DrawerDietsAnios> {
             // Crear el factory para la inyección de dependencias
-            val factory  = DietsAniosViewModelFactory()
+            val factory = DietsAniosViewModelFactory()
             // Crear el viewModel usando el factory
-            val aniosViewModel : DietsAniosViewModel = viewModel(factory = factory)
+            val aniosViewModel: DietsAniosViewModel = viewModel(factory = factory)
             DietasAniosList(
                 dietsAniosViewModel = aniosViewModel,
                 navController = navController,
@@ -87,11 +86,7 @@ fun NavigationWrapper(navController: NavHostController) {
             route = "diets/{anio}",
             arguments = listOf(navArgument("anio") { type = NavType.IntType })
         ) { navBackStackEntry ->
-            val datosDietas = getPreciosDietas()
-            val anio =
-                navBackStackEntry.arguments?.getInt("anio") ?: datosDietas.maxOfOrNull { it.anio }
-                ?: 2023
-            DietsScreen(anio = anio, navController = navController)
+            DietsScreen(navController = navController)
 
         }
 

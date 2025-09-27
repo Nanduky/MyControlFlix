@@ -32,6 +32,8 @@ import com.nanduky.mycontrolflix.view.composables.MyTextCell
  * Archivo: DietsAniosScreen
  * Fecha de creación: 15/08/2025 a las 9:19
  * Archivo que contiene la vista de los años que hay dietas
+ *
+ * Revisado
  */
 
 

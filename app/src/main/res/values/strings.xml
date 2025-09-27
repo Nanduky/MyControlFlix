@@ -96,5 +96,9 @@
     <string name="go_to_home">" Ir a inicio"</string>
     <string name="Diets_by_years">Dietas por años</string>
 
+    // DietsScreen.kt
+    <string name="error_unknown">Error desconocido</string>
+    <string name="no_data_available">No hay datos disponibles</string>
+
 
 </resources>
