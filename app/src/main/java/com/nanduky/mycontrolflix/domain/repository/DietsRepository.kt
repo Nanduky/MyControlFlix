@@ -9,6 +9,8 @@ import com.nanduky.mycontrolflix.domain.model.EnumDietaGeneral
  * Autor: Fernando Piñón (nanduky)
  * Archivo: DietsRepository.kt
  * Fecha de creación: 25/09/2025 a las 19:32
+ *
+ * Revisado
  */
 
 interface DietsRepository {
@@ -27,7 +29,11 @@ interface DietsRepository {
     fun getItalianaPrices(anio: Int): List<Double>
     fun getAlemanaPrices(anio: Int): List<Double>
 
+    suspend fun getAniosDisponibles(): List<Int>
+
 
 }
+
+
 
 

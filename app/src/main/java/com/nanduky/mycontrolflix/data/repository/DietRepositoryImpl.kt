@@ -19,6 +19,7 @@ import com.nanduky.mycontrolflix.domain.repository.DietsRepository
  * Archivo: DietRepositoryImpl.kt
  * Fecha de creación: 25/09/2025 a las 19:55
  *
+ * Revisado
  */
 
 class DietRepositoryImpl : DietsRepository {
@@ -57,5 +58,11 @@ class DietRepositoryImpl : DietsRepository {
         return obtenerPreciosAlemana(anio)
     }
 
+    override suspend fun getAniosDisponibles(): List<Int> {
+        return getDefaultDietsPricesByYearMap().keys.toList().sortedDescending()
+    }
+
 }
+
+
 

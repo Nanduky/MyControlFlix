@@ -73,20 +73,18 @@ fun DietasAniosList(
 
 
             // Invertimos la lista para mostrar del año más reciente al más antiguo
-            items(items = uiState.newListDietsAnio.asReversed()) { item ->
+            items(items = uiState.newListAnios.asReversed()) { anio ->
                 Box(
                     modifier = Modifier
                         .padding(vertical = 4.dp, horizontal = 8.dp)
-                        .clickable(onClick = { onClickAnio(item.anio) })
+                        .clickable(onClick = { onClickAnio(anio) })
                 ) {
-
-                    MyBoxButtonNormal(text = "Año: ${item.anio}")
+                    MyBoxButtonNormal(text = "Año: $anio")
                 }
             }
         }
     }
 }
-
 
 
 
