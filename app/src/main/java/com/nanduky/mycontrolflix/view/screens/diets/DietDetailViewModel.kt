@@ -6,8 +6,10 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
-import com.nanduky.mycontrolflix.data.mapper.getPreciosDietas
 import com.nanduky.mycontrolflix.domain.model.DietasPorAnio
+import com.nanduky.mycontrolflix.domain.usecase.UseCaseGetDietaPorAnio
+import com.nanduky.mycontrolflix.domain.usecase.UseCaseGetDietaPorAnioImpl
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -23,8 +25,8 @@ import kotlinx.coroutines.launch
 
 // 2. Crea el ViewModel
 class DietDetailViewModel(
-    private val savedStateHandle: SavedStateHandle
-    // private val getDietaPorAnioUseCase: GetDietaPorAnioUseCase // Futura dependencia
+    savedStateHandle: SavedStateHandle,
+    private val useCaseGetDietaPorAnio: UseCaseGetDietaPorAnio
 ) : ViewModel() {
     // 3. Crea el StateFlow para la UI
     private val _uiState = MutableStateFlow(DietDetailUiState())
@@ -58,14 +60,16 @@ class DietDetailViewModel(
                 currentState.copy(isLoading = true, error = null)// Limpiar errores previos
             }
             try {
-                val todasLasDietas = getPreciosDietas()
-                val dietaDelAnio = todasLasDietas.find { it.anio == anio }
-                    ?: todasLasDietas.lastOrNull() // Mantenemos tu lógica de fallback
+
+                val dietaDelAnio = useCaseGetDietaPorAnio(anio)
+                //val todasLasDietas = getPreciosDietas()
+                //val dietaDelAnio = todasLasDietas.find { it.anio == anio }
+                //   ?: todasLasDietas.lastOrNull() // Mantenemos tu lógica de fallback
 
                 _uiState.update { currentState ->
                     currentState.copy(dietaAnual = dietaDelAnio, isLoading = false)
                 }
-                if (dietaDelAnio == null) { // Adicional: si ni siquiera el fallback funcionó
+                if (dietaDelAnio == null && _uiState.value.error == null) { // Adicional: si ni siquiera el fallback funcionó
                     _uiState.update { currentState ->
                         currentState.copy(
                             error = "Error: No se encontraron datos para el año $anio",
@@ -74,6 +78,9 @@ class DietDetailViewModel(
                     }
                 }
             } catch (e: Exception) {
+                if (e is CancellationException) {
+                    throw e
+                }
                 // Manejar cualquier error durante la carga
                 _uiState.update { currentState ->
                     currentState.copy(
@@ -97,16 +104,16 @@ data class DietDetailUiState(
 
 
 // Crear el Factory para la inyección de dependencias para el viewModel
-class DietDetailViewModelFactory(
-//    private val owner: SavedStateRegistryOwner,
-//    private val defaultArgs: Bundle? = null
-) : ViewModelProvider.Factory {
-    // private val getDietaPorAnioUseCase: GetDietaPorAnioUseCase // Para el futuro
+class DietDetailViewModelFactory : ViewModelProvider.Factory {
+    @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
         if (modelClass.isAssignableFrom(DietDetailViewModel::class.java)) {
             val savedStateHandle = extras.createSavedStateHandle()
-            @Suppress("UNCHECKED_CAST")
-            return DietDetailViewModel(savedStateHandle = savedStateHandle) as T
+            val useCaseGetDietaPorAnio = UseCaseGetDietaPorAnioImpl()
+            return DietDetailViewModel(
+                savedStateHandle = savedStateHandle,
+                useCaseGetDietaPorAnio = useCaseGetDietaPorAnio
+            ) as T
 
         }
         throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
