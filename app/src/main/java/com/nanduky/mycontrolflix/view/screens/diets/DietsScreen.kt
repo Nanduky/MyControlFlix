@@ -26,6 +26,8 @@ import com.nanduky.mycontrolflix.view.core.navigation.MyNavigationBarDietas
  * Fecha de creación: 27/07/2025 a las 7:58
  * Archivo que contiene la pantalla de Dietas y
  * la buttonBar en la misma screen
+ *
+ * Revisado
  */
 
 
@@ -73,33 +75,4 @@ fun DietsScreen(navController: NavController) {
     }
 }
 
-/*
 
-@Composable
-fun DietsScreen(anio: Int, navController: NavController) {
-
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        bottomBar = {
-            MyNavigationBarDietas(navController = navController) }
-    ) { innerPadding ->
-
-        // Lista completa de los años con dietas ejemplo.[2002, 2023, 2024], busca el año
-        //seleccionado y devuelve el objeto DietasPorAnio, sino devuelve el último
-        // año con dietas
-        val datos: DietasPorAnio? = getPreciosDietas().find { it.anio == anio }
-            ?: getPreciosDietas().lastOrNull()
-
-        Box(
-            Modifier
-                .background(MaterialTheme.colorScheme.background)
-                .padding(innerPadding)
-        ) {
-            datos?.let {
-                MostrarDietasPorAnio(dietasPorAnio = it)
-            }
-        }
-    }
-}
-
-*/
