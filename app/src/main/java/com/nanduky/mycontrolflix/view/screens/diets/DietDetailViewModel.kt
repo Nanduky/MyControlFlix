@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
+import com.nanduky.mycontrolflix.data.repository.DietasRepositoryImp
 import com.nanduky.mycontrolflix.domain.model.DietasPorAnio
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseGetDietaPorAnio
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseGetDietaPorAnioImpl
@@ -109,11 +110,9 @@ class DietDetailViewModelFactory : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
         if (modelClass.isAssignableFrom(DietDetailViewModel::class.java)) {
             val savedStateHandle = extras.createSavedStateHandle()
-            val useCaseGetDietaPorAnio = UseCaseGetDietaPorAnioImpl()
-            return DietDetailViewModel(
-                savedStateHandle = savedStateHandle,
-                useCaseGetDietaPorAnio = useCaseGetDietaPorAnio
-            ) as T
+            val dietasRepository = DietasRepositoryImp()
+            val getDietasPorAnioUseCase = UseCaseGetDietaPorAnioImpl(dietasRepository)
+            return DietDetailViewModel(savedStateHandle, getDietasPorAnioUseCase) as T
 
         }
         throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
