@@ -1,0 +1,20 @@
+package com.nanduky.mycontrolflix.domain.usecase
+
+import com.nanduky.mycontrolflix.domain.model.DietasPorAnio
+import com.nanduky.mycontrolflix.domain.repository.DietasRepository
+
+/*
+ * Autor: Fernando Piñón (nanduky)
+ * Archivo: UseCaseGetDietaPorAnioImp.kt
+ * Fecha de creación: 28/09/2025 a las 0:31
+ *
+ */
+
+
+class UseCaseGetDietaPorAnioImpl(
+    private val dietasRepository: DietasRepository
+) : UseCaseGetDietaPorAnio {
+    override suspend operator fun invoke(anio: Int): DietasPorAnio? {
+        return dietasRepository.getPreciosDietas(anio)
+    }
+}
