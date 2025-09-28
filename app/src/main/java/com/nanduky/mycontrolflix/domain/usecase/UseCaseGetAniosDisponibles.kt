@@ -1,7 +1,5 @@
 package com.nanduky.mycontrolflix.domain.usecase
 
-import com.nanduky.mycontrolflix.domain.repository.DietsRepository
-
 /*
  * Autor: Fernando Piñón (nanduky)
  * Archivo: UseCaseGetAniosDisponibles.kt
