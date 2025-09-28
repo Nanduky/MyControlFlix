@@ -9,6 +9,7 @@ import com.nanduky.mycontrolflix.domain.model.EnumDietaGeneral
  * Archivo: DataSourceDietLocal.kt
  * Fecha de creación: 28/09/2025 a las 0:46
  *
+ * Revisado
  */
 
 interface DataSourceDietLocal {

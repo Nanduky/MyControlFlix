@@ -1,12 +1,11 @@
 package com.nanduky.mycontrolflix.data.mapper
 
 import com.nanduky.mycontrolflix.R
-import com.nanduky.mycontrolflix.data.dataset.defaultDietPricesByYearMap
 import com.nanduky.mycontrolflix.domain.model.DetalleValorizado
 import com.nanduky.mycontrolflix.domain.model.DietaGeneralConDetalle
 import com.nanduky.mycontrolflix.domain.model.DietasPorAnio
-import com.nanduky.mycontrolflix.domain.model.PlantillaDietas
 import com.nanduky.mycontrolflix.domain.model.EnumDietaGeneral
+import com.nanduky.mycontrolflix.domain.model.PlantillaDietas
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -27,8 +26,10 @@ fun dietasPorAnio(anio: Int, precios: Map<EnumDietaGeneral, List<Double>>): Diet
             ?: error("No se encontró plantilla para el tipo de dieta: $tipoDietaGeneral. Revisa PlantillaDietas.")
 
         if (detallePlantilla.size != valores.size) {
-            error("Discrepancia en el número de conceptos y precios para $tipoDietaGeneral. " +
-            "Plantilla tiene ${detallePlantilla.size} conceptos, pero precios tiene ${valores.size} precios.")
+            error(
+                "Discrepancia en el número de conceptos y precios para $tipoDietaGeneral. " +
+                        "Plantilla tiene ${detallePlantilla.size} conceptos, pero precios tiene ${valores.size} precios."
+            )
         }
 
         val detalles = detallePlantilla.mapIndexed { index, unEnumDietaDetalle ->

@@ -11,6 +11,7 @@ import com.nanduky.mycontrolflix.domain.model.PlantillaDietas
  * Archivo: DataSourceDietLocalImp.kt
  * Fecha de creación: 28/09/2025 a las 0:50
  *
+ * Revisado
  */
 
 class DataSourceDietLocalImp : DataSourceDietLocal {
