@@ -24,7 +24,10 @@ import java.util.Locale
  */
 
 
-class HomeViewModel(private val application: Application, private val horasCalculator: UseCaseHorasCalculator) : ViewModel() {
+class HomeViewModel(
+    private val application: Application,
+    private val horasCalculator: UseCaseHorasCalculator
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
         HomeUiState(
