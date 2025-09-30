@@ -2,14 +2,8 @@ package com.nanduky.mycontrolflix.view.screens.diets
 
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.nanduky.mycontrolflix.data.datasource.DataSourceDietLocal
-import com.nanduky.mycontrolflix.data.datasource.DataSourceDietLocalImp
-import com.nanduky.mycontrolflix.data.repository.DietRepositoryImpl
-import com.nanduky.mycontrolflix.domain.repository.DietsRepository
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseGetAniosDisponibles
-import com.nanduky.mycontrolflix.domain.usecase.UseCaseGetAniosDisponiblesImpl
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -73,21 +67,3 @@ data class DietsAniosUiState(
     val isLoading: Boolean = false,
     val error: String? = null
 )
-
-// Crear el Factory para la inyección de dependencias para el viewModel
-class DietsAniosViewModelFactory : ViewModelProvider.Factory {
-    // Creamos las dependencias aquí manualmente por ahora.
-    private val localDataSource : DataSourceDietLocal = DataSourceDietLocalImp()
-    private val dietsRepository : DietsRepository = DietRepositoryImpl(localDataSource)
-    private val useCaseGetAniosDisponibles: UseCaseGetAniosDisponibles =
-        UseCaseGetAniosDisponiblesImpl(dietsRepository)
-
-    override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        if (modelClass.isAssignableFrom(DietsAniosViewModel::class.java)) {
-            @Suppress("UNCHECKED_CAST")
-            return DietsAniosViewModel(useCaseGetAniosDisponibles) as T
-        }
-        throw IllegalArgumentException("Unknown ViewModel class")
-    }
-}
-
