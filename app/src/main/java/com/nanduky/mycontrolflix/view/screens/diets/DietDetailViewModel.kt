@@ -66,9 +66,6 @@ class DietDetailViewModel(
             try {
 
                 val dietaDelAnio = useCaseGetDietaPorAnio(anio)
-                //val todasLasDietas = getPreciosDietas()
-                //val dietaDelAnio = todasLasDietas.find { it.anio == anio }
-                //   ?: todasLasDietas.lastOrNull() // Mantenemos tu lógica de fallback
 
                 _uiState.update { currentState ->
                     currentState.copy(dietaAnual = dietaDelAnio, isLoading = false)

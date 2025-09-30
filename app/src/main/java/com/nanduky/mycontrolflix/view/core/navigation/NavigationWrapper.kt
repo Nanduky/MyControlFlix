@@ -105,11 +105,7 @@ fun NavigationWrapper(navController: NavHostController) {
                 ?: TipoDietaEnum.DESAYUNO.name
             val adrValue = navBackStackEntry.arguments?.getString("adr") ?: "No"
 
-            SelectedDietScreen(
-                tipoDietaEnum = TipoDietaEnum.valueOf(tipoDietaSelected),
-                adr = adrValue,
-                navController = navController
-            )
+            SelectedDietScreen(navController = navController)
         }
     }
 }
