@@ -4,14 +4,14 @@ import java.util.Locale
 
 /*
  * Autor: Fernando Piñón (nanduky)
- * Archivo: UseCaseHorasCalculatorImp.kt
+ * Archivo: UseCaseHorasCalculatorImpl.kt
  * Fecha de creación: 28/09/2025 a las 14:05
  *
  *
  * Revisado
  */
 
-class UseCaseHorasCalculatorImp: UseCaseHorasCalculator {
+class UseCaseHorasCalculatorImpl: UseCaseHorasCalculator {
         override fun calcularTotalMinutosTrabajados(
             horaInicio: Int?,
             minutoInicio: Int?,

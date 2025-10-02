@@ -14,7 +14,7 @@ import com.nanduky.mycontrolflix.domain.model.PlantillaDietas
  * Revisado
  */
 
-class DataSourceDietLocalImp : DataSourceDietLocal {
+class DataSourceDietLocalImpl : DataSourceDietLocal {
     override fun getDefaultDietPricesByYearMap(): Map<Int, DesgloseDetallesDietas> {
         return defaultDietPricesByYearMap
     }

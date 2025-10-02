@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
  * Archivo: DietDetailViewModel.kt
  * Fecha de creación: 26/09/2025 a las 18:05
  *
+ * Revisado
  */
 
 

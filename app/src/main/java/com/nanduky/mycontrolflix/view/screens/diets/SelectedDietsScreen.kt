@@ -33,6 +33,8 @@ import com.nanduky.mycontrolflix.view.composables.MyFABHome
  * Archivo: SelectedDietsScreen
  * Fecha de creación: 03/08/2025 a las 16:31
  * Composable para recoger los precios de las dietas
+ *
+ * Revisado
  */
 
 //@Preview(showBackground = true, device = Devices.PIXEL_3, showSystemUi = true)

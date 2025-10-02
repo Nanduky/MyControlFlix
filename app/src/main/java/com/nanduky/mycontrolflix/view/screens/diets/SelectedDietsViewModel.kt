@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.update
  * Archivo: SelectedDietsViewModel.kt
  * Fecha de creación: 28/09/2025 a las 20:11
  *
+ * Revisado
  */
 
 class SelectedDietsViewModel(

@@ -8,13 +8,13 @@ import com.nanduky.mycontrolflix.domain.repository.DietasRepository
 
 /*
  * Autor: Fernando Piñón (nanduky)
- * Archivo: DietasRepositoryImp.kt
+ * Archivo: DietasRepositoryImpl.kt
  * Fecha de creación: 27/09/2025 a las 21:23
  *
  * Revisado
  */
 
-class DietasRepositoryImp(
+class DietasRepositoryImpl(
     private val localDataSource: DataSourceDietLocal
 ) : DietasRepository {
     override suspend fun getPreciosDietas(anio: Int): DietasPorAnio? {

@@ -16,7 +16,7 @@ import com.nanduky.mycontrolflix.ui.theme.SetStatusBarColor
 
 /*
  * Autor: Fernando Piñón (nanduky)
- * Archivo: SettignsScreen
+ * Archivo: SettingsScreen
  * Fecha de creación: 05/09/2025 a las 21:35
  */
 
