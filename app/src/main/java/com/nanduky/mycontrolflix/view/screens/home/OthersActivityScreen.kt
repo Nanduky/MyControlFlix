@@ -18,7 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.nanduky.mycontrolflix.R
+import com.nanduky.mycontrolflix.domain.model.EnumOthersActivityOptions
 import com.nanduky.mycontrolflix.view.composables.MyBoxButtonNormal
 import com.nanduky.mycontrolflix.view.composables.MyFABHome
 
@@ -36,22 +36,12 @@ import com.nanduky.mycontrolflix.view.composables.MyFABHome
 @Composable
 fun OthersActivityScreen(modifier: Modifier = Modifier, navController: NavController) {
 
-    // Lista de otras actividades diferentes al trabajo diario
-    val otherActivityList = listOf(
-        stringResource(R.string.vacaciones),
-        stringResource(R.string.baja),
-        stringResource(R.string.asuntos_propios),
-        stringResource(R.string.festivo),
-        stringResource(R.string.sanciones),
-        stringResource(R.string.fin_de_semana),
-        stringResource(R.string.others)
-    )
-
 
     // Variable que guarda la actividad seleccionada inicialmente es null
-    var selectedItem by remember { mutableStateOf<String?>(null) }
+    var selectedItem by remember { mutableStateOf<EnumOthersActivityOptions?>(null) }
     // Variable que contendrá los colores de MaterialTheme
     val myColors = MaterialTheme.colorScheme
+
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -65,20 +55,20 @@ fun OthersActivityScreen(modifier: Modifier = Modifier, navController: NavContro
                 .padding(innerPadding)
         ) {
             // Recorre la lista de actividades y crea un botón para cada una
-            items(otherActivityList) { item ->
+            items(EnumOthersActivityOptions.entries) { itemEnum ->
 
                 val textColor =
-                    if (selectedItem == item) myColors.onPrimary else myColors.onTertiary
+                    if (selectedItem == itemEnum) myColors.onPrimary else myColors.onTertiary
                 val colorDeFondo =
-                    if (selectedItem == item) myColors.primary else myColors.primary.copy(0.5f)
+                    if (selectedItem == itemEnum) myColors.primary else myColors.primary.copy(0.5f)
 
                 Box(
                     modifier = Modifier
                         .padding(vertical = 4.dp, horizontal = 8.dp)
-                        .clickable(onClick = { selectedItem = item })
+                        .clickable(onClick = { selectedItem = itemEnum })
                 ) {
                     MyBoxButtonNormal(
-                        text = item,
+                        text = stringResource(itemEnum.stringRes),
                         textColor = textColor,
                         colorDeFondo = colorDeFondo
                     )
@@ -86,4 +76,6 @@ fun OthersActivityScreen(modifier: Modifier = Modifier, navController: NavContro
             }
         }
     }
-} 
+}
+
+

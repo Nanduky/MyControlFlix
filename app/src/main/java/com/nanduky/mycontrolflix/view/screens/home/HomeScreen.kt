@@ -4,6 +4,8 @@ package com.nanduky.mycontrolflix.view.screens.home
  * Autor: Fernando Piñón (nanduky)
  * Archivo: HomeScreen
  * Fecha de creación: 26/07/2025 a las 9:54
+ *
+ * Revisado
  */
 
 import android.app.Application
@@ -35,14 +37,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nanduky.mycontrolflix.MainActivity
 import com.nanduky.mycontrolflix.R
-import com.nanduky.mycontrolflix.domain.usecase.UseCaseHorasCalculator
-import com.nanduky.mycontrolflix.domain.usecase.UseCaseHorasCalculatorImpl
 import com.nanduky.mycontrolflix.view.composables.BotonOtherActivity
 import com.nanduky.mycontrolflix.view.composables.BotonSelectedADR
 import com.nanduky.mycontrolflix.view.composables.ButtonToday
@@ -333,17 +331,6 @@ fun HomeScreen(
             // Spacer
             item { Spacer(modifier = Modifier.height(15.dp)) }
         }
-    }
-}
-
-class HomeViewModelFactory(private val application: Application) : ViewModelProvider.Factory {
-    override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        if (modelClass.isAssignableFrom(HomeViewModel::class.java)) {
-            val horasCalculatorImp: UseCaseHorasCalculator = UseCaseHorasCalculatorImpl()
-            @Suppress("UNCHECKED_CAST")
-            return HomeViewModel(application, horasCalculatorImp) as T
-        }
-        throw IllegalArgumentException("Unknown ViewModel class")
     }
 }
 

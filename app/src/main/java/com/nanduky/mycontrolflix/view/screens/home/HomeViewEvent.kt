@@ -8,6 +8,8 @@ import androidx.compose.material3.SnackbarDuration
  * Fecha de creación: 06/09/2025 a las 20:50
  * Para los eventos de la pantalla Home como el
  * snackbar
+ *
+ * Revisado
  */
  
 sealed interface HomeViewEvent{
