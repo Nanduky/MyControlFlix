@@ -7,6 +7,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.view.screens.archive.ArchiveScreen
 import com.nanduky.mycontrolflix.view.screens.diets.DietasAniosList
 import com.nanduky.mycontrolflix.view.screens.diets.DietsAniosViewModel
@@ -16,7 +17,6 @@ import com.nanduky.mycontrolflix.view.screens.diets.SelectedDietScreen
 import com.nanduky.mycontrolflix.view.screens.documents.DocumentScreen
 import com.nanduky.mycontrolflix.view.screens.home.HomeScreen
 import com.nanduky.mycontrolflix.view.screens.home.OthersActivityScreen
-import com.nanduky.mycontrolflix.view.screens.home.TipoDietaEnum
 import com.nanduky.mycontrolflix.view.screens.settings.MySettingScreen
 
 /*
@@ -39,8 +39,8 @@ fun NavigationWrapper(navController: NavHostController) {
         composable<Home> {
             HomeScreen(
                 navigateToOtherActivity = { navController.navigate(OtherActivity) },
-                navigateToSelectedDiet = { tipoDietaEnum, adrValue ->
-                    navController.navigate("selectedDietScreen/${tipoDietaEnum.name}/$adrValue")
+                navigateToSelectedDiet = { EnumDietaDetalle, adrValue ->
+                    navController.navigate("selectedDietScreen/${EnumDietaDetalle.name}/$adrValue")
                 }
             )
         }
@@ -102,7 +102,7 @@ fun NavigationWrapper(navController: NavHostController) {
             )
         ) { navBackStackEntry ->
             val tipoDietaSelected = navBackStackEntry.arguments?.getString("tipoDietaSelected")
-                ?: TipoDietaEnum.DESAYUNO.name
+                ?: EnumDietaDetalle.DESAYUNO.name
             val adrValue = navBackStackEntry.arguments?.getString("adr") ?: "No"
 
             SelectedDietScreen(navController = navController)

@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -41,6 +42,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nanduky.mycontrolflix.MainActivity
 import com.nanduky.mycontrolflix.R
+import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.view.composables.BotonOtherActivity
 import com.nanduky.mycontrolflix.view.composables.BotonSelectedADR
 import com.nanduky.mycontrolflix.view.composables.ButtonToday
@@ -63,7 +65,7 @@ import kotlinx.coroutines.flow.collectLatest
 fun PreviewHomeScreen() {
     HomeScreen(
         navigateToOtherActivity = { /* no-op para preview */ },
-        navigateToSelectedDiet = { tipo, adr -> /* no-op para preview */ }
+        navigateToSelectedDiet = { EnumDietaDetalle, adr -> /* no-op para preview */ }
     )
 }
 
@@ -74,7 +76,7 @@ fun HomeScreen(
         factory = HomeViewModelFactory(LocalContext.current.applicationContext as Application)
     ),
     navigateToOtherActivity: () -> Unit,
-    navigateToSelectedDiet: (TipoDietaEnum, adr: String) -> Unit
+    navigateToSelectedDiet: (EnumDietaDetalle, adr: String) -> Unit
 ) {
 
     // Recoge el estado del ViewModel como un estado de Compose
@@ -99,6 +101,19 @@ fun HomeScreen(
 
     // Para el finish()
     val context = LocalContext.current
+
+    // Lista de tipos de dietas a mostrar
+    val enumTipoDietasMostradas = remember {
+        EnumDietaDetalle.entries.filter {
+            it in listOf(
+                EnumDietaDetalle.DESAYUNO,
+                EnumDietaDetalle.COMIDA,
+                EnumDietaDetalle.CENA,
+                EnumDietaDetalle.DORMIR
+            )
+        }
+
+    }
 
     // Recoge los eventos del ViewModel y los procesa
     LaunchedEffect(key1 = Unit) {
@@ -167,7 +182,7 @@ fun HomeScreen(
                 ) {
                     // ✅ BOTÓN "HOY": selecciona directamente la fecha de hoy sin abrir el calendario
                     Box(modifier = Modifier.weight(1f)) {
-                        ButtonToday { homeViewModel.onTodayButtonClick() }
+                        ButtonToday { homeViewModel.onTodaySelected() }
                     }
 
                     // Espacio horizontal entre los botones
@@ -177,7 +192,7 @@ fun HomeScreen(
                     Box(modifier = Modifier.weight(1f)) {
                         // Muestra el dialogo para seleccionar una fecha
                         DataPickerBridge(onDateChange = { day, month, year ->
-                            homeViewModel.onOtherDateSelected(day, month, year)
+                            homeViewModel.onOtherDaySelected(day, month, year)
                         })
                     }
                 }
@@ -208,7 +223,7 @@ fun HomeScreen(
                     Box(modifier = Modifier.weight(1f)) {
                         BotonSelectedADR(
                             strValue = stringResource(R.string.yes),
-                            state = ADRState.SI,
+                            state = EnumADRStatus.SI,
                             selectedADR = uiState.selectedADR,
                             onSelectedName = { homeViewModel.onADRChange(it) }
                         )
@@ -218,7 +233,7 @@ fun HomeScreen(
                     Box(modifier = Modifier.weight(1f)) {
                         BotonSelectedADR(
                             strValue = stringResource(R.string.no),
-                            state = ADRState.NO,
+                            state = EnumADRStatus.NO,
                             selectedADR = uiState.selectedADR,
                             onSelectedName = { homeViewModel.onADRChange(it) }
                         )
@@ -275,46 +290,19 @@ fun HomeScreen(
             item { LabelTitle(stringResource(R.string.diets)) }
 
             // Tipos de dieta, botones y precios
-            // Desayuno
-            item {
-                val strBreakfast = stringResource(R.string.breakfast)
-                TipoDieta(strBreakfast) {
-                    navigateToSelectedDiet(
-                        TipoDietaEnum.DESAYUNO,
-                        adrValue.name
-                    )
+            items(enumTipoDietasMostradas) { dieta ->
+
+                val textBoton = when (dieta) {
+                    EnumDietaDetalle.DESAYUNO -> stringResource(R.string.breakfast)
+                    EnumDietaDetalle.COMIDA -> stringResource(R.string.lunch)
+                    EnumDietaDetalle.CENA -> stringResource(R.string.dinner)
+                    EnumDietaDetalle.DORMIR -> stringResource(R.string.sleep)
+                    else -> ""
+
                 }
+                TipoDieta(textBoton) { navigateToSelectedDiet(dieta, adrValue.name) }
+                Spacer(Modifier.height(5.dp))
             }
-
-            // Spacer entre botones
-            item { Spacer(Modifier.height(5.dp)) }
-
-            // Comida
-            item {
-                val strLunch = stringResource(R.string.lunch)
-                TipoDieta(strLunch) { navigateToSelectedDiet(TipoDietaEnum.COMIDA, adrValue.name) }
-            }
-
-            // Spacer entre botones
-            item { Spacer(Modifier.height(5.dp)) }
-
-            // Cena
-            item {
-                val strDinner = stringResource(R.string.dinner)
-                TipoDieta(strDinner) { navigateToSelectedDiet(TipoDietaEnum.CENA, adrValue.name) }
-            }
-
-            // Spacer entre botones
-            item { Spacer(Modifier.height(5.dp)) }
-
-            //Dormir
-            item {
-                val strSleep = stringResource(R.string.sleep)
-                TipoDieta(strSleep) { navigateToSelectedDiet(TipoDietaEnum.DORMIR, adrValue.name) }
-            }
-
-            // Spacer entre botones
-            item { Spacer(Modifier.height(5.dp)) }
 
             // Etiquetas Total dietas y precio totalTotal dietas
             item { LabelsTotalDiets() }

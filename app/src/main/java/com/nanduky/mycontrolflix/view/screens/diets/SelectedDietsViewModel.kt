@@ -4,7 +4,7 @@ import android.app.Application
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import com.nanduky.mycontrolflix.R
-import com.nanduky.mycontrolflix.view.screens.home.TipoDietaEnum
+import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -27,30 +27,30 @@ class SelectedDietsViewModel(
 
     // Propiedades para guardar los parámetros de navegación
     private val adrSelected: String? = savedStateHandle.get<String>("adr")
-    private val tipoDietaEnum: TipoDietaEnum?
+    private val enumDietaDetalle: EnumDietaDetalle?
 
 
     // Bloque init para iniciar la carga de datos
     init {
 
         val tipoDietaString = savedStateHandle.get<String>("tipoDietaSelected")
-        tipoDietaEnum = tipoDietaString?.let { stringValue ->
+        enumDietaDetalle = tipoDietaString?.let { stringValue ->
             try {
-                TipoDietaEnum.valueOf(stringValue)
+                EnumDietaDetalle.valueOf(stringValue)
             } catch (e: IllegalArgumentException) {
                 null
             }
 
         }
 
-        if (tipoDietaEnum != null && adrSelected != null) {
+        if (enumDietaDetalle != null && adrSelected != null) {
             _uiState.update { it.copy(isLoading = true) }
             //...
             loadAvailableDiets()
         } else {
             var errorMessage = "Error: Faltan datos de navegación o son invalidos."
 
-            if (tipoDietaEnum == null) errorMessage += " Problema con el tipo de dieta"
+            if (enumDietaDetalle == null) errorMessage += " Problema con el tipo de dieta"
             if (adrSelected == null) errorMessage += " Problema con el ADR"
 
             _uiState.update {
@@ -77,7 +77,7 @@ class SelectedDietsViewModel(
             application.getString(R.string.delete_diet)
         )
 
-        val finalDiets = if (tipoDietaEnum == TipoDietaEnum.COMIDA) {
+        val finalDiets = if (enumDietaDetalle == EnumDietaDetalle.COMIDA) {
             placeholderDiets
         } else {
             placeholderDiets.filter { it != application.getString(R.string.diet_place) }

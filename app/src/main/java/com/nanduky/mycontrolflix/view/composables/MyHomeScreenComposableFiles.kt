@@ -25,7 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nanduky.mycontrolflix.R
-import com.nanduky.mycontrolflix.view.screens.home.ADRState
+import com.nanduky.mycontrolflix.view.screens.home.EnumADRStatus
 import com.nanduky.mycontrolflix.view.utils.dynamicBrush
 
 /*
@@ -97,9 +97,9 @@ fun LabelADR() {
 @Composable
 fun BotonSelectedADR(
     strValue: String,
-    state: ADRState,
-    selectedADR: ADRState,
-    onSelectedName: (ADRState) -> Unit
+    state: EnumADRStatus,
+    selectedADR: EnumADRStatus,
+    onSelectedName: (EnumADRStatus) -> Unit
 ) {
     // Cambia el valor seleccionado al pulsar
     MyRadioButtonADR(name = strValue,  selected = state == selectedADR) { onSelectedName(state) }

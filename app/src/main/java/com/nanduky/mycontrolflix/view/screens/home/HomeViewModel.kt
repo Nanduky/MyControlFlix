@@ -36,7 +36,7 @@ class HomeViewModel(
             selectedDate = "",
             startTime = null,
             endTime = null,
-            selectedADR = ADRState.NO,
+            selectedADR = EnumADRStatus.NO,
         )
     )
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
@@ -51,7 +51,7 @@ class HomeViewModel(
 
     // --- Lógica existente del ViewModel ---
     // Actualiza el estado del ADR
-    fun onADRChange(selectedADR: ADRState) {
+    fun onADRChange(selectedADR: EnumADRStatus) {
         _uiState.update {
             it.copy(selectedADR = selectedADR)
         }
@@ -136,7 +136,7 @@ class HomeViewModel(
     fun onCleanForm() {
         _uiState.update { currentState ->
             currentState.copy(
-                selectedADR = ADRState.NO,
+                selectedADR = EnumADRStatus.NO,
                 selectedDate = "",
                 startTime = null,
                 endTime = null,
@@ -150,7 +150,7 @@ class HomeViewModel(
     }
 
     // Función para seleccionar la fecha de Hoy SUGERENCIA --> onTodaySelected()
-    fun onTodayButtonClick() {
+    fun onTodaySelected() {
         val today = Calendar.getInstance()
         val day = today.get(Calendar.DAY_OF_MONTH)
         val month = today.get(Calendar.MONTH) + 1
@@ -162,7 +162,7 @@ class HomeViewModel(
     }
 
     // Función para seleccionar otra ficha SUGERENCIA --> onOtherDaySelected()
-    fun onOtherDateSelected(day: Int, month: Int, year: Int) {
+    fun onOtherDaySelected(day: Int, month: Int, year: Int) {
         val formattedDate = String.format(
             Locale.ROOT, "%02d/%02d/%d", day, month, year)
         onDateChange(formattedDate)
@@ -172,7 +172,7 @@ class HomeViewModel(
 
 // Valores de estado de home
 data class HomeUiState(
-    val selectedADR: ADRState = ADRState.NO,
+    val selectedADR: EnumADRStatus = EnumADRStatus.NO,
     val selectedDate: String = "",
     val startTime: TimeSelected? = null,
     val endTime: TimeSelected? = null,
@@ -183,7 +183,9 @@ data class HomeUiState(
 data class TimeSelected(val hour: Int, val minute: Int)
 
 // Estados del ADR
-enum class ADRState { SI, NO }
+enum class EnumADRStatus { SI, NO }
 
-// Enumeración para los tipos de dietas (CONTROL DE LAS DIETAS)
-enum class TipoDietaEnum { DESAYUNO, COMIDA, CENA, DORMIR }
+
+
+
+
