@@ -8,6 +8,7 @@ import com.nanduky.mycontrolflix.R
  * Archivo: EnumOthersActivityOptions.kt
  * Fecha de creación: 02/10/2025 a las 21:56
  *
+ * Revisado
  */
 
 enum class EnumOthersActivityOptions(@param:StringRes val stringRes: Int) {

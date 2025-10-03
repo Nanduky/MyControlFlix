@@ -11,12 +11,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.nanduky.mycontrolflix.domain.model.EnumOthersActivityOptions
 import com.nanduky.mycontrolflix.view.composables.MyBoxButtonNormal
@@ -26,6 +25,8 @@ import com.nanduky.mycontrolflix.view.composables.MyFABHome
  * Autor: Fernando Piñón (nanduky)
  * Archivo: OthersActivityScreen
  * Fecha de creación: 26/07/2025 a las 11:19
+ *
+ * Revisado
  */
 
 
@@ -34,11 +35,16 @@ import com.nanduky.mycontrolflix.view.composables.MyFABHome
  * y permite al usuario seleccionar una de ellas.
  */
 @Composable
-fun OthersActivityScreen(modifier: Modifier = Modifier, navController: NavController) {
+fun OthersActivityScreen(
+    modifier: Modifier = Modifier,
+    othersActivityViewModel: OthersActivityViewModel = viewModel(factory = OthersActivityViewModelFactory()), // factory = OthersActivityViewModelFactory() puede borrarese creo
+    navController: NavController
+) {
 
 
     // Variable que guarda la actividad seleccionada inicialmente es null
-    var selectedItem by remember { mutableStateOf<EnumOthersActivityOptions?>(null) }
+    // var selectedItem by remember { mutableStateOf<EnumOthersActivityOptions?>(null) }
+    val uiState by othersActivityViewModel.uiState.collectAsStateWithLifecycle()
     // Variable que contendrá los colores de MaterialTheme
     val myColors = MaterialTheme.colorScheme
 
@@ -58,14 +64,17 @@ fun OthersActivityScreen(modifier: Modifier = Modifier, navController: NavContro
             items(EnumOthersActivityOptions.entries) { itemEnum ->
 
                 val textColor =
-                    if (selectedItem == itemEnum) myColors.onPrimary else myColors.onTertiary
+                    if (uiState.selectedItem == itemEnum) myColors.onPrimary else myColors.onTertiary
                 val colorDeFondo =
-                    if (selectedItem == itemEnum) myColors.primary else myColors.primary.copy(0.5f)
+                    if (uiState.selectedItem == itemEnum) myColors.primary else myColors.primary.copy(
+                        0.5f
+                    )
 
                 Box(
                     modifier = Modifier
                         .padding(vertical = 4.dp, horizontal = 8.dp)
-                        .clickable(onClick = { selectedItem = itemEnum })
+                        //.clickable(onClick = { selectedItem = itemEnum)  })
+                        .clickable(onClick = { othersActivityViewModel.onItemSelectedChange(itemEnum) })
                 ) {
                     MyBoxButtonNormal(
                         text = stringResource(itemEnum.stringRes),
