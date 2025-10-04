@@ -1,64 +1,41 @@
-    gitignore
-    # Built application files
-    *.apk
-    *.aab
-    *.ap_
+gitignore
+# Archivos y directorios generados por el sistema de build (Gradle)
+.gradle/
+build/
 
-    # Files for the ART/Dalvik VM
-    *.dex
+# Archivos de configuración local (¡Muy importante!)
+local.properties
 
-    # Java class files
-    *.class
+# Archivos y directorios generados por el IDE (IntelliJ / Android Studio)
+.idea/
+*.iml
+*.ipr
+*.iws
+workspace.xml
 
-    # Generated files
-    bin/
-    gen/
-    out/
+# Archivos de Keystore para firmar la app
+*.jks
+*.keystore
 
-    # Gradle files
-    .gradle/
-    build/
+# Archivos de la máquina virtual de Android
+*.apk
+*.aab
+*.ap_
+*.dex
 
-    # Local configuration files (sdk path, etc)
-    local.properties
+# Archivos de clase de Java
+*.class
 
-    # IDE files
-    .idea/
-    .DS_Store
-    *.iml
-    *.ipr
-    *.iws
-    workspace.xml # Deprecated, kept for backward compatibility
+# Archivos de log y profiling
+*.log
+captures/
+*.hprof
 
-    # Keystore files
-    *.jks
-    *.keystore
+# Carpetas de build nativo
+.cxx/
 
-    # External native build folder generated in Android Studio 2.2 and later
-    .cxx/
-
-    # Google Services (e.g. Google Maps)
-    # google-services.json # If you want to keep this versioned, remove this line
-
-    # Log files
-    *.log
-
-    # Android Studio Profiling
-    captures/
-    *.hprof
-
-    # fastlane
-    fastlane/report.xml
-    fastlane/Preview.html
-    fastlane/screenshots/
-
-    # Crashlytics plugin
-    com_crashlytics_export_strings.xml
-
-    # KSP (Kotlin Symbol Processing)
-    */build/generated/ksp/
-
-    # Secrets (like API keys, if you put them in a gradle.properties not versioned)
-    # gradle.properties # Only if you have secrets here and don't want to version it
-
+# Archivos autogenerados de Android Studio
+gen/
+out/
+.DS_Store
 
