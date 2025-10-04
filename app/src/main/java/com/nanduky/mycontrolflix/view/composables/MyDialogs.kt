@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.DatePicker
@@ -40,11 +39,13 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.nanduky.mycontrolflix.R
+import com.nanduky.mycontrolflix.ui.theme.MyControlFlixTheme
 import com.nanduky.mycontrolflix.view.utils.dynamicBrush
 
 /**
@@ -78,7 +79,7 @@ fun MyDateDialog(
             DisplayMode.Picker
         }
 
-    key (currentDisplayMode) {
+    key(currentDisplayMode) {
         val initialCalendar = remember {
             Calendar.getInstance().apply {
                 add(
@@ -149,6 +150,21 @@ fun MyDateDialog(
 }
 
 
+@Preview(name = "Time Picker")
+@Composable
+fun MyTimePickerPreview() {
+    MyControlFlixTheme {
+        MyTimePicker(
+            title = "Hora de inicio",
+            initialHour = 0,
+            initialMinute = 0,
+            onDismiss = {},
+            onTimeSelected = { _, _ -> /* no hacer nada */ }
+        )
+    }
+}
+
+
 // Diálogo de selección de horas
 @Composable
 fun MyTimePicker(
@@ -187,8 +203,12 @@ fun MyTimePicker(
         // Contenedor del diálogo (Reloj para la selección de horas)
         Card(
             modifier = modifier
-                .clip(RoundedCornerShape(8)) // Esquinas redondeadas
-                .border(1.dp, myColors.onSecondary, RoundedCornerShape(8))
+                .clip(MaterialTheme.shapes.medium)
+                .border(
+                    width = 1.dp,
+                    color = myColors.onSecondary,
+                    shape = MaterialTheme.shapes.medium
+                )
         ) {
             // Espacio superior
             Spacer(
@@ -258,11 +278,11 @@ fun MyTimePicker(
 
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(18))
+                        .clip(shape = MaterialTheme.shapes.medium)
                         .background(myColors.primary)
                         .border(
                             width = 0.4.dp,
-                            shape = RoundedCornerShape(18),
+                            shape = MaterialTheme.shapes.medium,
                             brush = dynamicBrush()
                         )
                 ) {
@@ -283,11 +303,11 @@ fun MyTimePicker(
 
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(18))
+                        .clip(MaterialTheme.shapes.medium)
                         .background(myColors.primary)
                         .border(
                             width = 0.4.dp,
-                            shape = RoundedCornerShape(18),
+                            shape = MaterialTheme.shapes.medium,
                             brush = dynamicBrush()
                         )
                 ) {

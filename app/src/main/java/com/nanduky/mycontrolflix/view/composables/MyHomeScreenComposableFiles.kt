@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
@@ -25,6 +24,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nanduky.mycontrolflix.R
+import com.nanduky.mycontrolflix.ui.theme.shapeLabelEnd
+import com.nanduky.mycontrolflix.ui.theme.shapeLabelStart
 import com.nanduky.mycontrolflix.view.screens.home.EnumADRStatus
 import com.nanduky.mycontrolflix.view.utils.dynamicBrush
 
@@ -42,13 +43,13 @@ import com.nanduky.mycontrolflix.view.utils.dynamicBrush
 // Composable de la etiqueta Fecha
 @Composable
 // Obtiene texto desde strings.xml y dibuja la etiqueta sin fondo
-fun LabelTitle(title:String) = Box { MyLabelSinFondo(title) }
+fun LabelTitle(title: String) = Box { MyLabelSinFondo(title) }
 
 @Composable
 // ✅ BOTÓN "HOY": selecciona directamente la fecha de hoy sin abrir el calendario
 fun ButtonToday(onClick: () -> Unit) {
     Box(
-        modifier = Modifier.clickable {onClick()},
+        modifier = Modifier.clickable { onClick() },
         contentAlignment = Alignment.Center
         // Dibuja el botón "Hoy"
     ) { MyBoxButtonBig(stringResource(R.string.select_today)) }
@@ -102,7 +103,7 @@ fun BotonSelectedADR(
     onSelectedName: (EnumADRStatus) -> Unit
 ) {
     // Cambia el valor seleccionado al pulsar
-    MyRadioButtonADR(name = strValue,  selected = state == selectedADR) { onSelectedName(state) }
+    MyRadioButtonADR(name = strValue, selected = state == selectedADR) { onSelectedName(state) }
 }
 
 
@@ -115,7 +116,7 @@ fun MyRadioButtonADR(name: String, selected: Boolean, onItemSelected: () -> Unit
             .height(40.dp)
             .border(
                 width = 0.4.dp,
-                shape = RoundedCornerShape(12),
+                shape = MaterialTheme.shapes.small,
                 brush = dynamicBrush()
             )
             .background(MaterialTheme.colorScheme.secondary)
@@ -207,7 +208,7 @@ fun LabelTotalHoras(totalTimeFormatted: String) {
             MyLabelConFondo(
                 text = stringResource(R.string.total_hours),
                 modifier = Modifier.padding(end = 20.dp),
-                shape = RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp),
+                shape = shapeLabelStart,
                 Alignment.CenterEnd
             )
         }
@@ -216,7 +217,7 @@ fun LabelTotalHoras(totalTimeFormatted: String) {
         Box(Modifier.weight(1f)) {
             MyLabelConFondo(
                 text = totalTimeFormatted,
-                shape = RoundedCornerShape(topEnd = 6.dp, bottomEnd = 6.dp)
+                shape = shapeLabelEnd
             )
         }
     }
@@ -224,7 +225,6 @@ fun LabelTotalHoras(totalTimeFormatted: String) {
 /*********************************** ZONA HORAS DE TRABAJO ***************************************/
 
 /*********************************** ZONA DIETAS *************************************************/
-
 
 
 // Composable con el tipo de dieta, el botón y el precio
@@ -263,14 +263,14 @@ fun LabelsTotalDiets() {
             MyLabelConFondo(
                 stringResource(R.string.total_diets),
                 Modifier.padding(end = 20.dp),
-                shape = RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp),
+                shape = shapeLabelStart,
                 Alignment.CenterEnd
             )
         }
         Box(Modifier.weight(1f)) {
             MyLabelConFondo(
                 stringResource(R.string.diets_zero),
-                shape = RoundedCornerShape(topEnd = 6.dp, bottomEnd = 6.dp)
+                shape = shapeLabelEnd
             )
         }
     }

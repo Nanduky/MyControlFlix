@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -65,7 +64,7 @@ fun DietasAniosList(
                     text = stringResource(R.string.Diets_by_years),
                     modifier = Modifier
                         .padding(8.dp)
-                        .clip(RoundedCornerShape(18))
+                        .clip(MaterialTheme.shapes.medium)
                 )
             }
 

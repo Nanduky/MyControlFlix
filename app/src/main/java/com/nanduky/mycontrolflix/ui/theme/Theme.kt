@@ -1,7 +1,6 @@
 package com.nanduky.mycontrolflix.ui.theme
 
 import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -16,32 +15,32 @@ private val DarkColorScheme = darkColorScheme(
     onPrimary = Color.White,
     secondary = MyBlue10,
     onSecondary = Color.White,
-    onTertiary = MyGray50 ,
+    onTertiary = MyGray50,
     surfaceVariant = Color.Blue,
     background = Color.Black,
     onBackground = Color.White,
     surface = MyBlue10,
 
-)
+    )
 
 private val LightColorScheme = lightColorScheme(
     primary = MyGray90,
     onPrimary = Color.Black,
     secondary = MyGray95,
     onSecondary = Color.Black,
-    onTertiary = MyGray50 ,
+    onTertiary = MyGray50,
     surfaceVariant = Color.Black,
     background = Color.White,
     onBackground = Color.Black,
     surface = Color.Gray,
 
 
-
-)
+    )
 
 @Composable
 fun MyControlFlixTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = true, // Bloqueado temporalmete a tema oscura
+    //darkTheme: Boolean = isSystemInDarkTheme(),
     // Dynamic color is available on Android 12+
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
@@ -59,6 +58,8 @@ fun MyControlFlixTheme(
     MaterialTheme(
         colorScheme = colorScheme,
         typography = Typography,
+        shapes = shapes,
         content = content
     )
+
 }

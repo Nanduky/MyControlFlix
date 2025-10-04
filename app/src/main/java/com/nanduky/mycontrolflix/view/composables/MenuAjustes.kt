@@ -5,7 +5,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
@@ -38,16 +37,17 @@ fun MyDropDownMenu(
         expanded = expandedSettings,
         onDismissRequest = { onDismiss() },
         modifier = modifier
-            .border(0.4.dp, shape = RoundedCornerShape(16), brush = dynamicBrush())
+            .border(width = 0.4.dp, shape = MaterialTheme.shapes.medium, brush = dynamicBrush())
             .background(MaterialTheme.colorScheme.background),
-        shape = RoundedCornerShape(16),
+        shape = MaterialTheme.shapes.medium,
         offset = DpOffset(0.dp, 12.dp),
         properties = PopupProperties(
             dismissOnClickOutside = true,
             dismissOnBackPress = true
         )
     ) {
-        MyDropDownItem(option = "Ajustes", onClick = { onDismiss(); navigateToSettings() }) }
+        MyDropDownItem(option = "Ajustes", onClick = { onDismiss(); navigateToSettings() })
+    }
 }
 
 
@@ -64,7 +64,7 @@ fun MyDropDownItem(
         text = {
             Row(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = option,
+                    text = "   $option",
                     color = MaterialTheme.colorScheme.onBackground,
 
                     )

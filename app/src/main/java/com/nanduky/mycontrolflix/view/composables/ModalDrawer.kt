@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +34,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.data.dataset.DefaultDrawerItems
+import com.nanduky.mycontrolflix.ui.theme.botonDrawerEnd
 import kotlinx.coroutines.launch
 
 /**
@@ -60,9 +60,6 @@ private fun DrawerHeader() {
             .background(myColors.background)
             .padding(start = 10.dp, bottom = 10.dp),
     ) {
-
-        Spacer(modifier = Modifier.width(12.dp)) // espacio entre icono y texto
-
         Column {
             Row(
                 modifier = Modifier
@@ -121,7 +118,7 @@ private fun DrawerContent(selectedIndex: Int, onItemSelected: (index: Int) -> Un
                         contentDescription = drawerItem.title,
                     )
                 },
-                shape = RoundedCornerShape(topEndPercent = 50, bottomEndPercent = 50),
+                shape = botonDrawerEnd,
                 colors = NavigationDrawerItemDefaults.colors(
                     selectedContainerColor = myColors.primary, // Color de fondo del botón seleccionado
                     selectedIconColor = Color.Green, // Color del icono del botón seleccionado
@@ -175,7 +172,7 @@ fun MyModalDrawer(
         drawerContent = {
             // Cuerpo del menú lateral
             ModalDrawerSheet(
-                drawerShape = RoundedCornerShape(topEndPercent = 16),
+                drawerShape = MaterialTheme.shapes.small,
                 //drawerContentColor = Color.Yellow,
                 drawerContainerColor = myColors.background
             ) {

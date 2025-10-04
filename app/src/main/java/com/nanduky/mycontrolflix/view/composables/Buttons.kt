@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -49,10 +48,10 @@ fun MyBoxButtonBig(text: String) {
         Modifier
             .height(60.dp)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12))
+            .clip(MaterialTheme.shapes.small)
             .border(
                 width = 0.4.dp,
-                shape = RoundedCornerShape(12),
+                shape = MaterialTheme.shapes.small,
                 brush = dynamicBrush()
             )
             .background(MaterialTheme.colorScheme.primary)
@@ -74,10 +73,10 @@ fun MyBoxButtonNormal(
         Modifier
             .height(40.dp)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12))
+            .clip(MaterialTheme.shapes.small)
             .border(
                 width = 0.4.dp,
-                shape = RoundedCornerShape(12),
+                shape = MaterialTheme.shapes.small,
                 brush = dynamicBrush()
             )
             .background(colorDeFondo)
@@ -98,10 +97,10 @@ fun MyFABHome(modifier: Modifier = Modifier, navController: NavController) {
         },
         modifier = modifier.border(
             width = 0.4.dp,
-            shape = RoundedCornerShape(50),
+            shape = MaterialTheme.shapes.extraLarge,
             brush = dynamicBrush()
         ),
-        shape = RoundedCornerShape(50),
+        shape = MaterialTheme.shapes.extraLarge,
         contentColor = MaterialTheme.colorScheme.onPrimary,
         containerColor = MaterialTheme.colorScheme.primary
     ) {
@@ -129,10 +128,10 @@ fun MyFABDrawer(drawerState: DrawerState, modifier: Modifier = Modifier) {
             .height(50.dp)
             .border(
                 width = 0.4.dp,
-                shape = RoundedCornerShape(50),
+                shape = MaterialTheme.shapes.medium,
                 brush = dynamicBrush()
             ),
-        shape = RoundedCornerShape(50),
+        shape = MaterialTheme.shapes.medium,
         contentColor = MaterialTheme.colorScheme.onPrimary,
         containerColor = MaterialTheme.colorScheme.primary
 

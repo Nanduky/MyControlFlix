@@ -21,6 +21,8 @@ import java.util.Locale
  * Archivo: HomeViewModel
  * Fecha de creación: 06/09/2025 a las 1:37
  * ViewModel para la pantalla Home
+ *
+ * Revisado
  */
 
 
