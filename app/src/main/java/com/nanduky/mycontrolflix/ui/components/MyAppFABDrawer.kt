@@ -1,6 +1,7 @@
 package com.nanduky.mycontrolflix.ui.components
 
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -38,7 +39,9 @@ fun MyAppFABDrawer(drawerState: DrawerState, modifier: Modifier = Modifier) {
         onClick = {
             scope.launch { drawerState.close() }
         },
-        modifier = modifier.MyDynamicBorder(MaterialTheme.shapes.extraLarge),
+        modifier = modifier
+            .width(120.dp)
+            .MyDynamicBorder(MaterialTheme.shapes.medium),
         shape = MaterialTheme.shapes.medium,
         contentColor = MaterialTheme.colorScheme.onPrimary,
         containerColor = MaterialTheme.colorScheme.primary

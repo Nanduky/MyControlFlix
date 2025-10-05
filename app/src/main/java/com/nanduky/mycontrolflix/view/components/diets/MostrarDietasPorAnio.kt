@@ -28,7 +28,7 @@ import com.nanduky.mycontrolflix.ui.components.MyAppText
  */
 
 
-@Preview(showBackground = true, showSystemUi = true)
+@Preview
 @Composable
 fun MostrarDietasPorAnioPreview() {
     MostrarDietasPorAnio(

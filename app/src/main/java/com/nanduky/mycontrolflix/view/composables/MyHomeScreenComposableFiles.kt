@@ -24,6 +24,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nanduky.mycontrolflix.R
+import com.nanduky.mycontrolflix.ui.components.MyAppLabelFilled
+import com.nanduky.mycontrolflix.ui.components.MyAppLabelUnderlined
 import com.nanduky.mycontrolflix.ui.components.MyAppStyleButtonLarge
 import com.nanduky.mycontrolflix.ui.components.MyAppStyleButton
 import com.nanduky.mycontrolflix.ui.components.MyAppText
@@ -46,7 +48,7 @@ import com.nanduky.mycontrolflix.ui.components.MyDynamicBrush
 // Composable de la etiqueta Fecha
 @Composable
 // Obtiene texto desde strings.xml y dibuja la etiqueta sin fondo
-fun LabelTitle(title: String) = Box { MyLabelSinFondo(title) }
+fun LabelTitle(title: String) = Box { MyAppLabelUnderlined(title) }
 
 @Composable
 // ✅ BOTÓN "HOY": selecciona directamente la fecha de hoy sin abrir el calendario
@@ -77,7 +79,7 @@ fun LabelDateSelected(selectedDate: String) {
             stringResource(R.string.selected_date)
         }
         // Dibuja la etiqueta con fondo
-        MyLabelConFondo(label)
+        MyAppLabelFilled(label)
     }
 }
 
@@ -198,7 +200,7 @@ fun SelectedHours(
                 else -> stringResource(R.string.hours_zero)
             }
             // Dibuja la etiqueta con fondo
-            MyLabelConFondo(lbHoursZero)
+            MyAppLabelFilled(lbHoursZero)
         }
     }
 }
@@ -214,7 +216,7 @@ fun LabelTotalHoras(totalTimeFormatted: String) {
     ) {
         // Etiqueta "Total de horas", alineada a la derecha, con esquinas redondeadas
         Box(modifier = Modifier.weight(2f)) {
-            MyLabelConFondo(
+            MyAppLabelFilled(
                 text = stringResource(R.string.total_hours),
                 modifier = Modifier.padding(end = 20.dp),
                 shape = shapeLabelStart,
@@ -224,7 +226,7 @@ fun LabelTotalHoras(totalTimeFormatted: String) {
 
         // Valor por defecto: "0h", con esquinas opuestas redondeadas
         Box(Modifier.weight(1f)) {
-            MyLabelConFondo(
+            MyAppLabelFilled(
                 text = totalTimeFormatted,
                 shape = shapeLabelEnd
             )
@@ -246,7 +248,7 @@ fun TipoDieta(tipo: String, navigateToSelectedDiet: () -> Unit) {
         horizontalArrangement = Arrangement.SpaceAround
     ) {
         // Etiqueta con el tipo de dieta
-        Box(Modifier.weight(2f)) { MyLabelConFondo(tipo) }
+        Box(Modifier.weight(2f)) { MyAppLabelFilled(tipo) }
         Spacer(modifier = Modifier.width(5.dp))
         // Botón para seleccionar la dieta
         Box(
@@ -256,7 +258,7 @@ fun TipoDieta(tipo: String, navigateToSelectedDiet: () -> Unit) {
         ) { MyAppStyleButton(stringResource(R.string.select)) }
         Spacer(modifier = Modifier.width(5.dp))
         // Etiqueta con el precio
-        Box(Modifier.weight(1f)) { MyLabelConFondo(stringResource(R.string.diets_zero)) }
+        Box(Modifier.weight(1f)) { MyAppLabelFilled(stringResource(R.string.diets_zero)) }
     }
 }
 
@@ -269,7 +271,7 @@ fun LabelsTotalDiets() {
             .padding(start = 10.dp, end = 10.dp),
     ) {
         Box(modifier = Modifier.weight(2f)) {
-            MyLabelConFondo(
+            MyAppLabelFilled(
                 stringResource(R.string.total_diets),
                 Modifier.padding(end = 20.dp),
                 shape = shapeLabelStart,
@@ -277,7 +279,7 @@ fun LabelsTotalDiets() {
             )
         }
         Box(Modifier.weight(1f)) {
-            MyLabelConFondo(
+            MyAppLabelFilled(
                 stringResource(R.string.diets_zero),
                 shape = shapeLabelEnd
             )
