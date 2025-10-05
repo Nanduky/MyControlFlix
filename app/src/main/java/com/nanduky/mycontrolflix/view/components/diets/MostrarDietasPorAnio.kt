@@ -16,7 +16,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.domain.model.DietasPorAnio
-import com.nanduky.mycontrolflix.ui.components.MyControlFlixText
+import com.nanduky.mycontrolflix.ui.components.MyAppText
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -49,7 +49,7 @@ fun MostrarDietasPorAnio(dietasPorAnio: DietasPorAnio) {
     ) {
         // Año (ocupa 2 columnas)
         item(span = { GridItemSpan(currentLineSpan = 2) }) {
-            MyControlFlixText(text = dietasPorAnio.anio.toString())
+            MyAppText(text = dietasPorAnio.anio.toString())
         }
 
         // Separador del año
@@ -61,13 +61,13 @@ fun MostrarDietasPorAnio(dietasPorAnio: DietasPorAnio) {
         dietasPorAnio.dietas.forEach { dietaDetalleValor ->
             // Nombre de la dieta (ocupa 2 columnas)
             item(span = { GridItemSpan(2) }
-            ) { MyControlFlixText(text = stringResource(dietaDetalleValor.nombreId)) }
+            ) { MyAppText(text = stringResource(dietaDetalleValor.nombreId)) }
 
             // Conceptos y precios (cada concepto ocupa una celda)
             dietaDetalleValor.detallesValorizados.forEach { detalleValor ->
-                item { MyControlFlixText(stringResource(detalleValor.detalleNombreDieta.stringResId)) }
+                item { MyAppText(stringResource(detalleValor.detalleNombreDieta.stringResId)) }
                 item {
-                    MyControlFlixText(
+                    MyAppText(
                         text = "%.2f €".format(detalleValor.precio),
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -86,8 +86,8 @@ fun MostrarDietasPorAnio(dietasPorAnio: DietasPorAnio) {
                     ) /* espacio antes del total */
                 }
                 // El total de la dieta
-                item { MyControlFlixText("TOTAL: ") }
-                item { MyControlFlixText(" %.2f €".format(dietaDetalleValor.total)) }
+                item { MyAppText("TOTAL: ") }
+                item { MyAppText(" %.2f €".format(dietaDetalleValor.total)) }
             }
             // Espacio en blanco después de cada dieta
             item { // Si no quieres animar este spacer, no lo envuelvas

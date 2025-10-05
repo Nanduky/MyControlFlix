@@ -22,9 +22,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.nanduky.mycontrolflix.R
-import com.nanduky.mycontrolflix.ui.components.MyControlFlixEffectButtonNormal
-import com.nanduky.mycontrolflix.view.composables.MyFABHome
-import com.nanduky.mycontrolflix.ui.components.MyControlFlixText
+import com.nanduky.mycontrolflix.ui.components.MyAppFABHome
+import com.nanduky.mycontrolflix.ui.components.MyAppStyleButton
+import com.nanduky.mycontrolflix.ui.components.MyAppText
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -51,7 +51,7 @@ fun DietasAniosList(
 
     Scaffold(
         modifier = Modifier.fillMaxWidth(),
-        floatingActionButton = { MyFABHome(navController = navController) }
+        floatingActionButton = { MyAppFABHome(navController = navController) }
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
@@ -60,7 +60,7 @@ fun DietasAniosList(
                 .padding(innerPadding)
         ) {
             item {
-                MyControlFlixText(
+                MyAppText(
                     text = stringResource(R.string.Diets_by_years),
                     modifier = Modifier
                         .padding(8.dp)
@@ -78,7 +78,7 @@ fun DietasAniosList(
                         .padding(vertical = 4.dp, horizontal = 8.dp)
                         .clickable(onClick = { onClickAnio(anio) })
                 ) {
-                    MyControlFlixEffectButtonNormal(text = "Año: $anio")
+                    MyAppStyleButton(text = "Año: $anio")
                 }
             }
         }

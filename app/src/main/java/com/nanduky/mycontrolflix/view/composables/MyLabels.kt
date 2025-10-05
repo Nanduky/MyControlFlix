@@ -15,7 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.nanduky.mycontrolflix.ui.components.MyControlFlixText
+import com.nanduky.mycontrolflix.ui.components.MyAppText
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -30,7 +30,7 @@ import com.nanduky.mycontrolflix.ui.components.MyControlFlixText
 // Estilo para los labels sin fondo
 @Composable
 fun MyLabelSinFondo(text: String) {
-    MyControlFlixText(
+    MyAppText(
         text = text,
         color = MaterialTheme.colorScheme.onBackground,
         fontSize = 20.sp,
@@ -59,7 +59,7 @@ fun MyLabelConFondo(
             .then(modifier),
         contentAlignment = alignment
     ) {
-        MyControlFlixText(
+        MyAppText(
             text = text,
             color = MaterialTheme.colorScheme.onSecondary,
             fontSize = 20.sp

@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.dp
 
 /*
  * Autor: Fernando Piñón (nanduky)
- * Archivo: MyControlFlixEffectButtonNormal.kt
+ * Archivo: MyAppStyleButton.kt
  * Fecha de creación: 04/10/2025 a las 22:14
  *
  * Botón con el diseño de boton normal
@@ -21,12 +21,12 @@ import androidx.compose.ui.unit.dp
 
 // Estilo Box botones normales
 @Composable
-fun MyControlFlixEffectButtonNormal(
+fun MyAppStyleButton(
     text: String,
     textColor: Color = MaterialTheme.colorScheme.onPrimary,
     colorDeFondo: Color = MaterialTheme.colorScheme.primary
 ) {
-    MyStyledButton(
+    MyAppStyleButtonBase(
         text = text,
         modifier = Modifier
             .fillMaxWidth()

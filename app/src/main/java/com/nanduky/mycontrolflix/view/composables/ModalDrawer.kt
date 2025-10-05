@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.data.dataset.DefaultDrawerItems
-import com.nanduky.mycontrolflix.ui.components.MyControlFlixText
+import com.nanduky.mycontrolflix.ui.components.MyAppText
 import com.nanduky.mycontrolflix.ui.theme.botonDrawerEnd
 import kotlinx.coroutines.launch
 
@@ -80,13 +80,13 @@ private fun DrawerHeader() {
                 )
             }
             // Titulo del menú lateral
-            MyControlFlixText(
+            MyAppText(
                 text = stringResource(R.string.control_horario),
                 color = myColors.onBackground,
                 fontWeight = FontWeight.Normal
             )
             // Subtitulo del menú lateral
-            MyControlFlixText(
+            MyAppText(
                 text = stringResource(R.string.trabajadores_flix),
                 color = myColors.onTertiary,
                 fontWeight = FontWeight.Normal,
@@ -115,7 +115,7 @@ private fun DrawerContent(selectedIndex: Int, onItemSelected: (index: Int) -> Un
         myItems.forEachIndexed { index, drawerItem ->
             NavigationDrawerItem(
                 label = {
-                    MyControlFlixText(
+                    MyAppText(
                         drawerItem.title,
                         fontWeight = FontWeight.Normal
                     )

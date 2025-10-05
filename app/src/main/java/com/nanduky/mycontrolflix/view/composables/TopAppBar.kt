@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -18,7 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.nanduky.mycontrolflix.R
-import com.nanduky.mycontrolflix.ui.components.MyControlFlixText
+import com.nanduky.mycontrolflix.ui.components.MyAppText
 import com.nanduky.mycontrolflix.ui.theme.SetStatusBarColor
 import com.nanduky.mycontrolflix.view.core.navigation.SettingsObj
 
@@ -52,7 +51,7 @@ fun MyTopAppBar(
     SetStatusBarColor(color = myColors.background, darkIcons = false)
 
     TopAppBar(
-        title = { MyControlFlixText(stringResource(R.string.title), fontSize = 28.sp, fontWeight = FontWeight.Bold) },
+        title = { MyAppText(stringResource(R.string.title), fontSize = 28.sp, fontWeight = FontWeight.Bold) },
         navigationIcon = {
             Icon(
                 painter = painterResource(R.drawable.ic_menu),

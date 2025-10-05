@@ -13,8 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
-import com.nanduky.mycontrolflix.ui.components.MyControlFlixText
-import com.nanduky.mycontrolflix.ui.components.dynamicBrush
+import com.nanduky.mycontrolflix.ui.components.MyAppText
+import com.nanduky.mycontrolflix.ui.components.MyDynamicBrush
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -37,7 +37,7 @@ fun MyDropDownMenu(
         expanded = expandedSettings,
         onDismissRequest = { onDismiss() },
         modifier = modifier
-            .border(width = 0.4.dp, shape = MaterialTheme.shapes.medium, brush = dynamicBrush())
+            .border(width = 0.4.dp, shape = MaterialTheme.shapes.medium, brush = MyDynamicBrush())
             .background(MaterialTheme.colorScheme.background),
         shape = MaterialTheme.shapes.medium,
         offset = DpOffset(0.dp, 12.dp),
@@ -63,7 +63,7 @@ fun MyDropDownItem(
         contentPadding = PaddingValues(start = 8.dp),
         text = {
             Row(modifier = Modifier.fillMaxWidth()) {
-                MyControlFlixText(
+                MyAppText(
                     text = "   $option",
                     color = MaterialTheme.colorScheme.onBackground,
 

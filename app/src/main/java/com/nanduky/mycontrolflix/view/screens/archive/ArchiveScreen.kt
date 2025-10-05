@@ -9,7 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.navigation.NavController
-import com.nanduky.mycontrolflix.ui.components.MyControlFlixText
+import com.nanduky.mycontrolflix.ui.components.MyAppText
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -26,7 +26,7 @@ fun ArchiveScreen(modifier: Modifier = Modifier, navController: NavController) {
             .fillMaxSize()
             .background(Color.Gray)
     ) {
-        MyControlFlixText("Archive Screen", modifier = modifier.fillMaxWidth())
+        MyAppText("Archive Screen", modifier = modifier.fillMaxWidth())
         Log.i("fer", "ArchiveScreen: ")
     }
 }

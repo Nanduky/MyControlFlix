@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.sp
 
 /*
  * Autor: Fernando Piñón (nanduky)
- * Archivo: MyControlFlixText
+ * Archivo: MyAppText.kt
  * Fecha de creación: 28/08/2025 a las 9:17
  * Composable para las celdas de texto personalizados
  *
@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.sp
 
 
 @Composable
-fun MyControlFlixText(
+fun MyAppText(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.onPrimary,

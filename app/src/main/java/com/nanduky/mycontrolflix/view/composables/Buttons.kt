@@ -11,10 +11,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavController
 import com.nanduky.mycontrolflix.R
-import com.nanduky.mycontrolflix.view.core.navigation.Home
-import com.nanduky.mycontrolflix.ui.components.dynamicBorder
+import com.nanduky.mycontrolflix.ui.components.MyDynamicBorder
 import kotlinx.coroutines.launch
 
 /*
@@ -30,27 +28,6 @@ import kotlinx.coroutines.launch
 
 
 @Composable
-// Botón flotante (FAB) que lleva a la pantalla de inicio ( desde otras actividades por ejemplo)
-fun MyFABHome(modifier: Modifier = Modifier, navController: NavController) {
-    FloatingActionButton(
-        onClick = {
-            navController.navigate(Home) {
-                popUpTo(Home) { inclusive = true }// Limpia el backstack
-            }
-        },
-        modifier = modifier.dynamicBorder(MaterialTheme.shapes.extraLarge),
-        shape = MaterialTheme.shapes.extraLarge,
-        contentColor = MaterialTheme.colorScheme.onPrimary,
-        containerColor = MaterialTheme.colorScheme.primary
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_home),
-            contentDescription = stringResource(R.string.icon_home)
-        )
-    }
-}
-
-@Composable
 // Botón flotante (FAB) que oculta el menú lateral
 fun MyFABDrawer(drawerState: DrawerState, modifier: Modifier = Modifier) {
 
@@ -62,7 +39,7 @@ fun MyFABDrawer(drawerState: DrawerState, modifier: Modifier = Modifier) {
         onClick = {
             scope.launch { drawerState.close() }
         },
-        modifier = modifier.dynamicBorder(MaterialTheme.shapes.extraLarge),
+        modifier = modifier.MyDynamicBorder(MaterialTheme.shapes.extraLarge),
         shape = MaterialTheme.shapes.medium,
         contentColor = MaterialTheme.colorScheme.onPrimary,
         containerColor = MaterialTheme.colorScheme.primary

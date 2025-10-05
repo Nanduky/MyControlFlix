@@ -18,7 +18,7 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.domain.model.NavItemDietas
-import com.nanduky.mycontrolflix.ui.components.MyControlFlixText
+import com.nanduky.mycontrolflix.ui.components.MyAppText
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -106,7 +106,7 @@ fun RowScope.ControlFlixItems(
                 contentDescription = navItemDietas.title
             )
         },
-        label = { MyControlFlixText(navItemDietas.name) },
+        label = { MyAppText(navItemDietas.name) },
         colors = NavigationBarItemDefaults.colors(
             selectedIconColor = MaterialTheme.colorScheme.onPrimary,
             selectedTextColor = MaterialTheme.colorScheme.onPrimary,

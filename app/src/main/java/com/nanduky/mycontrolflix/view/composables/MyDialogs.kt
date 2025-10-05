@@ -43,9 +43,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.nanduky.mycontrolflix.R
-import com.nanduky.mycontrolflix.ui.components.MyControlFlixText
+import com.nanduky.mycontrolflix.ui.components.MyAppText
 import com.nanduky.mycontrolflix.ui.theme.MyControlFlixTheme
-import com.nanduky.mycontrolflix.ui.components.dynamicBrush
+import com.nanduky.mycontrolflix.ui.components.MyDynamicBrush
 
 /**
  * Autor: Fernando Piñón
@@ -109,7 +109,7 @@ fun MyDateDialog(
                     }
                     onDismiss()
                 }) {
-                    MyControlFlixText(
+                    MyAppText(
                         stringResource(R.string.confirm),
                         color = myColors.onSecondary
                     )
@@ -119,7 +119,7 @@ fun MyDateDialog(
                 TextButton(onClick = {
                     onDismiss()
                 }) {
-                    MyControlFlixText(stringResource(R.string.cancel), color = myColors.onSecondary)
+                    MyAppText(stringResource(R.string.cancel), color = myColors.onSecondary)
                 }
             },
             colors = DatePickerDefaults.colors(
@@ -220,7 +220,7 @@ fun MyTimePicker(
                     .background(myColors.background)
             )
             // Título
-            MyControlFlixText(
+            MyAppText(
                 text = title,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -285,7 +285,7 @@ fun MyTimePicker(
                         .border(
                             width = 0.4.dp,
                             shape = MaterialTheme.shapes.medium,
-                            brush = dynamicBrush()
+                            brush = MyDynamicBrush()
                         )
                 ) {
 
@@ -295,7 +295,7 @@ fun MyTimePicker(
                         colors = ButtonDefaults.textButtonColors(contentColor = myColors.onPrimary),
                     ) {
                         // Texto del botón
-                        MyControlFlixText(
+                        MyAppText(
                             stringResource(R.string.cancel),
                             fontSize = 24.sp,
                             fontWeight = FontWeight.Bold
@@ -310,7 +310,7 @@ fun MyTimePicker(
                         .border(
                             width = 0.4.dp,
                             shape = MaterialTheme.shapes.medium,
-                            brush = dynamicBrush()
+                            brush = MyDynamicBrush()
                         )
                 ) {
                     // Botón de confirmar
@@ -328,7 +328,7 @@ fun MyTimePicker(
                         colors = ButtonDefaults.textButtonColors(contentColor = myColors.onPrimary)
                     ) {
                         // Texto del botón
-                        MyControlFlixText(
+                        MyAppText(
                             stringResource(R.string.confirm),
                             fontSize = 24.sp,
                             fontWeight = FontWeight.Bold

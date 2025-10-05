@@ -23,9 +23,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.nanduky.mycontrolflix.R
-import com.nanduky.mycontrolflix.ui.components.MyControlFlixEffectButtonNormal
-import com.nanduky.mycontrolflix.ui.components.MyControlFlixText
-import com.nanduky.mycontrolflix.view.composables.MyFABHome
+import com.nanduky.mycontrolflix.ui.components.MyAppFABHome
+import com.nanduky.mycontrolflix.ui.components.MyAppStyleButton
+import com.nanduky.mycontrolflix.ui.components.MyAppText
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -60,7 +60,7 @@ fun SelectedDietScreen(
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        floatingActionButton = { MyFABHome(navController = navController) }
+        floatingActionButton = { MyAppFABHome(navController = navController) }
     ) { innerPadding ->
 
         // Mostrar un indicador de carga
@@ -80,7 +80,7 @@ fun SelectedDietScreen(
                     .padding(innerPadding),
                 contentAlignment = Alignment.Center
             ) {
-                MyControlFlixText(text = "Error: ${uiState.error}")
+                MyAppText(text = "Error: ${uiState.error}")
             }
         } else {
 
@@ -99,7 +99,7 @@ fun SelectedDietScreen(
                             .background(myColors.surface)
                     ) {
 
-                        MyControlFlixText(
+                        MyAppText(
                             text = stringResource(R.string.Selec_tipe_diet),
                             modifier = Modifier.padding(25.dp),
                             color = myColors.onPrimary,
@@ -124,7 +124,7 @@ fun SelectedDietScreen(
                             })
                     ) {
                         // Botón con el texto de la dieta
-                        MyControlFlixEffectButtonNormal(text = dietItem)
+                        MyAppStyleButton(text = dietItem)
                     }
                 }
             }

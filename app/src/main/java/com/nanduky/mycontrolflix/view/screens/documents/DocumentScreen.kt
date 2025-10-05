@@ -9,7 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.navigation.NavController
-import com.nanduky.mycontrolflix.ui.components.MyControlFlixText
+import com.nanduky.mycontrolflix.ui.components.MyAppText
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -25,7 +25,7 @@ fun DocumentScreen(modifier: Modifier = Modifier, navController: NavController) 
             .fillMaxSize()
             .background(Color.Green)
     ) {
-        MyControlFlixText("Document Screen", modifier = modifier.fillMaxWidth())
+        MyAppText("Document Screen", modifier = modifier.fillMaxWidth())
         Log.i("fer", "DocumentScreen: ")
     }
 }

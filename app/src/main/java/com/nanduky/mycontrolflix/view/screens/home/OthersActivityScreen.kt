@@ -18,8 +18,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.nanduky.mycontrolflix.domain.model.EnumOthersActivityOptions
-import com.nanduky.mycontrolflix.ui.components.MyControlFlixEffectButtonNormal
-import com.nanduky.mycontrolflix.view.composables.MyFABHome
+import com.nanduky.mycontrolflix.ui.components.MyAppFABHome
+import com.nanduky.mycontrolflix.ui.components.MyAppStyleButton
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -51,7 +51,7 @@ fun OthersActivityScreen(
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        floatingActionButton = { MyFABHome(navController = navController) }
+        floatingActionButton = { MyAppFABHome(navController = navController) }
     ) { innerPadding ->
 
         LazyColumn(
@@ -76,7 +76,7 @@ fun OthersActivityScreen(
                         //.clickable(onClick = { selectedItem = itemEnum)  })
                         .clickable(onClick = { othersActivityViewModel.onItemSelectedChange(itemEnum) })
                 ) {
-                    MyControlFlixEffectButtonNormal(
+                    MyAppStyleButton(
                         text = stringResource(itemEnum.stringRes),
                         textColor = textColor,
                         colorDeFondo = colorDeFondo

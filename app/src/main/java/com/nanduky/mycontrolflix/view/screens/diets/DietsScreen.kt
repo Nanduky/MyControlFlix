@@ -16,7 +16,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.nanduky.mycontrolflix.R
-import com.nanduky.mycontrolflix.ui.components.MyControlFlixText
+import com.nanduky.mycontrolflix.ui.components.MyAppText
 import com.nanduky.mycontrolflix.view.components.diets.MostrarDietasPorAnio
 import com.nanduky.mycontrolflix.view.core.navigation.MyNavigationBarDietas
 
@@ -64,12 +64,12 @@ fun DietsScreen(navController: NavController) {
                 CircularProgressIndicator()
             } else if (uiState.error != null) {
                 // Mostrar mensaje de error
-                MyControlFlixText(text = uiState.error ?: stringResource(R.string.error_unknown))
+                MyAppText(text = uiState.error ?: stringResource(R.string.error_unknown))
             } else if (uiState.dietaAnual != null) {
                 // No hay error de carga
                 MostrarDietasPorAnio(dietasPorAnio = uiState.dietaAnual!!)// Usamos el !! porque ya comprobamos que no es null
             } else {
-                MyControlFlixText(text = stringResource(R.string.no_data_available))
+                MyAppText(text = stringResource(R.string.no_data_available))
             }
         }
     }

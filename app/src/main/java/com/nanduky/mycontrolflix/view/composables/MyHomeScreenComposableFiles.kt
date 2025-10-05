@@ -24,13 +24,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nanduky.mycontrolflix.R
-import com.nanduky.mycontrolflix.ui.components.MyControlFlixEffectButtonBig
-import com.nanduky.mycontrolflix.ui.components.MyControlFlixEffectButtonNormal
-import com.nanduky.mycontrolflix.ui.components.MyControlFlixText
+import com.nanduky.mycontrolflix.ui.components.MyAppStyleButtonLarge
+import com.nanduky.mycontrolflix.ui.components.MyAppStyleButton
+import com.nanduky.mycontrolflix.ui.components.MyAppText
 import com.nanduky.mycontrolflix.ui.theme.shapeLabelEnd
 import com.nanduky.mycontrolflix.ui.theme.shapeLabelStart
 import com.nanduky.mycontrolflix.view.screens.home.EnumADRStatus
-import com.nanduky.mycontrolflix.ui.components.dynamicBrush
+import com.nanduky.mycontrolflix.ui.components.MyDynamicBrush
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -55,7 +55,7 @@ fun ButtonToday(onClick: () -> Unit) {
         modifier = Modifier.clickable { onClick() },
         contentAlignment = Alignment.Center
         // Dibuja el botón "Hoy"
-    ) { MyControlFlixEffectButtonBig(stringResource(R.string.select_today)) }
+    ) { MyAppStyleButtonLarge(stringResource(R.string.select_today)) }
 }
 
 // 📅 BOTÓN "OTRO DÍA": abre el diálogo para seleccionar manualmente la fecha
@@ -65,7 +65,7 @@ fun ButtonOtherDay(onOtherDayClick: () -> Unit) {
     Box(
         modifier = Modifier.clickable { onOtherDayClick() },
         contentAlignment = Alignment.Center
-    ) { MyControlFlixEffectButtonBig(stringResource(R.string.other_day)) }
+    ) { MyAppStyleButtonLarge(stringResource(R.string.other_day)) }
 }
 
 // 🧾 Etiqueta con la fecha seleccionada o mensaje por defecto
@@ -87,7 +87,7 @@ fun LabelDateSelected(selectedDate: String) {
 // Etiqueta ADR
 @Composable
 fun LabelADR() {
-    MyControlFlixText(
+    MyAppText(
         text = stringResource(R.string.adr),
         modifier = Modifier
             .height(40.dp)
@@ -121,7 +121,7 @@ fun MyRadioButtonADR(name: String, selected: Boolean, onItemSelected: () -> Unit
             .border(
                 width = 0.4.dp,
                 shape = MaterialTheme.shapes.small,
-                brush = dynamicBrush()
+                brush = MyDynamicBrush()
             )
             .background(MaterialTheme.colorScheme.secondary)
             .padding(end = 10.dp),
@@ -135,7 +135,7 @@ fun MyRadioButtonADR(name: String, selected: Boolean, onItemSelected: () -> Unit
             ),
             onClick = { onItemSelected() }
         )
-        MyControlFlixText(
+        MyAppText(
             text = name,
             fontSize = 20.sp,
             color = MaterialTheme.colorScheme.onSecondary,
@@ -159,7 +159,7 @@ fun BotonOtherActivity(navigateToOtherActivity: () -> Unit) {
             .clickable { navigateToOtherActivity() },
         // Distribuye el botón con espacio alrededor
         horizontalArrangement = Arrangement.SpaceAround
-    ) { MyControlFlixEffectButtonNormal(stringResource(R.string.other_activities)) }
+    ) { MyAppStyleButton(stringResource(R.string.other_activities)) }
 }
 /*********************************** ZONA OTHER ACTIVITY *****************************************/
 
@@ -186,7 +186,7 @@ fun SelectedHours(
                 .weight(2f)
                 .clickable { onClick() }
             // Dibuja el botón con estilo personalizado
-        ) { MyControlFlixEffectButtonNormal(hourSelected) }
+        ) { MyAppStyleButton(hourSelected) }
 
         Spacer(Modifier.width(10.dp))
 
@@ -253,7 +253,7 @@ fun TipoDieta(tipo: String, navigateToSelectedDiet: () -> Unit) {
             Modifier
                 .weight(2f)
                 .clickable { navigateToSelectedDiet() }
-        ) { MyControlFlixEffectButtonNormal(stringResource(R.string.select)) }
+        ) { MyAppStyleButton(stringResource(R.string.select)) }
         Spacer(modifier = Modifier.width(5.dp))
         // Etiqueta con el precio
         Box(Modifier.weight(1f)) { MyLabelConFondo(stringResource(R.string.diets_zero)) }
@@ -309,7 +309,7 @@ fun ButtonsSaveAndClean(
                     onClick = onSaveClick
                 )
         ) {
-            MyControlFlixEffectButtonBig(stringResource(R.string.save))
+            MyAppStyleButtonLarge(stringResource(R.string.save))
         }
         Spacer(modifier = Modifier.width(15.dp))
         // Botón Limpiar
@@ -319,7 +319,7 @@ fun ButtonsSaveAndClean(
                 .clickable(onClick = onCleanClick)
         ) {
             val clean = stringResource(R.string.clean)
-            MyControlFlixEffectButtonBig(clean)
+            MyAppStyleButtonLarge(clean)
         }
     }
 }

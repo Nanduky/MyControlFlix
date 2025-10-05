@@ -10,7 +10,7 @@ import androidx.compose.ui.unit.dp
 
 /*
  * Autor: Fernando Piñón (nanduky)
- * Archivo: MyControlFlixEffectButtonBig.kt
+ * Archivo: MyAppStyleButtonLarge.kt
  * Fecha de creación: 04/10/2025 a las 21:22
  *
  * Boton con el diseño de boton grande
@@ -20,9 +20,9 @@ import androidx.compose.ui.unit.dp
 
 // Estilo Box botones grandes
 @Composable
-fun MyControlFlixEffectButtonBig(text: String) {
+fun MyAppStyleButtonLarge(text: String) {
 
-    MyStyledButton(
+    MyAppStyleButtonBase(
         text = text,
         modifier =  Modifier
             .fillMaxWidth()

@@ -9,7 +9,7 @@ import androidx.compose.ui.unit.dp
 
 /*
  * Autor: Fernando Piñón (nanduky)
- * Archivo: Modifiers.kt
+ * Archivo: MyAppModifiers.kt
  * Fecha de creación: 05/10/2025 a las 16:42
  *
  *
@@ -17,11 +17,11 @@ import androidx.compose.ui.unit.dp
  */
  
 @Composable
-fun Modifier.dynamicBorder(shape: Shape): Modifier{
+fun Modifier.MyDynamicBorder(shape: Shape): Modifier{
     return this.border(
         width = 0.4.dp,
         shape = shape,
-        brush = dynamicBrush()
+        brush = MyDynamicBrush()
     )
 }
 

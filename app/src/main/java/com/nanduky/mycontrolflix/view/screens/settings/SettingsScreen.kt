@@ -11,7 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.nanduky.mycontrolflix.ui.components.MyControlFlixText
+import com.nanduky.mycontrolflix.ui.components.MyAppText
 import com.nanduky.mycontrolflix.ui.theme.SetStatusBarColor
 
 /*
@@ -29,7 +29,7 @@ fun MySettingScreen(modifier: Modifier = Modifier /*navController: NavController
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        MyControlFlixText(
+        MyAppText(
             "Settings Screen",
             modifier = modifier
                 .fillMaxWidth()

@@ -8,7 +8,7 @@ import androidx.compose.ui.graphics.SolidColor
 
 /*
  * Autor: Fernando Piñón (nanduky)
- * Archivo: UtilsMyBrush.kt
+ * Archivo: MyAppDynamicBrush.kt
  * Fecha de creación: 28/08/2025 a las 12:36
  * Borde personalizado
  *
@@ -22,7 +22,7 @@ private val MyBrushDark = Brush.linearGradient(
 )
 
 @Composable
-fun dynamicBrush(): Brush {
+fun MyDynamicBrush(): Brush {
     val isDark = isSystemInDarkTheme()
     return if (isDark) {
         MyBrushDark
