@@ -6,7 +6,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -19,6 +18,7 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.domain.model.NavItemDietas
+import com.nanduky.mycontrolflix.ui.components.MyControlFlixText
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -100,8 +100,13 @@ fun RowScope.ControlFlixItems(
     NavigationBarItem(
         selected = isSelected,
         onClick = onClick,
-        icon = { Icon(painter = painterResource(id = navItemDietas.iconResId) , contentDescription = navItemDietas.title) },
-        label = { Text(navItemDietas.name) },
+        icon = {
+            Icon(
+                painter = painterResource(id = navItemDietas.iconResId),
+                contentDescription = navItemDietas.title
+            )
+        },
+        label = { MyControlFlixText(navItemDietas.name) },
         colors = NavigationBarItemDefaults.colors(
             selectedIconColor = MaterialTheme.colorScheme.onPrimary,
             selectedTextColor = MaterialTheme.colorScheme.onPrimary,

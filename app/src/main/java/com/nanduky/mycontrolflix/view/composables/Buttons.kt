@@ -1,27 +1,19 @@
 package com.nanduky.mycontrolflix.view.composables
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.view.core.navigation.Home
@@ -39,52 +31,6 @@ import kotlinx.coroutines.launch
 
 
 
-// Estilo Box botones grandes
-@Composable
-fun MyBoxButtonBig(text: String) {
-
-    Text(
-        text = text,
-        Modifier
-            .height(60.dp)
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.small)
-            .border(
-                width = 0.4.dp,
-                shape = MaterialTheme.shapes.small,
-                brush = dynamicBrush()
-            )
-            .background(MaterialTheme.colorScheme.primary)
-            .wrapContentSize(Alignment.Center),
-        color = MaterialTheme.colorScheme.onPrimary,
-        fontSize = 20.sp
-    )
-}
-
-// Estilo Box botones normales
-@Composable
-fun MyBoxButtonNormal(
-    text: String,
-    textColor: Color = MaterialTheme.colorScheme.onPrimary,
-    colorDeFondo: Color = MaterialTheme.colorScheme.primary
-) {
-    Text(
-        text = text,
-        Modifier
-            .height(40.dp)
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.small)
-            .border(
-                width = 0.4.dp,
-                shape = MaterialTheme.shapes.small,
-                brush = dynamicBrush()
-            )
-            .background(colorDeFondo)
-            .wrapContentSize(Alignment.Center),
-        color = textColor,
-        fontSize = 20.sp,
-    )
-}
 
 @Composable
 // Botón flotante (FAB) que lleva a la pantalla de inicio ( desde otras actividades por ejemplo)

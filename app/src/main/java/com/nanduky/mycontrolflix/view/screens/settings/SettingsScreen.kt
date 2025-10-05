@@ -8,10 +8,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.nanduky.mycontrolflix.ui.components.MyControlFlixText
 import com.nanduky.mycontrolflix.ui.theme.SetStatusBarColor
 
 /*
@@ -21,7 +21,7 @@ import com.nanduky.mycontrolflix.ui.theme.SetStatusBarColor
  */
 
 @Composable
-fun MySettingScreen(modifier: Modifier = Modifier, /*navController: NavController*/) {
+fun MySettingScreen(modifier: Modifier = Modifier /*navController: NavController*/) {
 
     SetStatusBarColor(color = MaterialTheme.colorScheme.secondary, darkIcons = false)
     Box(
@@ -29,7 +29,7 @@ fun MySettingScreen(modifier: Modifier = Modifier, /*navController: NavControlle
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        Text(
+        MyControlFlixText(
             "Settings Screen",
             modifier = modifier
                 .fillMaxWidth()

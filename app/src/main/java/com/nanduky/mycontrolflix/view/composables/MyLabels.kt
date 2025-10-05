@@ -6,16 +6,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.nanduky.mycontrolflix.ui.components.MyControlFlixText
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -30,12 +30,12 @@ import androidx.compose.ui.unit.sp
 // Estilo para los labels sin fondo
 @Composable
 fun MyLabelSinFondo(text: String) {
-    Text(
+    MyControlFlixText(
         text = text,
         color = MaterialTheme.colorScheme.onBackground,
         fontSize = 20.sp,
-        textAlign = TextAlign.Center,
-        textDecoration = TextDecoration.Underline,
+        fontWeight = FontWeight.Bold,
+        textDecoration = TextDecoration.Underline, // Adiciona una línea de subrayado
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 10.dp, bottom = 10.dp)
@@ -59,7 +59,7 @@ fun MyLabelConFondo(
             .then(modifier),
         contentAlignment = alignment
     ) {
-        Text(
+        MyControlFlixText(
             text = text,
             color = MaterialTheme.colorScheme.onSecondary,
             fontSize = 20.sp

@@ -19,7 +19,6 @@ import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationDrawerItemDefaults
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -31,9 +30,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.data.dataset.DefaultDrawerItems
+import com.nanduky.mycontrolflix.ui.components.MyControlFlixText
 import com.nanduky.mycontrolflix.ui.theme.botonDrawerEnd
 import kotlinx.coroutines.launch
 
@@ -78,11 +80,17 @@ private fun DrawerHeader() {
                 )
             }
             // Titulo del menú lateral
-            Text(text = stringResource(R.string.control_horario), color = myColors.onBackground)
+            MyControlFlixText(
+                text = stringResource(R.string.control_horario),
+                color = myColors.onBackground,
+                fontWeight = FontWeight.Normal
+            )
             // Subtitulo del menú lateral
-            Text(
+            MyControlFlixText(
                 text = stringResource(R.string.trabajadores_flix),
-                color = myColors.onTertiary
+                color = myColors.onTertiary,
+                fontWeight = FontWeight.Normal,
+                fontSize = 16.sp
             )
         }
     }
@@ -106,7 +114,12 @@ private fun DrawerContent(selectedIndex: Int, onItemSelected: (index: Int) -> Un
         // Recorre cada elemento del menú lateral con su índice
         myItems.forEachIndexed { index, drawerItem ->
             NavigationDrawerItem(
-                label = { Text(drawerItem.title) }, // Muestra el título del elemento
+                label = {
+                    MyControlFlixText(
+                        drawerItem.title,
+                        fontWeight = FontWeight.Normal
+                    )
+                }, // Muestra el título del elemento
                 selected = selectedIndex == index, // Indica si el elemento está seleccionado
                 // Acción al hacer click: actualiza el índice y cierra el drawer
                 onClick = { onItemSelected(index) },

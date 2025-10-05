@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -17,6 +16,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.nanduky.mycontrolflix.R
+import com.nanduky.mycontrolflix.ui.components.MyControlFlixText
 import com.nanduky.mycontrolflix.view.components.diets.MostrarDietasPorAnio
 import com.nanduky.mycontrolflix.view.core.navigation.MyNavigationBarDietas
 
@@ -60,16 +60,16 @@ fun DietsScreen(navController: NavController) {
             contentAlignment = Alignment.Center // Nueva línea, centra el box
         ) {
             // Lógica para mostrar contenido basado en uiState
-            if(uiState.isLoading){
+            if (uiState.isLoading) {
                 CircularProgressIndicator()
-            } else if(uiState.error != null){
+            } else if (uiState.error != null) {
                 // Mostrar mensaje de error
-                Text(text = uiState.error ?: stringResource(R.string.error_unknown))
-            } else if(uiState.dietaAnual != null){
+                MyControlFlixText(text = uiState.error ?: stringResource(R.string.error_unknown))
+            } else if (uiState.dietaAnual != null) {
                 // No hay error de carga
                 MostrarDietasPorAnio(dietasPorAnio = uiState.dietaAnual!!)// Usamos el !! porque ya comprobamos que no es null
-            } else{
-                Text(text =  stringResource(R.string.no_data_available))
+            } else {
+                MyControlFlixText(text = stringResource(R.string.no_data_available))
             }
         }
     }

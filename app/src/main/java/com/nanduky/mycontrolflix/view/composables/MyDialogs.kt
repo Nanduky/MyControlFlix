@@ -21,7 +21,6 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DisplayMode
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerDefaults
@@ -38,13 +37,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.nanduky.mycontrolflix.R
+import com.nanduky.mycontrolflix.ui.components.MyControlFlixText
 import com.nanduky.mycontrolflix.ui.theme.MyControlFlixTheme
 import com.nanduky.mycontrolflix.view.utils.dynamicBrush
 
@@ -110,14 +109,17 @@ fun MyDateDialog(
                     }
                     onDismiss()
                 }) {
-                    Text(stringResource(R.string.confirm), color = myColors.onSecondary)
+                    MyControlFlixText(
+                        stringResource(R.string.confirm),
+                        color = myColors.onSecondary
+                    )
                 }
             },
             dismissButton = {
                 TextButton(onClick = {
                     onDismiss()
                 }) {
-                    Text(stringResource(R.string.cancel), color = myColors.onSecondary)
+                    MyControlFlixText(stringResource(R.string.cancel), color = myColors.onSecondary)
                 }
             },
             colors = DatePickerDefaults.colors(
@@ -218,12 +220,12 @@ fun MyTimePicker(
                     .background(myColors.background)
             )
             // Título
-            Text(
+            MyControlFlixText(
                 text = title,
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(myColors.background),
-                textAlign = TextAlign.Center,
+                //                textAlign = TextAlign.Center,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
                 color = myColors.onBackground
@@ -293,7 +295,7 @@ fun MyTimePicker(
                         colors = ButtonDefaults.textButtonColors(contentColor = myColors.onPrimary),
                     ) {
                         // Texto del botón
-                        Text(
+                        MyControlFlixText(
                             stringResource(R.string.cancel),
                             fontSize = 24.sp,
                             fontWeight = FontWeight.Bold
@@ -326,7 +328,7 @@ fun MyTimePicker(
                         colors = ButtonDefaults.textButtonColors(contentColor = myColors.onPrimary)
                     ) {
                         // Texto del botón
-                        Text(
+                        MyControlFlixText(
                             stringResource(R.string.confirm),
                             fontSize = 24.sp,
                             fontWeight = FontWeight.Bold
