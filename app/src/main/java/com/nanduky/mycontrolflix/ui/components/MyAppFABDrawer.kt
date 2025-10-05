@@ -1,4 +1,4 @@
-package com.nanduky.mycontrolflix.view.composables
+package com.nanduky.mycontrolflix.ui.components
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DrawerState
@@ -12,12 +12,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.nanduky.mycontrolflix.R
-import com.nanduky.mycontrolflix.ui.components.MyDynamicBorder
 import kotlinx.coroutines.launch
 
 /*
  * Autor: Fernando Piñón (nanduky)
- * Archivo: Buttons
+ * Archivo: MyAppFABDrawer.kt
  * Fecha de creación: 26/07/2025 a las 23:48
  * Archivo que contiene los botones como el FAB
  *
@@ -29,7 +28,7 @@ import kotlinx.coroutines.launch
 
 @Composable
 // Botón flotante (FAB) que oculta el menú lateral
-fun MyFABDrawer(drawerState: DrawerState, modifier: Modifier = Modifier) {
+fun MyAppFABDrawer(drawerState: DrawerState, modifier: Modifier = Modifier) {
 
     // Crea un ámbito de corrutinas para manejar la animación del menú lateral
     val scope = rememberCoroutineScope()

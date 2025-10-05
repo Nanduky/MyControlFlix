@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.data.dataset.DefaultDrawerItems
+import com.nanduky.mycontrolflix.ui.components.MyAppFABDrawer
 import com.nanduky.mycontrolflix.ui.components.MyAppText
 import com.nanduky.mycontrolflix.ui.theme.botonDrawerEnd
 import kotlinx.coroutines.launch
@@ -149,7 +150,7 @@ private fun DrawerContent(selectedIndex: Int, onItemSelected: (index: Int) -> Un
 
 @Composable
 fun BoxScope.DrawerFAB(drawerState: DrawerState) {
-    MyFABDrawer(
+    MyAppFABDrawer(
         drawerState = drawerState,
         modifier = Modifier
             .align(Alignment.BottomEnd)
