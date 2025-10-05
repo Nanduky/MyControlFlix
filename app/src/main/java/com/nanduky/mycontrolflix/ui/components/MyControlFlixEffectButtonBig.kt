@@ -24,7 +24,7 @@ fun MyControlFlixEffectButtonBig(text: String) {
 
     MyStyledButton(
         text = text,
-        Modifier
+        modifier =  Modifier
             .fillMaxWidth()
             .height(60.dp),
         backgroundColor = (MaterialTheme.colorScheme.primary),

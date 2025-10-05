@@ -1,4 +1,4 @@
-package com.nanduky.mycontrolflix.view.utils
+package com.nanduky.mycontrolflix.ui.components
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable

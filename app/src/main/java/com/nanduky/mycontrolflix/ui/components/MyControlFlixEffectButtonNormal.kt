@@ -28,7 +28,7 @@ fun MyControlFlixEffectButtonNormal(
 ) {
     MyStyledButton(
         text = text,
-        Modifier
+        modifier = Modifier
             .fillMaxWidth()
             .height(40.dp),
         backgroundColor = colorDeFondo,

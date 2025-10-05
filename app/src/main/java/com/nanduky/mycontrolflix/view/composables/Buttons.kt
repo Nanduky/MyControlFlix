@@ -1,9 +1,6 @@
 package com.nanduky.mycontrolflix.view.composables
 
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -17,7 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.view.core.navigation.Home
-import com.nanduky.mycontrolflix.view.utils.dynamicBrush
+import com.nanduky.mycontrolflix.ui.components.dynamicBorder
 import kotlinx.coroutines.launch
 
 /*
@@ -41,11 +38,7 @@ fun MyFABHome(modifier: Modifier = Modifier, navController: NavController) {
                 popUpTo(Home) { inclusive = true }// Limpia el backstack
             }
         },
-        modifier = modifier.border(
-            width = 0.4.dp,
-            shape = MaterialTheme.shapes.extraLarge,
-            brush = dynamicBrush()
-        ),
+        modifier = modifier.dynamicBorder(MaterialTheme.shapes.extraLarge),
         shape = MaterialTheme.shapes.extraLarge,
         contentColor = MaterialTheme.colorScheme.onPrimary,
         containerColor = MaterialTheme.colorScheme.primary
@@ -69,14 +62,7 @@ fun MyFABDrawer(drawerState: DrawerState, modifier: Modifier = Modifier) {
         onClick = {
             scope.launch { drawerState.close() }
         },
-        modifier = modifier
-            .width(120.dp)
-            .height(50.dp)
-            .border(
-                width = 0.4.dp,
-                shape = MaterialTheme.shapes.medium,
-                brush = dynamicBrush()
-            ),
+        modifier = modifier.dynamicBorder(MaterialTheme.shapes.extraLarge),
         shape = MaterialTheme.shapes.medium,
         contentColor = MaterialTheme.colorScheme.onPrimary,
         containerColor = MaterialTheme.colorScheme.primary
@@ -91,8 +77,5 @@ fun MyFABDrawer(drawerState: DrawerState, modifier: Modifier = Modifier) {
 
 }
 
-//@Composable
-// Botón que limpia el form
-//fun MyButtonClean(modifier: Modifier = Modifier) {
-//
-//}
+
+

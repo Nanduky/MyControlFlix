@@ -30,7 +30,7 @@ import com.nanduky.mycontrolflix.ui.components.MyControlFlixText
 import com.nanduky.mycontrolflix.ui.theme.shapeLabelEnd
 import com.nanduky.mycontrolflix.ui.theme.shapeLabelStart
 import com.nanduky.mycontrolflix.view.screens.home.EnumADRStatus
-import com.nanduky.mycontrolflix.view.utils.dynamicBrush
+import com.nanduky.mycontrolflix.ui.components.dynamicBrush
 
 /*
  * Autor: Fernando Piñón (nanduky)
