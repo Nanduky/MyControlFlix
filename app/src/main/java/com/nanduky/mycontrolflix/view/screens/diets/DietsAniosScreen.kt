@@ -15,16 +15,17 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.nanduky.mycontrolflix.R
+import com.nanduky.mycontrolflix.ui.components.MyAppBoxHeader
 import com.nanduky.mycontrolflix.ui.components.MyAppFABHome
 import com.nanduky.mycontrolflix.ui.components.MyAppStyleButton
-import com.nanduky.mycontrolflix.ui.components.MyAppText
+import com.nanduky.mycontrolflix.ui.theme.Dimens
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -60,11 +61,9 @@ fun DietasAniosList(
                 .padding(innerPadding)
         ) {
             item {
-                MyAppText(
+                MyAppBoxHeader(
                     text = stringResource(R.string.Diets_by_years),
-                    modifier = Modifier
-                        .padding(8.dp)
-                        .clip(MaterialTheme.shapes.medium)
+                    fontWeight = FontWeight.Bold
                 )
             }
 
@@ -75,7 +74,7 @@ fun DietasAniosList(
             items(items = uiState.newListAnios.asReversed()) { anio ->
                 Box(
                     modifier = Modifier
-                        .padding(vertical = 4.dp, horizontal = 8.dp)
+                        .padding(vertical = Dimens.PaddingSmall, horizontal = Dimens.PaddingNormal)
                         .clickable(onClick = { onClickAnio(anio) })
                 ) {
                     MyAppStyleButton(text = "Año: $anio")

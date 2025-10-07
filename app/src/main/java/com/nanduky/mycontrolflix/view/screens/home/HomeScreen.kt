@@ -53,7 +53,7 @@ import com.nanduky.mycontrolflix.view.composables.LabelDateSelected
 import com.nanduky.mycontrolflix.view.composables.LabelTitle
 import com.nanduky.mycontrolflix.view.composables.LabelTotalHoras
 import com.nanduky.mycontrolflix.view.composables.LabelsTotalDiets
-import com.nanduky.mycontrolflix.view.composables.MiSpacerBlue
+import com.nanduky.mycontrolflix.ui.components.MyAppDivider
 import com.nanduky.mycontrolflix.view.composables.TimePickerBridge
 import com.nanduky.mycontrolflix.view.composables.TipoDieta
 import kotlinx.coroutines.flow.collectLatest
@@ -204,7 +204,7 @@ fun HomeScreen(
             item { LabelDateSelected(selectedDate = selectedDate) }
 
             // Spacer separator ************************ FIN FECHA *********************************
-            item { MiSpacerBlue() }
+            item { MyAppDivider() }
 
             // ADR
             item {
@@ -241,13 +241,13 @@ fun HomeScreen(
             }
 
             // Spacer separator ************************ FIN ADR ***********************************
-            item { MiSpacerBlue() }
+            item { MyAppDivider() }
 
             // Bottom others activity's
             item { Box { BotonOtherActivity { navigateToOtherActivity() } } }
 
             // Spacer separator ************************ FIN OTRAS ACTIVIDADES *********************
-            item { MiSpacerBlue() }
+            item { MyAppDivider() }
 
             // Label Horas de trabajo
             item { Box { LabelTitle(stringResource(R.string.working_hours)) } }
@@ -283,7 +283,7 @@ fun HomeScreen(
             item { LabelTotalHoras(uiState.totalTimeFormat) }
 
             // Spacer separator ************************ FIN HORAS DE TRABAJO **********************
-            item { MiSpacerBlue() }
+            item { MyAppDivider() }
 
             // Label Dietas
             item { LabelTitle(stringResource(R.string.diets)) }
@@ -307,7 +307,7 @@ fun HomeScreen(
             item { LabelsTotalDiets() }
 
             // Spacer separator ******************************** FIN DIETAS ************************
-            item { MiSpacerBlue() }
+            item { MyAppDivider() }
 
             // Botones Guardar y Limpiar
             item {

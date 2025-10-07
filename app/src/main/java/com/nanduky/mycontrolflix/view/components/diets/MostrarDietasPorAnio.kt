@@ -1,5 +1,6 @@
 package com.nanduky.mycontrolflix.view.components.diets
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -12,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.nanduky.mycontrolflix.R
@@ -49,7 +51,13 @@ fun MostrarDietasPorAnio(dietasPorAnio: DietasPorAnio) {
     ) {
         // Año (ocupa 2 columnas)
         item(span = { GridItemSpan(currentLineSpan = 2) }) {
-            MyAppText(text = dietasPorAnio.anio.toString())
+            MyAppText(
+                text = dietasPorAnio.anio.toString(),
+                modifier = Modifier
+                    .background(MaterialTheme.colorScheme.primary)
+                    .height(50.dp),
+                fontWeight = FontWeight.Bold
+            )
         }
 
         // Separador del año
@@ -61,15 +69,35 @@ fun MostrarDietasPorAnio(dietasPorAnio: DietasPorAnio) {
         dietasPorAnio.dietas.forEach { dietaDetalleValor ->
             // Nombre de la dieta (ocupa 2 columnas)
             item(span = { GridItemSpan(2) }
-            ) { MyAppText(text = stringResource(dietaDetalleValor.nombreId)) }
+            ) {
+                MyAppText(
+                    text = stringResource(dietaDetalleValor.nombreId),
+                    modifier = Modifier
+                        .background(MaterialTheme.colorScheme.primary)
+                        .height(50.dp),
+                    fontWeight = FontWeight.Bold
+                )
+            }
 
             // Conceptos y precios (cada concepto ocupa una celda)
             dietaDetalleValor.detallesValorizados.forEach { detalleValor ->
-                item { MyAppText(stringResource(detalleValor.detalleNombreDieta.stringResId)) }
+                item {
+                    MyAppText(
+                        stringResource(detalleValor.detalleNombreDieta.stringResId),
+                        modifier = Modifier
+                            .background(MaterialTheme.colorScheme.primary)
+                            .height(50.dp),
+                        fontWeight = FontWeight.Bold
+                    )
+                }
                 item {
                     MyAppText(
                         text = "%.2f €".format(detalleValor.precio),
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .background(MaterialTheme.colorScheme.onPrimary)
+                            .height(50.dp),
+                        fontWeight = FontWeight.Bold
                     )
                 }
             }
@@ -86,8 +114,24 @@ fun MostrarDietasPorAnio(dietasPorAnio: DietasPorAnio) {
                     ) /* espacio antes del total */
                 }
                 // El total de la dieta
-                item { MyAppText("TOTAL: ") }
-                item { MyAppText(" %.2f €".format(dietaDetalleValor.total)) }
+                item {
+                    MyAppText(
+                        "TOTAL: ",
+                        modifier = Modifier
+                            .background(MaterialTheme.colorScheme.primary)
+                            .height(50.dp),
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                item {
+                    MyAppText(
+                        " %.2f €".format(dietaDetalleValor.total),
+                        modifier = Modifier
+                            .background(MaterialTheme.colorScheme.primary)
+                            .height(50.dp),
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
             // Espacio en blanco después de cada dieta
             item { // Si no quieres animar este spacer, no lo envuelvas
