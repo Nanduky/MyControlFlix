@@ -1,7 +1,7 @@
 package com.nanduky.mycontrolflix.ui.components
 
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -10,7 +10,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.sp
+import com.nanduky.mycontrolflix.ui.theme.Dimens
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -26,8 +26,8 @@ import androidx.compose.ui.unit.sp
 fun MyAppText(
     text: String,
     modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.onPrimary,
-    fontSize: TextUnit = 20.sp,
+    color: Color = LocalContentColor.current,
+    fontSize: TextUnit = Dimens.FontSizeMedium,
     fontWeight: FontWeight = FontWeight.Normal,
     textDecoration: TextDecoration? = null,
     textAlign: TextAlign? = null

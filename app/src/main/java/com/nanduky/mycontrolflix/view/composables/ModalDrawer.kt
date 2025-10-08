@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -31,13 +31,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.data.dataset.DefaultDrawerItems
+import com.nanduky.mycontrolflix.domain.model.DrawerItem
 import com.nanduky.mycontrolflix.ui.components.MyAppFABDrawer
 import com.nanduky.mycontrolflix.ui.components.MyAppText
 import com.nanduky.mycontrolflix.ui.theme.Dimens
+import com.nanduky.mycontrolflix.ui.theme.MyTheme
 import com.nanduky.mycontrolflix.ui.theme.botonDrawerEnd
 import kotlinx.coroutines.launch
 
@@ -55,20 +55,18 @@ import kotlinx.coroutines.launch
 
 @Composable
 private fun DrawerHeader() {
-    // Variable que contendrá los colores de MaterialTheme
-    val myColors = MaterialTheme.colorScheme
     // Cabecera del menú lateral (logo, título y subtítulo)
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(myColors.background)
+            .background(MyTheme.colors.background)
             .padding(start = Dimens.SpacingNormal, bottom = Dimens.SpacingMedium),
     ) {
         Column {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(myColors.background),
+                    .background(MyTheme.colors.background),
                 horizontalArrangement = Arrangement.Start
             ) {
                 Icon(
@@ -76,23 +74,22 @@ private fun DrawerHeader() {
                     contentDescription = stringResource(R.string.flix),
                     modifier = Modifier
                         .padding(top = Dimens.SpacingMedium)
-                        .width(90.dp)
-                        .height(90.dp),
+                        .size(Dimens.SpacingBigExtraLarge),
                     tint = Color.Unspecified
                 )
             }
             // Titulo del menú lateral
             MyAppText(
                 text = stringResource(R.string.control_horario),
-                color = myColors.onBackground,
+                color = MyTheme.colors.onBackground,
                 fontWeight = FontWeight.Normal
             )
             // Subtitulo del menú lateral
             MyAppText(
                 text = stringResource(R.string.trabajadores_flix),
-                color = myColors.onTertiary,
+                color =  MyTheme.colors.onTertiary,
                 fontWeight = FontWeight.Normal,
-                fontSize = 16.sp
+                fontSize = Dimens.FontSizeExtraSmall
             )
         }
     }
@@ -102,13 +99,10 @@ private fun DrawerHeader() {
 
 
 @Composable
-private fun DrawerContent(selectedIndex: Int, onItemSelected: (index: Int) -> Unit) {
+private fun DrawerContent(selectedIndex: Int, onItemSelected: (DrawerItem) -> Unit) {
 
     // Lista de los elementos que se mostrarán en el menú lateral
     val myItems = DefaultDrawerItems.mainMenuItems
-
-    // Variable que contendrá los colores de MaterialTheme
-    val myColors = MaterialTheme.colorScheme
 
     // Columna que contiene la lista de opciones del menú lateral
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -124,8 +118,8 @@ private fun DrawerContent(selectedIndex: Int, onItemSelected: (index: Int) -> Un
                 }, // Muestra el título del elemento
                 selected = selectedIndex == index, // Indica si el elemento está seleccionado
                 // Acción al hacer click: actualiza el índice y cierra el drawer
-                onClick = { onItemSelected(index) },
-                modifier = Modifier.padding(end = 90.dp), // Ajusta el espacio horizontal
+                onClick = { onItemSelected(drawerItem) },
+                modifier = Modifier.padding(end = Dimens.SpacingBigExtraLarge), // Ajusta el espacio horizontal
                 // Icono del elemento
                 icon = {
                     Icon(
@@ -135,12 +129,12 @@ private fun DrawerContent(selectedIndex: Int, onItemSelected: (index: Int) -> Un
                 },
                 shape = botonDrawerEnd,
                 colors = NavigationDrawerItemDefaults.colors(
-                    selectedContainerColor = myColors.primary, // Color de fondo del botón seleccionado
-                    selectedIconColor = Color.Green, // Color del icono del botón seleccionado
-                    selectedTextColor = Color.Green, // Color del texto del botón seleccionado
-                    unselectedContainerColor = myColors.secondary, // Color de fondo del botón no seleccionado
-                    unselectedIconColor = myColors.onPrimary, // Color del icono del botón no seleccionado
-                    unselectedTextColor = myColors.onPrimary // Color del texto del botón no seleccionado
+                    selectedContainerColor = MyTheme.colors.primary, // Color de fondo del botón seleccionado
+                    selectedIconColor = MyTheme.success, // Color del icono del botón seleccionado
+                    selectedTextColor = MyTheme.success, // Color del texto del botón seleccionado
+                    unselectedContainerColor = MyTheme.colors.secondary, // Color de fondo del botón no seleccionado
+                    unselectedIconColor = MyTheme.colors.onPrimary, // Color del icono del botón no seleccionado
+                    unselectedTextColor = MyTheme.colors.onPrimary // Color del texto del botón no seleccionado
                 ),
             )
         }
@@ -155,7 +149,7 @@ fun BoxScope.DrawerFAB(drawerState: DrawerState) {
         drawerState = drawerState,
         modifier = Modifier
             .align(Alignment.BottomEnd)
-            .padding(bottom = 44.dp, end = 24.dp)
+            .padding(bottom = Dimens.SpacingBigLarge, end = Dimens.SpacingLarge)
     )
 }
 
@@ -195,7 +189,7 @@ fun MyModalDrawer(
                 Column(modifier = Modifier.fillMaxSize()) {
                     // Cabecera del menú lateral
                     DrawerHeader()
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(Dimens.SpacingMedium))
                     // Contenido del menú lateral
                     Box(
                         modifier = Modifier
@@ -203,14 +197,14 @@ fun MyModalDrawer(
                             .fillMaxWidth()
                             .background(myColors.secondary)
                     ) {
-                        DrawerContent(selectedIndex) { index ->
-                            selectedIndex = index
+                        DrawerContent(selectedIndex) { selectedItem ->
+                            selectedIndex = DefaultDrawerItems.mainMenuItems.indexOf(selectedItem)
                             scope.launch { drawerState.close() }
-                            when (index) {
-                                0 -> navigateToHome()
-                                1 -> navigateToDocument()
-                                2 -> navigateToArchive()
-                                3 -> navigateToDiets()
+                            when (selectedItem.route) {
+                                DefaultDrawerItems.ROUTE_HOME -> navigateToHome()
+                                DefaultDrawerItems.ROUTE_DOCUMENT -> navigateToDocument()
+                                DefaultDrawerItems.ROUTE_ARCHIVE -> navigateToArchive()
+                                DefaultDrawerItems.ROUTE_DIETS -> navigateToDiets()
                             }
                         }
                         // Botón flotante (FAB) que oculta el menú lateral

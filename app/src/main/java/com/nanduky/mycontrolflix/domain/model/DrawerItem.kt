@@ -8,5 +8,5 @@ package com.nanduky.mycontrolflix.domain.model
  *
  * Revisado
  */
-data class DrawerItem(val title: String, val iconResId: Int)
+data class DrawerItem(val route: String, val title: String, val iconResId: Int)
 

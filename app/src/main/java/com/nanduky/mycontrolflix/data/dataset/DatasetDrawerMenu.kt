@@ -14,10 +14,19 @@ import com.nanduky.mycontrolflix.domain.model.DrawerItem
 
 // Lista de los elementos del menú lateral
 object DefaultDrawerItems {
+
+    // Definir las rutas como constantes
+    const val ROUTE_HOME = "home"
+    const val ROUTE_DOCUMENT = "document"
+    const val ROUTE_ARCHIVE = "archive"
+    const val ROUTE_DIETS = "diets"
+
     val mainMenuItems = listOf(
-        DrawerItem(title = "Inicio", iconResId = R.drawable.ic_home),
-        DrawerItem(title = "Mes actual", iconResId = R.drawable.ic_document),
-        DrawerItem(title = "Archivo", iconResId = R.drawable.ic_archive),
-        DrawerItem(title = " Precio dietas", iconResId = R.drawable.ic_dinner)
+        DrawerItem(route = ROUTE_HOME,title = "Inicio", iconResId = R.drawable.ic_home),
+        DrawerItem(route = ROUTE_DOCUMENT, title = "Mes actual", iconResId = R.drawable.ic_document),
+        DrawerItem(route = ROUTE_ARCHIVE, title = "Archivo", iconResId = R.drawable.ic_archive),
+        DrawerItem(route = ROUTE_DIETS, title = "Precio dietas", iconResId = R.drawable.ic_dinner)
     )
 }
+
+

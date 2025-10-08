@@ -15,12 +15,14 @@ import androidx.compose.ui.unit.sp
 /**
  * Dimensiones estándar de la app para paddings.
  *
- * @param SpacingTiny: 2dp        // Para espacios muy pequeños y ajustes finos
- * @param SpacingSmall: 4dp       // Espaciado base pequeño
- * @param SpacingMedium: 8dp      // Espaciado más común entre elementos
- * @param SpacingNormal: 16dp     // Espaciado para separar secciones
- * @param SpacingLarge: 24dp      // Espaciado amplio para márgenes de pantalla
- * @param SpacingExtraLarge: 32dp // Para separaciones muy grandes
+ * @param SpacingTiny: 2dp           // Para espacios muy pequeños y ajustes finos
+ * @param SpacingSmall: 4dp          // Espaciado base pequeño
+ * @param SpacingMedium: 8dp         // Espaciado más común entre elementos
+ * @param SpacingNormal: 16dp        // Espaciado para separar secciones
+ * @param SpacingLarge: 24dp         // Espaciado amplio para márgenes de pantalla
+ * @param SpacingExtraLarge: 32dp    // Para Espaciado grandes
+ * @param SpacingBigLarge: 44dp      // Para Espaciado muy grandes
+ * @param SpacingBigExtraLarge: 90dp // Para Espaciado gigantes
  *
  *
  *
@@ -51,6 +53,9 @@ object Dimens {
     val SpacingNormal = 16.dp
     val SpacingLarge = 24.dp
     val SpacingExtraLarge = 32.dp
+    val SpacingBigLarge = 44.dp
+    val SpacingBigExtraLarge = 90.dp
+
 
     // FontSize
     val FontSizeExtraSmall = 16.sp
