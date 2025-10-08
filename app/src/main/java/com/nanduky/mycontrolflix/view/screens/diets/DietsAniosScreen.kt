@@ -74,7 +74,7 @@ fun DietasAniosList(
             items(items = uiState.newListAnios.asReversed()) { anio ->
                 Box(
                     modifier = Modifier
-                        .padding(vertical = Dimens.PaddingSmall, horizontal = Dimens.PaddingNormal)
+                        .padding(vertical = Dimens.SpacingSmall, horizontal = Dimens.SpacingNormal)
                         .clickable(onClick = { onClickAnio(anio) })
                 ) {
                     MyAppStyleButton(text = "Año: $anio")

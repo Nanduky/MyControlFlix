@@ -1,6 +1,5 @@
 package com.nanduky.mycontrolflix.view.components.diets
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -18,7 +17,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.domain.model.DietasPorAnio
-import com.nanduky.mycontrolflix.ui.components.MyAppText
+import com.nanduky.mycontrolflix.ui.components.MyAppBoxHeader
+import com.nanduky.mycontrolflix.ui.components.MyAppGridCell
+import com.nanduky.mycontrolflix.ui.theme.Dimens
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -45,18 +46,19 @@ fun MostrarDietasPorAnio(dietasPorAnio: DietasPorAnio) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(count = 2),
         modifier = Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(all = 16.dp),
+        contentPadding = PaddingValues(horizontal = Dimens.SpacingNormal),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         // Año (ocupa 2 columnas)
         item(span = { GridItemSpan(currentLineSpan = 2) }) {
-            MyAppText(
+            MyAppBoxHeader(
                 text = dietasPorAnio.anio.toString(),
-                modifier = Modifier
-                    .background(MaterialTheme.colorScheme.primary)
-                    .height(50.dp),
-                fontWeight = FontWeight.Bold
+                backgroundColor = MaterialTheme.colorScheme.primary,
+                textColor = MaterialTheme.colorScheme.onPrimary,
+                fontWeight = FontWeight.Bold,
+                applyInternalPadding = false,
+                fontSize = Dimens.FontSizeExtraLarge
             )
         }
 
@@ -70,34 +72,31 @@ fun MostrarDietasPorAnio(dietasPorAnio: DietasPorAnio) {
             // Nombre de la dieta (ocupa 2 columnas)
             item(span = { GridItemSpan(2) }
             ) {
-                MyAppText(
+                MyAppBoxHeader(
                     text = stringResource(dietaDetalleValor.nombreId),
-                    modifier = Modifier
-                        .background(MaterialTheme.colorScheme.primary)
-                        .height(50.dp),
-                    fontWeight = FontWeight.Bold
+                    backgroundColor = MaterialTheme.colorScheme.primary,
+                    textColor = MaterialTheme.colorScheme.onPrimary,
+                    fontWeight = FontWeight.Bold,
+                    applyInternalPadding = false
                 )
             }
 
             // Conceptos y precios (cada concepto ocupa una celda)
             dietaDetalleValor.detallesValorizados.forEach { detalleValor ->
                 item {
-                    MyAppText(
+                    MyAppGridCell(
                         stringResource(detalleValor.detalleNombreDieta.stringResId),
-                        modifier = Modifier
-                            .background(MaterialTheme.colorScheme.primary)
-                            .height(50.dp),
-                        fontWeight = FontWeight.Bold
+                        backgroundColor = MaterialTheme.colorScheme.primary,
+                        textColor = MaterialTheme.colorScheme.onPrimary,
+                        fontWeight = FontWeight.Bold,
                     )
                 }
                 item {
-                    MyAppText(
+                    MyAppGridCell(
                         text = "%.2f €".format(detalleValor.precio),
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier
-                            .background(MaterialTheme.colorScheme.onPrimary)
-                            .height(50.dp),
-                        fontWeight = FontWeight.Bold
+                        backgroundColor = MaterialTheme.colorScheme.onPrimary,
+                        textColor = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold,
                     )
                 }
             }
@@ -107,28 +106,23 @@ fun MostrarDietasPorAnio(dietasPorAnio: DietasPorAnio) {
 
                 // Espacio en blanco antes del total
                 item(span = { GridItemSpan(currentLineSpan = 2) }) {
-                    Spacer(
-                        modifier = Modifier.height(
-                            height = 6.dp
-                        )
-                    ) /* espacio antes del total */
+                    // espacio antes del total
+                    Spacer(modifier = Modifier.height(height = 6.dp))
                 }
                 // El total de la dieta
                 item {
-                    MyAppText(
+                    MyAppGridCell(
                         "TOTAL: ",
-                        modifier = Modifier
-                            .background(MaterialTheme.colorScheme.primary)
-                            .height(50.dp),
+                        backgroundColor = MaterialTheme.colorScheme.primary,
+                        textColor = MaterialTheme.colorScheme.onPrimary,
                         fontWeight = FontWeight.Bold
                     )
                 }
                 item {
-                    MyAppText(
+                    MyAppGridCell(
                         " %.2f €".format(dietaDetalleValor.total),
-                        modifier = Modifier
-                            .background(MaterialTheme.colorScheme.primary)
-                            .height(50.dp),
+                        backgroundColor = MaterialTheme.colorScheme.secondary,
+                        textColor = MaterialTheme.colorScheme.onSecondary,
                         fontWeight = FontWeight.Bold
                     )
                 }

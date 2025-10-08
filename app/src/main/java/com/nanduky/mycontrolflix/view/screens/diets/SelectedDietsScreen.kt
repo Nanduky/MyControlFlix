@@ -17,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -26,6 +25,7 @@ import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.ui.components.MyAppFABHome
 import com.nanduky.mycontrolflix.ui.components.MyAppStyleButton
 import com.nanduky.mycontrolflix.ui.components.MyAppText
+import com.nanduky.mycontrolflix.ui.theme.Dimens
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -93,7 +93,7 @@ fun SelectedDietScreen(
                 item {
                     Box(
                         Modifier
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                            .padding(horizontal = Dimens.SpacingNormal, vertical = Dimens.SpacingSmall)
                             .fillMaxSize()
                             .clip(MaterialTheme.shapes.medium)
                             .background(myColors.surface)
@@ -101,7 +101,7 @@ fun SelectedDietScreen(
 
                         MyAppText(
                             text = stringResource(R.string.Selec_tipe_diet),
-                            modifier = Modifier.padding(25.dp),
+                            modifier = Modifier.padding(Dimens.SpacingLarge),
                             color = myColors.onPrimary,
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Bold
@@ -112,7 +112,7 @@ fun SelectedDietScreen(
                 items(uiState.dietsList) { dietItem ->
                     Box(
                         modifier = Modifier
-                            .padding(vertical = 4.dp, horizontal = 8.dp)
+                            .padding( horizontal = Dimens.SpacingNormal, vertical = Dimens.SpacingSmall)
                             .clickable(onClick = {
                                 // selectedItem = dietItem
                                 selectedDietsViewModel.onDietItemSelect(dietItem)

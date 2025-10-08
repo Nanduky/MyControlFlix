@@ -37,6 +37,7 @@ import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.data.dataset.DefaultDrawerItems
 import com.nanduky.mycontrolflix.ui.components.MyAppFABDrawer
 import com.nanduky.mycontrolflix.ui.components.MyAppText
+import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.ui.theme.botonDrawerEnd
 import kotlinx.coroutines.launch
 
@@ -61,7 +62,7 @@ private fun DrawerHeader() {
         modifier = Modifier
             .fillMaxWidth()
             .background(myColors.background)
-            .padding(start = 10.dp, bottom = 10.dp),
+            .padding(start = Dimens.SpacingNormal, bottom = Dimens.SpacingMedium),
     ) {
         Column {
             Row(
@@ -74,7 +75,7 @@ private fun DrawerHeader() {
                     painter = painterResource(R.mipmap.ic_logo_round),
                     contentDescription = stringResource(R.string.flix),
                     modifier = Modifier
-                        .padding(top = 10.dp)
+                        .padding(top = Dimens.SpacingMedium)
                         .width(90.dp)
                         .height(90.dp),
                     tint = Color.Unspecified

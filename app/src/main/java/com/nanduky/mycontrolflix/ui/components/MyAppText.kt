@@ -30,6 +30,7 @@ fun MyAppText(
     fontSize: TextUnit = 20.sp,
     fontWeight: FontWeight = FontWeight.Normal,
     textDecoration: TextDecoration? = null,
+    textAlign: TextAlign? = null
 ) {
     Text(
         text = text,
@@ -38,8 +39,8 @@ fun MyAppText(
         color = color,
         fontSize = fontSize,
         fontWeight = fontWeight,
-        textAlign = TextAlign.Center,
         textDecoration = textDecoration,
+        textAlign = textAlign
     )
 }
 

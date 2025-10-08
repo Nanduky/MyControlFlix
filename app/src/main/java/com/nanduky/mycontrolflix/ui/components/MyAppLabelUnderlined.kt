@@ -6,9 +6,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.nanduky.mycontrolflix.ui.theme.Dimens
 
 
 /*
@@ -28,9 +29,11 @@ fun MyAppLabelUnderlined(text: String) {
         color = MaterialTheme.colorScheme.onBackground,
         fontSize = 20.sp,
         fontWeight = FontWeight.Bold,
+        textAlign = TextAlign.Center,
         textDecoration = TextDecoration.Underline, // Adiciona una línea de subrayado
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 10.dp, bottom = 10.dp)
+            .padding(vertical = Dimens.SpacingMedium)
+            .padding(bottom = Dimens.SpacingSmall)
     )
 }

@@ -33,7 +33,7 @@ fun MyAppDivider( // <-- Nombre más funcional y consistente
     modifier: Modifier = Modifier,
     thickness: Dp = 1.dp,
     color: Color = MaterialTheme.colorScheme.surfaceVariant, // Color estándar para divisores
-    padding: Dp = Dimens.PaddingNormal
+    padding: Dp = Dimens.SpacingNormal
 ) {
     HorizontalDivider(
         modifier = modifier.padding( padding), // Usamos padding vertical

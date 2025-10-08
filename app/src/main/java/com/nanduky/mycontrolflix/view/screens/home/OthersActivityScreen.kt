@@ -13,13 +13,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.nanduky.mycontrolflix.domain.model.EnumOthersActivityOptions
 import com.nanduky.mycontrolflix.ui.components.MyAppFABHome
 import com.nanduky.mycontrolflix.ui.components.MyAppStyleButton
+import com.nanduky.mycontrolflix.ui.theme.Dimens
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -72,8 +72,7 @@ fun OthersActivityScreen(
 
                 Box(
                     modifier = Modifier
-                        .padding(vertical = 4.dp, horizontal = 8.dp)
-                        //.clickable(onClick = { selectedItem = itemEnum)  })
+                        .padding(vertical = Dimens.SpacingSmall, horizontal = Dimens.SpacingNormal)
                         .clickable(onClick = { othersActivityViewModel.onItemSelectedChange(itemEnum) })
                 ) {
                     MyAppStyleButton(

@@ -25,7 +25,7 @@ import com.nanduky.mycontrolflix.ui.theme.shapes
  * Archivo: MyAppBoxHeader.kt
  * Fecha de creación: 07/10/2025 a las 16:48
  *
- * Contenedor para los titulos de las pantalla o componentes
+ * Contenedor para los títulos de las pantalla o componentes
  * de pantalla
  */
 
@@ -39,31 +39,35 @@ import com.nanduky.mycontrolflix.ui.theme.shapes
  * @param fontSize Tamaño de fuente del texto.
  * @param fontWeight Negrita del texto. por defecto 'Normal'
  * @param textDecoration Decoración del texto. por defecto 'Ninguna'
+ * @param applyInternalPadding Aplica o no padding interno. por defecto 'Si'
+ *
  */
 
 @Composable
 fun MyAppBoxHeader(
     text: String,
     modifier: Modifier = Modifier,
+    backgroundColor: Color = MaterialTheme.colorScheme.secondary,
     textColor: Color = MaterialTheme.colorScheme.onSecondary,
     fontSize: TextUnit = 20.sp,
-    fontWeight: FontWeight? = FontWeight.Normal,
-    textDecoration: TextDecoration? = null
+    fontWeight: FontWeight = FontWeight.Normal,
+    textDecoration: TextDecoration? = null,
+    applyInternalPadding: Boolean = true
 ) {
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(Dimens.PaddingNormal)
+            .then(if(applyInternalPadding) Modifier.padding(horizontal = Dimens.SpacingNormal) else Modifier)
             .height(50.dp)
             .clip(shape = shapes.small)
-            .background(MaterialTheme.colorScheme.secondary),
+            .background(backgroundColor),
         contentAlignment = Alignment.Center
     ) {
         MyAppText(
             text = text,
             color = textColor,
             fontSize = fontSize,
-            fontWeight = FontWeight.Normal,
+            fontWeight = fontWeight,
             textDecoration = textDecoration,
         )
 

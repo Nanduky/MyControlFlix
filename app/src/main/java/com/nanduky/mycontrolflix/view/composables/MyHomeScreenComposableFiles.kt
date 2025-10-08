@@ -1,7 +1,5 @@
 package com.nanduky.mycontrolflix.view.composables
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,30 +11,26 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.ui.components.MyAppLabelFilled
 import com.nanduky.mycontrolflix.ui.components.MyAppLabelUnderlined
-import com.nanduky.mycontrolflix.ui.components.MyAppStyleButtonLarge
+import com.nanduky.mycontrolflix.ui.components.MyAppRadioButtonADR
 import com.nanduky.mycontrolflix.ui.components.MyAppStyleButton
+import com.nanduky.mycontrolflix.ui.components.MyAppStyleButtonLarge
 import com.nanduky.mycontrolflix.ui.components.MyAppText
+import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.ui.theme.shapeLabelEnd
 import com.nanduky.mycontrolflix.ui.theme.shapeLabelStart
 import com.nanduky.mycontrolflix.view.screens.home.EnumADRStatus
-import com.nanduky.mycontrolflix.ui.components.MyDynamicBrush
 
 /*
  * Autor: Fernando Piñón (nanduky)
- * Archivo: MyHomeScreenComposableFiles
+ * Archivo: MyHomeScreenComposableFiles.kt
  * Fecha de creación: 05/08/2025 a las 21:24
  * Archivo que contendrá los composable de la pantalla HomesScreen.kt
  *
@@ -73,7 +67,7 @@ fun ButtonOtherDay(onOtherDayClick: () -> Unit) {
 // 🧾 Etiqueta con la fecha seleccionada o mensaje por defecto
 @Composable
 fun LabelDateSelected(selectedDate: String) {
-    Row(Modifier.padding(start = 10.dp, end = 10.dp)) {
+    Row(Modifier.padding(horizontal = Dimens.SpacingNormal)) {
         val label = selectedDate.ifEmpty {
             // Si no, texto "Selecciona una fecha"
             stringResource(R.string.selected_date)
@@ -92,10 +86,10 @@ fun LabelADR() {
     MyAppText(
         text = stringResource(R.string.adr),
         modifier = Modifier
-            .height(40.dp)
+            .height(Dimens.HeightRowNormal)
             .wrapContentSize(Alignment.CenterStart),
         color = MaterialTheme.colorScheme.onBackground,
-        fontSize = 20.sp,
+        fontSize = Dimens.FontSizeMedium,
         fontWeight = FontWeight.Normal
     )
 }
@@ -109,42 +103,7 @@ fun BotonSelectedADR(
     onSelectedName: (EnumADRStatus) -> Unit
 ) {
     // Cambia el valor seleccionado al pulsar
-    MyRadioButtonADR(name = strValue, selected = state == selectedADR) { onSelectedName(state) }
-}
-
-
-// Función para controlar el RadioButton ADR
-@Composable
-fun MyRadioButtonADR(name: String, selected: Boolean, onItemSelected: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .clickable { onItemSelected() }
-            .height(40.dp)
-            .border(
-                width = 0.4.dp,
-                shape = MaterialTheme.shapes.small,
-                brush = MyDynamicBrush()
-            )
-            .background(MaterialTheme.colorScheme.secondary)
-            .padding(end = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        RadioButton(
-            selected = selected,
-            colors = RadioButtonDefaults.colors(
-                selectedColor = Color.Green,
-                unselectedColor = Color.Unspecified
-            ),
-            onClick = { onItemSelected() }
-        )
-        MyAppText(
-            text = name,
-            fontSize = 20.sp,
-            color = MaterialTheme.colorScheme.onSecondary,
-            fontWeight = FontWeight.Normal
-        )
-    }
-
+    MyAppRadioButtonADR(name = strValue, selected = state == selectedADR) { onSelectedName(state) }
 }
 
 
@@ -157,7 +116,7 @@ fun BotonOtherActivity(navigateToOtherActivity: () -> Unit) {
     // Dibuja un botón con estilo personalizado
     Row(
         Modifier
-            .padding(start = 10.dp, end = 10.dp)
+            .padding(horizontal = Dimens.SpacingNormal)
             .clickable { navigateToOtherActivity() },
         // Distribuye el botón con espacio alrededor
         horizontalArrangement = Arrangement.SpaceAround
@@ -178,7 +137,7 @@ fun SelectedHours(
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(start = 10.dp, end = 10.dp),
+            .padding(horizontal = Dimens.SpacingNormal),
         horizontalArrangement = Arrangement.SpaceAround
 
     ) {
@@ -190,7 +149,7 @@ fun SelectedHours(
             // Dibuja el botón con estilo personalizado
         ) { MyAppStyleButton(hourSelected) }
 
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(Dimens.SpacingMedium))
 
         // Etiqueta con valor por defecto (0h)
         Box(Modifier.weight(1f)) {
@@ -211,14 +170,14 @@ fun LabelTotalHoras(totalTimeFormatted: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 10.dp, end = 10.dp),
+            .padding(horizontal = Dimens.SpacingNormal),
         horizontalArrangement = Arrangement.SpaceAround
     ) {
         // Etiqueta "Total de horas", alineada a la derecha, con esquinas redondeadas
         Box(modifier = Modifier.weight(2f)) {
             MyAppLabelFilled(
                 text = stringResource(R.string.total_hours),
-                modifier = Modifier.padding(end = 20.dp),
+                modifier = Modifier.padding(end = Dimens.SpacingNormal),
                 shape = shapeLabelStart,
                 Alignment.CenterEnd
             )
@@ -244,19 +203,19 @@ fun TipoDieta(tipo: String, navigateToSelectedDiet: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 10.dp, end = 10.dp),
+            .padding(horizontal = Dimens.SpacingNormal),
         horizontalArrangement = Arrangement.SpaceAround
     ) {
         // Etiqueta con el tipo de dieta
         Box(Modifier.weight(2f)) { MyAppLabelFilled(tipo) }
-        Spacer(modifier = Modifier.width(5.dp))
+        Spacer(modifier = Modifier.width(Dimens.SpacingMedium))
         // Botón para seleccionar la dieta
         Box(
             Modifier
                 .weight(2f)
                 .clickable { navigateToSelectedDiet() }
         ) { MyAppStyleButton(stringResource(R.string.select)) }
-        Spacer(modifier = Modifier.width(5.dp))
+        Spacer(modifier = Modifier.width(Dimens.SpacingMedium))
         // Etiqueta con el precio
         Box(Modifier.weight(1f)) { MyAppLabelFilled(stringResource(R.string.diets_zero)) }
     }
@@ -268,12 +227,12 @@ fun LabelsTotalDiets() {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 10.dp, end = 10.dp),
+            .padding(horizontal = Dimens.SpacingNormal),
     ) {
         Box(modifier = Modifier.weight(2f)) {
             MyAppLabelFilled(
                 stringResource(R.string.total_diets),
-                Modifier.padding(end = 20.dp),
+                Modifier.padding(end = Dimens.SpacingLarge),
                 shape = shapeLabelStart,
                 Alignment.CenterEnd
             )
@@ -300,7 +259,7 @@ fun ButtonsSaveAndClean(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 10.dp, end = 10.dp),
+            .padding(horizontal = Dimens.SpacingNormal),
         horizontalArrangement = Arrangement.SpaceAround
     ) {
         // Botón Guardar
@@ -313,7 +272,7 @@ fun ButtonsSaveAndClean(
         ) {
             MyAppStyleButtonLarge(stringResource(R.string.save))
         }
-        Spacer(modifier = Modifier.width(15.dp))
+        Spacer(modifier = Modifier.width(Dimens.SpacingNormal))
         // Botón Limpiar
         Box(
             Modifier

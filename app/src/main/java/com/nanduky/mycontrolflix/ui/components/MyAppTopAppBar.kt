@@ -13,10 +13,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.nanduky.mycontrolflix.R
+import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.ui.theme.SetStatusBarColor
 import com.nanduky.mycontrolflix.view.composables.MyDropDownMenu
 import com.nanduky.mycontrolflix.view.core.navigation.SettingsObj
@@ -63,7 +63,7 @@ fun MyAppTopAppBar(
                 contentDescription = stringResource(R.string.menu),
                 modifier = Modifier
                     .clickable { onNavSelected() }
-                    .padding(start = 16.dp, end = 16.dp)
+                    .padding(start = Dimens.SpacingNormal, end = Dimens.SpacingNormal)
             )
         },
         actions = {
@@ -73,7 +73,7 @@ fun MyAppTopAppBar(
                     contentDescription = stringResource(R.string.settings),
                     modifier = Modifier
                         .clickable { onOpenSettings() }
-                        .padding(end = 16.dp)
+                        .padding(end = Dimens.SpacingNormal)
                 )
 
                 MyDropDownMenu(

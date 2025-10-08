@@ -54,6 +54,7 @@ import com.nanduky.mycontrolflix.view.composables.LabelTitle
 import com.nanduky.mycontrolflix.view.composables.LabelTotalHoras
 import com.nanduky.mycontrolflix.view.composables.LabelsTotalDiets
 import com.nanduky.mycontrolflix.ui.components.MyAppDivider
+import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.view.composables.TimePickerBridge
 import com.nanduky.mycontrolflix.view.composables.TipoDieta
 import kotlinx.coroutines.flow.collectLatest
@@ -153,7 +154,7 @@ fun HomeScreen(
                     contentColor = myColors.background,
                     shape = MaterialTheme.shapes.medium,
                     modifier = Modifier
-                        .padding(16.dp)
+                        .padding(Dimens.SpacingNormal)
                         .fillMaxWidth()
                 )
             }
@@ -176,7 +177,7 @@ fun HomeScreen(
             item {
                 Spacer(Modifier.height(5.dp))
                 Row(
-                    Modifier.padding(start = 10.dp, end = 10.dp),
+                    Modifier.padding(horizontal = Dimens.SpacingNormal),
                     horizontalArrangement = Arrangement.SpaceAround
                 ) {
                     // ✅ BOTÓN "HOY": selecciona directamente la fecha de hoy sin abrir el calendario
@@ -213,7 +214,7 @@ fun HomeScreen(
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .padding(start = 10.dp, end = 10.dp)
+                        .padding(horizontal = Dimens.SpacingNormal)
                 ) {
                     // Etiqueta ADR
                     Box(modifier = Modifier.weight(2f)) { LabelADR() }

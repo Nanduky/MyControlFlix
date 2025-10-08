@@ -46,6 +46,7 @@ import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.ui.components.MyAppText
 import com.nanduky.mycontrolflix.ui.theme.MyControlFlixTheme
 import com.nanduky.mycontrolflix.ui.components.MyDynamicBrush
+import com.nanduky.mycontrolflix.ui.theme.Dimens
 
 /**
  * Autor: Fernando Piñón
@@ -274,7 +275,7 @@ fun MyTimePicker(
                 modifier = Modifier
                     .background(myColors.background)
                     .fillMaxWidth()
-                    .padding(bottom = 10.dp),
+                    .padding(bottom = Dimens.SpacingMedium),
                 horizontalArrangement = Arrangement.SpaceAround,
             ) {
 

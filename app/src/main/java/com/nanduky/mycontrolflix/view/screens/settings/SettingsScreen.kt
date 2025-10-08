@@ -10,14 +10,16 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.nanduky.mycontrolflix.ui.components.MyAppText
+import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.ui.theme.SetStatusBarColor
 
 /*
  * Autor: Fernando Piñón (nanduky)
  * Archivo: SettingsScreen
  * Fecha de creación: 05/09/2025 a las 21:35
+ *
+ * Pantalla para los ajustes de la aplicación
  */
 
 @Composable
@@ -34,7 +36,7 @@ fun MySettingScreen(modifier: Modifier = Modifier /*navController: NavController
             modifier = modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
-                .padding(16.dp),
+                .padding(Dimens.SpacingNormal),
             color = MaterialTheme.colorScheme.onBackground
         )
         Log.i("fer", "DocumentScreen: ")

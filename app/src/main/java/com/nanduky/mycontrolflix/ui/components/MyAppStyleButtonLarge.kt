@@ -24,7 +24,7 @@ fun MyAppStyleButtonLarge(text: String) {
 
     MyAppStyleButtonBase(
         text = text,
-        modifier =  Modifier
+        modifier = Modifier
             .fillMaxWidth()
             .height(60.dp),
         backgroundColor = (MaterialTheme.colorScheme.primary),
