@@ -18,7 +18,7 @@ import androidx.navigation.NavController
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.ui.theme.SetStatusBarColor
-import com.nanduky.mycontrolflix.view.composables.MyDropDownMenu
+import com.nanduky.mycontrolflix.view.composables.MenuAjustes
 import com.nanduky.mycontrolflix.view.core.navigation.SettingsObj
 
 
@@ -76,7 +76,7 @@ fun MyAppTopAppBar(
                         .padding(end = Dimens.SpacingNormal)
                 )
 
-                MyDropDownMenu(
+                MenuAjustes(
                     modifier = Modifier,
                     expandedSettings = expandedSettings,
                     onDismiss = { onDismissSettings() },

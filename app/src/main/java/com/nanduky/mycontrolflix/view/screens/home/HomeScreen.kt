@@ -47,7 +47,7 @@ import com.nanduky.mycontrolflix.view.composables.BotonSelectedADR
 import com.nanduky.mycontrolflix.view.composables.ButtonToday
 import com.nanduky.mycontrolflix.view.composables.ButtonsSaveAndClean
 import com.nanduky.mycontrolflix.view.composables.DataPickerBridge
-import com.nanduky.mycontrolflix.view.composables.HandleDoubleBackToExit
+import com.nanduky.mycontrolflix.utils.HandleDoubleBackToExit
 import com.nanduky.mycontrolflix.view.composables.LabelADR
 import com.nanduky.mycontrolflix.view.composables.LabelDateSelected
 import com.nanduky.mycontrolflix.view.composables.LabelTitle

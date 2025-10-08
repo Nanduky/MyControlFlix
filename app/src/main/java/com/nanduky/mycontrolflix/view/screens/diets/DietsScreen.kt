@@ -17,7 +17,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.ui.components.MyAppText
-import com.nanduky.mycontrolflix.view.components.diets.MostrarDietasPorAnio
+import com.nanduky.mycontrolflix.view.composables.MostrarDietasPorAnio
 import com.nanduky.mycontrolflix.view.core.navigation.MyNavigationBarDietas
 
 /*

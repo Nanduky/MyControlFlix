@@ -1,4 +1,4 @@
-package com.nanduky.mycontrolflix.view.components.diets
+package com.nanduky.mycontrolflix.view.composables
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues

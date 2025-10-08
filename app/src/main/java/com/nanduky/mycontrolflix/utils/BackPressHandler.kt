@@ -1,4 +1,4 @@
-package com.nanduky.mycontrolflix.view.composables
+package com.nanduky.mycontrolflix.utils
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
@@ -13,10 +13,12 @@ import kotlinx.coroutines.delay
  * Autor: Fernando Piñón (nanduky)
  * Archivo: BackPressHandler.kt
  * Fecha de creación: 02/08/2025 a las 18:50
- * Archivo donde iran los mensajes Toast
- *
+ * Utilidad para gestionar el evento de doble pulsación del botón "Atrás". *
  * Revisado
  */
+
+// Valor con el tiempo de espera para salir de la app
+private const val BACK_PRESS_TIMEOUT = 2000L // 2 segundos
 
 @Composable
 // Funcion pàra controlar si se pulsa dos veces el botón "Atrás" para salir de la app
@@ -35,7 +37,7 @@ fun HandleDoubleBackToExit(
 // Lanzar un temporizador cuando se pulsa por primera vez
     LaunchedEffect(backPressedOnce) {
         if (backPressedOnce) {
-            delay(2000) // 2 segundos
+            delay(BACK_PRESS_TIMEOUT)
             backPressedOnce = false // Se desactiva el temporizador
         }
     }

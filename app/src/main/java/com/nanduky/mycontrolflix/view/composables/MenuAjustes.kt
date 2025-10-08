@@ -2,19 +2,20 @@ package com.nanduky.mycontrolflix.view.composables
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
-import com.nanduky.mycontrolflix.ui.components.MyAppText
+import com.nanduky.mycontrolflix.R
+import com.nanduky.mycontrolflix.ui.components.MyAppDropDownItem
 import com.nanduky.mycontrolflix.ui.components.MyDynamicBrush
+import com.nanduky.mycontrolflix.ui.theme.Dimens
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -26,7 +27,7 @@ import com.nanduky.mycontrolflix.ui.components.MyDynamicBrush
  */
 
 @Composable
-fun MyDropDownMenu(
+fun MenuAjustes(
     modifier: Modifier = Modifier,
     expandedSettings: Boolean,
     onDismiss: () -> Unit,
@@ -40,34 +41,16 @@ fun MyDropDownMenu(
             .border(width = 0.4.dp, shape = MaterialTheme.shapes.medium, brush = MyDynamicBrush())
             .background(MaterialTheme.colorScheme.background),
         shape = MaterialTheme.shapes.medium,
-        offset = DpOffset(0.dp, 12.dp),
+        offset = DpOffset(0.dp, Dimens.SpacingNormal),
         properties = PopupProperties(
             dismissOnClickOutside = true,
             dismissOnBackPress = true
         )
     ) {
-        MyDropDownItem(option = "Ajustes", onClick = { onDismiss(); navigateToSettings() })
+        MyAppDropDownItem(
+            option = stringResource(R.string.settings),
+            icon = Icons.Default.ChevronRight,
+            onClick = { onDismiss(); navigateToSettings() })
     }
 }
 
-
-@Composable
-fun MyDropDownItem(
-    option: String,
-    onClick: () -> Unit
-) {
-    DropdownMenuItem(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.background),
-        contentPadding = PaddingValues(start = 8.dp),
-        text = {
-            Row(modifier = Modifier.fillMaxWidth()) {
-                MyAppText(
-                    text = "   $option",
-                    color = MaterialTheme.colorScheme.onBackground,
-
-                    )
-            }
-        }, onClick = { onClick() })
-}
