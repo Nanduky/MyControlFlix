@@ -40,7 +40,8 @@ import androidx.compose.ui.unit.sp
  * @param HeightRowSmall: 30dp
  * @param HeightRowNormal: 40dp
  * @param HeightRowLarge: 50dp
- *
+ *ES5500493569920005001274
+ * 1703000008062724 Juicio Monitorio
  */
 
 // Definimos un objeto para contener todas las dimensiones estándar de la app.

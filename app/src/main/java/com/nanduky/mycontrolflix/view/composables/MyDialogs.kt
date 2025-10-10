@@ -8,10 +8,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -28,25 +27,22 @@ import androidx.compose.material3.TimePickerLayoutType
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.key
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.ui.components.MyAppText
-import com.nanduky.mycontrolflix.ui.theme.MyControlFlixTheme
 import com.nanduky.mycontrolflix.ui.components.MyDynamicBrush
 import com.nanduky.mycontrolflix.ui.theme.Dimens
+import com.nanduky.mycontrolflix.ui.theme.MyTheme
 
 /**
  * Autor: Fernando Piñón
@@ -65,104 +61,80 @@ fun MyDateDialog(
     onDateSelected: (Int, Int, Int) -> Unit
 ) {
 
-    // Capturar la orientación de la pantalla
+
+    // Capturamos la orientación
     val configuration = LocalConfiguration.current
+    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
-    // Variable que contendrá los colores de MaterialTheme
-    val myColors = MaterialTheme.colorScheme
+    //    Él se encargará de guardar la fecha al girar si no lo molestamos.
+    val datePickerState = rememberDatePickerState(
+        initialSelectedDateMillis = Calendar.getInstance().apply {
+            add(Calendar.DAY_OF_YEAR, -1)
+        }.timeInMillis,
+        yearRange = (1950..2050)
+    )
 
-    // Determina el modo de visualización basado en la orientación
-    val currentDisplayMode =
-        if (configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
-            DisplayMode.Input
+    //    Este bloque se ejecuta cuando 'isLandscape' cambia (al girar).
+    //    NO destruye el estado, solo ejecuta el código que hay dentro.
+    LaunchedEffect(isLandscape) {
+        if (isLandscape) {
+            datePickerState.displayMode = DisplayMode.Input
         } else {
-            DisplayMode.Picker
-        }
-
-    key(currentDisplayMode) {
-        val initialCalendar = remember {
-            Calendar.getInstance().apply {
-                add(
-                    Calendar.DAY_OF_YEAR, -1
-                )
-            }
-        }
-
-
-        val datePickerState = rememberDatePickerState(
-            initialSelectedDateMillis = initialCalendar.timeInMillis,
-            initialDisplayMode = currentDisplayMode
-        )
-
-        DatePickerDialog(
-            onDismissRequest = onDismiss,
-            confirmButton = {
-                TextButton(onClick = {
-                    val result = datePickerState.selectedDateMillis
-                    if (result != null) {
-                        val selectedCalendar = Calendar.getInstance().apply {
-                            timeInMillis = result
-                        }
-                        val day = selectedCalendar.get(Calendar.DAY_OF_MONTH)
-                        val month = selectedCalendar.get(Calendar.MONTH) + 1
-                        val year = selectedCalendar.get(Calendar.YEAR)
-                        onDateSelected(day, month, year)
-                    }
-                    onDismiss()
-                }) {
-                    MyAppText(
-                        stringResource(R.string.confirm),
-                        color = myColors.onSecondary
-                    )
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = {
-                    onDismiss()
-                }) {
-                    MyAppText(stringResource(R.string.cancel), color = myColors.onSecondary)
-                }
-            },
-            colors = DatePickerDefaults.colors(
-                containerColor = myColors.secondary
-
-            )
-        ) {
-            DatePicker(
-                state = datePickerState,
-                colors = DatePickerDefaults.colors(
-                    containerColor = myColors.primary,  // Fondo DatePicker
-                    titleContentColor = myColors.onBackground, // Titulo
-                    headlineContentColor = myColors.onBackground, // Fecha seleccionada
-                    weekdayContentColor = myColors.background, // Nombre del día  de la semana
-                    navigationContentColor = myColors.onBackground, // Flechas de navegación
-                    yearContentColor = myColors.onBackground, // color años a elegir
-                    currentYearContentColor = myColors.onSecondary, // Año actual a elegir
-                    selectedYearContentColor = myColors.primary, // Año elegido
-                    selectedYearContainerColor = myColors.onPrimary, // fondo del Año elegido
-                    dayContentColor = myColors.onPrimary, // color de los días
-                    selectedDayContentColor = myColors.secondary, // color del día seleccionado
-                    selectedDayContainerColor = myColors.onSecondary, // fondo del día seleccionado
-                    todayContentColor = myColors.onBackground, // color del día de hoy
-                    todayDateBorderColor = myColors.onBackground, // borde del día de hoy
-                    dividerColor = myColors.background,
-                )
-            )
+            datePickerState.displayMode = DisplayMode.Picker
         }
     }
-}
 
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(onClick = {
+                datePickerState.selectedDateMillis?.let { millis ->
+                    val calendar = Calendar.getInstance().apply { timeInMillis = millis }
+                    onDateSelected(
+                        calendar.get(Calendar.DAY_OF_MONTH),
+                        calendar.get(Calendar.MONTH) + 1,
+                        calendar.get(Calendar.YEAR)
+                    )
+                }
+                onDismiss()
+            }) {
+                MyAppText(
+                    stringResource(R.string.confirm),
+                    color = MyTheme.colors.onSecondary
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = {
+                onDismiss()
+            }) {
+                MyAppText(stringResource(R.string.cancel), color = MyTheme.colors.onSecondary)
+            }
+        },
+        colors = DatePickerDefaults.colors(
+            containerColor = MyTheme.colors.secondary
 
-@Preview(name = "Time Picker")
-@Composable
-fun MyTimePickerPreview() {
-    MyControlFlixTheme {
-        MyTimePicker(
-            title = "Hora de inicio",
-            initialHour = 0,
-            initialMinute = 0,
-            onDismiss = {},
-            onTimeSelected = { _, _ -> /* no hacer nada */ }
+        )
+    ) {
+        DatePicker(
+            state = datePickerState,
+            colors = DatePickerDefaults.colors(
+                containerColor = MyTheme.colors.primary,  // Fondo DatePicker
+                titleContentColor = MyTheme.colors.onBackground, // Titulo
+                headlineContentColor = MyTheme.colors.onBackground, // Fecha seleccionada
+                weekdayContentColor = MyTheme.colors.background, // Nombre del día  de la semana
+                navigationContentColor = MyTheme.colors.onBackground, // Flechas de navegación
+                yearContentColor = MyTheme.colors.onBackground, // color años a elegir
+                currentYearContentColor = MyTheme.colors.onSecondary, // Año actual a elegir
+                selectedYearContentColor = MyTheme.colors.primary, // Año elegido
+                selectedYearContainerColor = MyTheme.colors.onPrimary, // fondo del Año elegido
+                dayContentColor = MyTheme.colors.onPrimary, // color de los días
+                selectedDayContentColor = MyTheme.colors.secondary, // color del día seleccionado
+                selectedDayContainerColor = MyTheme.colors.onSecondary, // fondo del día seleccionado
+                todayContentColor = MyTheme.colors.onBackground, // color del día de hoy
+                todayDateBorderColor = MyTheme.colors.onBackground, // borde del día de hoy
+                dividerColor = MyTheme.colors.background,
+            )
         )
     }
 }
@@ -179,9 +151,6 @@ fun MyTimePicker(
     onTimeSelected: (Int, Int) -> Unit // Función a ejecutar al seleccionar una hora
 ) {
 
-    // Variable que contendrá los colores de MaterialTheme
-    val myColors = MaterialTheme.colorScheme
-
     // Valor que contendrá la hora seleccionada
     val timePickerState = rememberTimePickerState(
         initialHour = initialHour,
@@ -192,9 +161,7 @@ fun MyTimePicker(
     // Muestra el diálogo si es true
     Dialog(
         // Al cerrar el diálogo, se oculta
-        onDismissRequest = {
-            onDismiss()
-        }, // Llama a la función de cierre y oculta el diálogo
+        onDismissRequest = { onDismiss() }, // Llama a la función de cierre y oculta el diálogo
         properties = DialogProperties(
             // Llama al dismiss cuando se pulsa fuera del diálogo
             dismissOnBackPress = true,
@@ -209,137 +176,121 @@ fun MyTimePicker(
                 .clip(MaterialTheme.shapes.medium)
                 .border(
                     width = 1.dp,
-                    color = myColors.onSecondary,
+                    color = MyTheme.colors.onSecondary,
                     shape = MaterialTheme.shapes.medium
                 )
         ) {
-            // Espacio superior
-            Spacer(
+
+            Column(
                 modifier = Modifier
-                    .height(8.dp)
-                    .fillMaxWidth()
-                    .background(myColors.background)
-            )
-            // Título
-            MyAppText(
-                text = title,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(myColors.background),
-                //                textAlign = TextAlign.Center,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold,
-                color = myColors.onBackground
-            )
-            // Espacio entre el título y el reloj
-            Spacer(
-                modifier = Modifier
-                    .height(8.dp)
-                    .fillMaxWidth()
-                    .background(myColors.background)
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(myColors.background),
-                contentAlignment = Alignment.Center
+                    .background(MyTheme.colors.background)
+                    .fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Muestra la interfaz del reloj
+                // Título
+                MyAppText(
+                    text = title,
+                    modifier = Modifier.padding(vertical = Dimens.SpacingLarge),
+                    textAlign = TextAlign.Center,
+                    fontSize = Dimens.FontSizeNormal,
+                    fontWeight = FontWeight.Bold,
+                    color = MyTheme.colors.onBackground
+                )
+
+                // Reloj
                 TimePicker(
                     // Guarda el estado del reloj (hora seleccionada)
-                    timePickerState,
+                   state =   timePickerState,
                     // Tipo de diseño vertical
                     layoutType = TimePickerLayoutType.Vertical,
                     colors = TimePickerDefaults.colors(
-                        clockDialColor = myColors.primary, // Esfera reloj
-                        clockDialSelectedContentColor = myColors.primary, // Número seleccionado
-                        clockDialUnselectedContentColor = myColors.onPrimary, // Número no seleccionados
-                        selectorColor = myColors.onPrimary, // Selector
-                        containerColor = myColors.background,
-                        periodSelectorBorderColor = Color.Red, // Borde periodo 24h
-                        periodSelectorUnselectedContentColor = myColors.onPrimary, // Texto periodo no seleccionado
-                        periodSelectorUnselectedContainerColor = Color.Red, // Fondo periodo no seleccionado
-                        periodSelectorSelectedContainerColor = myColors.onPrimary, // Fondo periodo seleccionado
-                        periodSelectorSelectedContentColor = Color.Red, // Texto periodo seleccionado
+                        clockDialColor = MyTheme.colors.primary, // Esfera reloj
+                        clockDialSelectedContentColor = MyTheme.colors.primary, // Número seleccionado
+                        clockDialUnselectedContentColor = MyTheme.colors.onPrimary, // Número no seleccionados
+                        selectorColor = MyTheme.colors.onPrimary, // Selector
+                        containerColor = MyTheme.colors.background,
 
-                        timeSelectorSelectedContainerColor = myColors.primary, // Fondo horas
-                        timeSelectorUnselectedContainerColor = myColors.background, // Fondo minutos
-                        timeSelectorSelectedContentColor = myColors.onPrimary, // Texto seleccionado
-                        timeSelectorUnselectedContentColor = myColors.onTertiary, // Texto no seleccionado
+                        timeSelectorSelectedContainerColor = MyTheme.colors.primary, // Fondo horas
+                        timeSelectorUnselectedContainerColor = MyTheme.colors.background, // Fondo minutos
+                        timeSelectorSelectedContentColor = MyTheme.colors.onPrimary, // Texto seleccionado
+                        timeSelectorUnselectedContentColor = MyTheme.colors.onTertiary, // Texto no seleccionado
                     )
                 )
-            }
 
-            // Zona de los botones de cancelar y confirmar
-            Row(
-                modifier = Modifier
-                    .background(myColors.background)
-                    .fillMaxWidth()
-                    .padding(bottom = Dimens.SpacingMedium),
-                horizontalArrangement = Arrangement.SpaceAround,
-            ) {
-
-                Box(
+                // Zona de los botones de cancelar y confirmar
+                Row(
                     modifier = Modifier
-                        .clip(shape = MaterialTheme.shapes.medium)
-                        .background(myColors.primary)
-                        .border(
-                            width = 0.4.dp,
-                            shape = MaterialTheme.shapes.medium,
-                            brush = MyDynamicBrush()
-                        )
+                        .fillMaxWidth()
+                        .padding(bottom = Dimens.SpacingNormal),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
                 ) {
-
                     // Botón de cancelar
-                    TextButton(
-                        onClick = { onDismiss() }, // Se oculta el diálogo
-                        colors = ButtonDefaults.textButtonColors(contentColor = myColors.onPrimary),
+                    Box(
+                        modifier = Modifier
+                            .clip(shape = MaterialTheme.shapes.medium)
+                            .background(MyTheme.colors.primary)
+                            .border(
+                                width = 0.4.dp,
+                                shape = MaterialTheme.shapes.medium,
+                                brush = MyDynamicBrush()
+                            )
                     ) {
-                        // Texto del botón
-                        MyAppText(
-                            stringResource(R.string.cancel),
-                            fontSize = 24.sp,
-                            fontWeight = FontWeight.Bold
-                        )
+                        TextButton(
+                            onClick = { onDismiss() },
+                            colors = ButtonDefaults.textButtonColors(contentColor = MyTheme.colors.onPrimary),
+                        ) {
+                            // Texto del botón
+                            MyAppText(
+                                stringResource(R.string.cancel),
+                                fontSize = Dimens.FontSizeLarge,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                     }
-                }
-
-                Box(
-                    modifier = Modifier
-                        .clip(MaterialTheme.shapes.medium)
-                        .background(myColors.primary)
-                        .border(
-                            width = 0.4.dp,
-                            shape = MaterialTheme.shapes.medium,
-                            brush = MyDynamicBrush()
-                        )
-                ) {
                     // Botón de confirmar
-                    TextButton(
-                        onClick = {
-                            // valor de las horas
-                            val hours = timePickerState.hour
-                            // valor de los minutos
-                            val minutes = timePickerState.minute
-                            // Se pasan los valores a la función onTimeSelected
-                            onTimeSelected(hours, minutes)
-                            // Se oculta el diálogo
-                            onDismiss()
-                        },
-                        colors = ButtonDefaults.textButtonColors(contentColor = myColors.onPrimary)
+                    Box(
+                        modifier = Modifier
+                            .clip(MaterialTheme.shapes.medium)
+                            .background(MyTheme.colors.primary)
+                            .border(
+                                width = 0.4.dp,
+                                shape = MaterialTheme.shapes.medium,
+                                brush = MyDynamicBrush()
+                            )
                     ) {
-                        // Texto del botón
-                        MyAppText(
-                            stringResource(R.string.confirm),
-                            fontSize = 24.sp,
-                            fontWeight = FontWeight.Bold
-                        )
+                        TextButton(
+                            onClick = {
+                                // valor de las horas
+                                val hours = timePickerState.hour
+                                // valor de los minutos
+                                val minutes = timePickerState.minute
+                                // Se pasan los valores a la función onTimeSelected
+                                onTimeSelected(hours, minutes)
+                                // Se oculta el diálogo
+                                onDismiss()
+                            },
+                            colors = ButtonDefaults.textButtonColors(contentColor = MyTheme.colors.onPrimary)
+                        ) {
+                            // Texto del botón
+                            MyAppText(
+                                stringResource(R.string.confirm),
+                                fontSize = Dimens.FontSizeLarge,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                     }
                 }
             }
         }
     }
 }
+
+
+
+
+
+
+
 
 
 
