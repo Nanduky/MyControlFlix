@@ -1,4 +1,4 @@
-package com.nanduky.mycontrolflix.view.composables
+package com.nanduky.mycontrolflix.view.screens.home
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,7 +26,6 @@ import com.nanduky.mycontrolflix.ui.components.MyAppText
 import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.ui.theme.shapeLabelEnd
 import com.nanduky.mycontrolflix.ui.theme.shapeLabelStart
-import com.nanduky.mycontrolflix.view.screens.home.EnumADRStatus
 
 /*
  * Autor: Fernando Piñón (nanduky)

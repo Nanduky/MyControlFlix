@@ -1,6 +1,6 @@
 @file:OptIn(ExperimentalMaterial3Api::class)
 
-package com.nanduky.mycontrolflix.view.composables
+package com.nanduky.mycontrolflix.ui.composables
 
 import android.content.res.Configuration
 import android.icu.util.Calendar

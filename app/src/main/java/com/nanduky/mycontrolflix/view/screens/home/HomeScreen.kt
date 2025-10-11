@@ -49,19 +49,7 @@ import com.nanduky.mycontrolflix.ui.composables.DataPickerBridge
 import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.utils.formatTime
 import com.nanduky.mycontrolflix.utils.HandleDoubleBackToExit
-import com.nanduky.mycontrolflix.view.composables.BotonOtherActivity
-import com.nanduky.mycontrolflix.view.composables.BotonSelectedADR
-import com.nanduky.mycontrolflix.view.composables.ButtonOtherDay
-import com.nanduky.mycontrolflix.view.composables.ButtonToday
-import com.nanduky.mycontrolflix.view.composables.ButtonsSaveAndClean
-import com.nanduky.mycontrolflix.view.composables.LabelADR
-import com.nanduky.mycontrolflix.view.composables.LabelDateSelected
-import com.nanduky.mycontrolflix.view.composables.LabelTitle
-import com.nanduky.mycontrolflix.view.composables.LabelTotalHoras
-import com.nanduky.mycontrolflix.view.composables.LabelsTotalDiets
-import com.nanduky.mycontrolflix.view.composables.SelectedHours
-import com.nanduky.mycontrolflix.view.composables.TimePickerBridge
-import com.nanduky.mycontrolflix.view.composables.TipoDieta
+import com.nanduky.mycontrolflix.ui.composables.TimePickerBridge
 import kotlinx.coroutines.flow.collectLatest
 
 
@@ -70,7 +58,7 @@ import kotlinx.coroutines.flow.collectLatest
 fun PreviewHomeScreen() {
     HomeScreen(
         navigateToOtherActivity = { /* no-op para preview */ },
-        navigateToSelectedDiet = { EnumDietaDetalle, adr -> /* no-op para preview */ }
+        navigateToSelectedDiet = { enumDietaDetalle, adr -> /* no-op para preview */ }
     )
 }
 

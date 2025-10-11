@@ -1,4 +1,4 @@
-package com.nanduky.mycontrolflix.view.composables
+package com.nanduky.mycontrolflix.ui.composables
 
 import android.annotation.SuppressLint
 import androidx.compose.runtime.Composable
