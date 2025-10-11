@@ -2,17 +2,14 @@ package com.nanduky.mycontrolflix.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
-import com.nanduky.mycontrolflix.R
+import com.nanduky.mycontrolflix.domain.model.MenuItemSettings
 import com.nanduky.mycontrolflix.ui.theme.Dimens
 
 /*
@@ -29,7 +26,8 @@ fun MyAppMenuAjustes(
     modifier: Modifier = Modifier,
     expandedSettings: Boolean,
     onDismiss: () -> Unit,
-    navigateToSettings: () -> Unit
+//    navigateToSettings: () -> Unit,
+    menuList: List<MenuItemSettings>
 ) {
     DropdownMenu(
         expanded = expandedSettings,
@@ -44,10 +42,14 @@ fun MyAppMenuAjustes(
             dismissOnBackPress = true
         )
     ) {
-        MyAppDropDownItem(
-            option = stringResource(R.string.settings),
-            icon = Icons.Default.ChevronRight,
-            onClick = { onDismiss(); navigateToSettings() })
+        menuList.forEach {
+            MyAppDropDownItem(
+                option = it.text,
+                icon = it.icon,
+                onClick = { onDismiss(); it.onClick() })
+        }
     }
 }
+
+
 

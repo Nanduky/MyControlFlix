@@ -3,6 +3,8 @@ package com.nanduky.mycontrolflix.ui.components
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -16,6 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.nanduky.mycontrolflix.R
+import com.nanduky.mycontrolflix.domain.model.MenuItemSettings
 import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.ui.theme.SetStatusBarColor
 import com.nanduky.mycontrolflix.view.core.navigation.SettingsObj
@@ -48,6 +51,15 @@ fun MyAppTopAppBar(
 
     SetStatusBarColor(color = myColors.background, darkIcons = false)
 
+    val menuItemSettings = listOf(
+        MenuItemSettings(
+            text = stringResource(R.string.settings),
+            icon = Icons.Default.ChevronRight,
+            onClick = { navController.navigate(SettingsObj) }
+        )
+    )
+
+
     TopAppBar(
         title = {
             MyAppText(
@@ -79,9 +91,7 @@ fun MyAppTopAppBar(
                     modifier = Modifier,
                     expandedSettings = expandedSettings,
                     onDismiss = { onDismissSettings() },
-                    navigateToSettings = {
-                        navController.navigate(SettingsObj)
-                    }
+                    menuList = menuItemSettings,
                 )
             }
         },
