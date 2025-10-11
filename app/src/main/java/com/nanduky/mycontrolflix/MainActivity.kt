@@ -21,7 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.rememberNavController
 import com.nanduky.mycontrolflix.ui.theme.MyControlFlixTheme
-import com.nanduky.mycontrolflix.view.composables.MyModalDrawer
+import com.nanduky.mycontrolflix.ui.composables.MyModalDrawer
 import com.nanduky.mycontrolflix.ui.components.MyAppTopAppBar
 import com.nanduky.mycontrolflix.view.core.navigation.DrawerArchive
 import com.nanduky.mycontrolflix.view.core.navigation.DrawerDietsAnios

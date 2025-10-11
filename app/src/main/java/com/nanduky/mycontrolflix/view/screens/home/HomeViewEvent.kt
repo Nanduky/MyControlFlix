@@ -11,13 +11,33 @@ import androidx.compose.material3.SnackbarDuration
  *
  * Revisado
  */
- 
-sealed interface HomeViewEvent{
+
+
+/**
+ * Define el conjunto de eventos de un solo uso que el ViewModel puede enviar a la HomeScreen.
+ * Al ser una 'sealed interface', obliga a que el consumidor (normalmente un 'when')
+ * maneje todos los eventos posibles, haciendo el código más seguro.
+ */
+sealed interface HomeViewEvent {
+    /**
+     * Evento para solicitar que se muestre un Snackbar en la UI.
+     * @property message El texto que se mostrará en el Snackbar.
+     * @property duration La duración durante la cual el Snackbar será visible.
+     */
     data class ShowSnackbar(
         val message: String,
         val duration: SnackbarDuration = SnackbarDuration.Short
-    ): HomeViewEvent
-    object ExitApp: HomeViewEvent
-    object ScrollToTop: HomeViewEvent
+    ) : HomeViewEvent
+
+    /**
+     * Evento para solicitar el cierre completo de la aplicación.
+     */
+    object ExitApp : HomeViewEvent
+
+    /**
+     * Evento para solicitar que la lista principal de la pantalla se desplace
+     * hasta el principio.
+     */
+    object ScrollToTop : HomeViewEvent
 
 }

@@ -1,10 +1,11 @@
-package com.nanduky.mycontrolflix.view.composables
+package com.nanduky.mycontrolflix.ui.composables
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import com.nanduky.mycontrolflix.view.composables.MyDateDialog
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -16,12 +17,15 @@ import androidx.compose.runtime.setValue
  */
 
 @Composable
-fun DataPickerBridge(onDateChange: (day: Int, month: Int, year: Int) -> Unit) {
+fun DataPickerBridge(
+    onDateChange: (day: Int, month: Int, year: Int) -> Unit,
+    content: @Composable (onClick:() -> Unit) -> Unit
+) {
 
     // Variable para el estado del diálogo de selección de fecha
     var showDateDialog by rememberSaveable { mutableStateOf(false) }
 
-    ButtonOtherDay { showDateDialog = true }
+    content { showDateDialog = true }
 
     if (showDateDialog) {
         MyDateDialog(
@@ -33,3 +37,6 @@ fun DataPickerBridge(onDateChange: (day: Int, month: Int, year: Int) -> Unit) {
         )
     }
 }
+
+
+

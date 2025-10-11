@@ -1,4 +1,4 @@
-package com.nanduky.mycontrolflix.view.composables
+package com.nanduky.mycontrolflix.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -13,13 +13,11 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
 import com.nanduky.mycontrolflix.R
-import com.nanduky.mycontrolflix.ui.components.MyAppDropDownItem
-import com.nanduky.mycontrolflix.ui.components.MyDynamicBrush
 import com.nanduky.mycontrolflix.ui.theme.Dimens
 
 /*
  * Autor: Fernando Piñón (nanduky)
- * Archivo: MenuAjustes
+ * Archivo: MyAppMenuAjustes.kt
  * Fecha de creación: 04/09/2025 a las 15:11
  * Composable que muestra los ajustes del menú.(tres puntitos)
  *
@@ -27,12 +25,11 @@ import com.nanduky.mycontrolflix.ui.theme.Dimens
  */
 
 @Composable
-fun MenuAjustes(
+fun MyAppMenuAjustes(
     modifier: Modifier = Modifier,
     expandedSettings: Boolean,
     onDismiss: () -> Unit,
     navigateToSettings: () -> Unit
-//    onNavigate: (String) -> Unit
 ) {
     DropdownMenu(
         expanded = expandedSettings,

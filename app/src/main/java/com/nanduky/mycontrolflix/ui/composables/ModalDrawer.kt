@@ -1,4 +1,4 @@
-package com.nanduky.mycontrolflix.view.composables
+package com.nanduky.mycontrolflix.ui.composables
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement

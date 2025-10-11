@@ -22,6 +22,18 @@ import com.nanduky.mycontrolflix.ui.theme.Dimens
  * Archivo: MyAppDropDownItem.kt
  * Fecha de creación: 08/10/2025 a las 17:24
  *
+ * Composable que compone un elemento de menú ajustes en la aplicación.
+ *
+ */
+
+/**
+ * Composable que compone un elemento de menú ajustes en la aplicación.
+ *
+ * @constructor Crea un nuevo elemento de menú ajustes.
+ *
+ * @param option La opción del menú (nombre que sale en la lista).
+ * @param icon El icono asociado a la opción.
+ *
  */
 
 
