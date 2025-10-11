@@ -2,13 +2,15 @@ package com.nanduky.mycontrolflix.view.screens.home
 
 /*
  * Autor: Fernando Piñón (nanduky)
- * Archivo: HomeScreen
+ * Archivo: HomeScreen.kt
  * Fecha de creación: 26/07/2025 a las 9:54
  *
  * Revisado
  */
 
+import android.app.Activity
 import android.app.Application
+import android.content.pm.ActivityInfo
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,20 +44,22 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nanduky.mycontrolflix.MainActivity
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
+import com.nanduky.mycontrolflix.ui.components.MyAppDivider
+import com.nanduky.mycontrolflix.ui.composables.DataPickerBridge
+import com.nanduky.mycontrolflix.ui.theme.Dimens
+import com.nanduky.mycontrolflix.utils.formatTime
+import com.nanduky.mycontrolflix.utils.HandleDoubleBackToExit
 import com.nanduky.mycontrolflix.view.composables.BotonOtherActivity
 import com.nanduky.mycontrolflix.view.composables.BotonSelectedADR
+import com.nanduky.mycontrolflix.view.composables.ButtonOtherDay
 import com.nanduky.mycontrolflix.view.composables.ButtonToday
 import com.nanduky.mycontrolflix.view.composables.ButtonsSaveAndClean
-import com.nanduky.mycontrolflix.ui.composables.DataPickerBridge
-import com.nanduky.mycontrolflix.utils.HandleDoubleBackToExit
 import com.nanduky.mycontrolflix.view.composables.LabelADR
 import com.nanduky.mycontrolflix.view.composables.LabelDateSelected
 import com.nanduky.mycontrolflix.view.composables.LabelTitle
 import com.nanduky.mycontrolflix.view.composables.LabelTotalHoras
 import com.nanduky.mycontrolflix.view.composables.LabelsTotalDiets
-import com.nanduky.mycontrolflix.ui.components.MyAppDivider
-import com.nanduky.mycontrolflix.ui.theme.Dimens
-import com.nanduky.mycontrolflix.view.composables.ButtonOtherDay
+import com.nanduky.mycontrolflix.view.composables.SelectedHours
 import com.nanduky.mycontrolflix.view.composables.TimePickerBridge
 import com.nanduky.mycontrolflix.view.composables.TipoDieta
 import kotlinx.coroutines.flow.collectLatest
@@ -194,8 +198,7 @@ fun HomeScreen(
                         // Muestra el dialogo para seleccionar una fecha
                         DataPickerBridge(onDateChange = { day, month, year ->
                             homeViewModel.onOtherDaySelected(day, month, year)
-                        }){
-                            onClick ->
+                        }) { onClick ->
                             ButtonOtherDay(onOtherDayClick = onClick)
                         }
                     }
@@ -261,10 +264,20 @@ fun HomeScreen(
             item {
                 // Llama a las funciones que pintan la hora seleccionada
                 TimePickerBridge(
-                    textButton = stringResource(R.string.hour_start),
                     title = stringResource(R.string.select_start_time),
                     initialTime = startTime,
-                    onTimeChange = { homeViewModel.onStartTimeChange(it) })
+                    onTimeChange = { homeViewModel.onStartTimeChange(it) }
+                ) { onClickLambda ->
+                    SelectedHours(
+                        hourSelected = stringResource(R.string.hour_start),
+                        selectTimeWork = formatTime(startTime)
+                    ) {
+                        // Antes de mostrar el diálogo, forzar la orientación de pantalla
+                        (context as? Activity)?.requestedOrientation =
+                            ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                        onClickLambda()
+                    }
+                }
             }
 
             // Spacer entre botones
@@ -274,11 +287,19 @@ fun HomeScreen(
             item {
                 // Llama a las funciones que pintan la hora seleccionada
                 TimePickerBridge(
-                    textButton = stringResource(R.string.hour_end),
                     title = stringResource(R.string.select_end_time),
                     initialTime = endTime,
-                    onTimeChange = { homeViewModel.onEndTimeChange(it) })
-
+                    onTimeChange = { homeViewModel.onEndTimeChange(it) }
+                ) { onClickLambda ->
+                    SelectedHours(
+                        hourSelected = stringResource(R.string.hour_end),
+                        selectTimeWork = formatTime(endTime)
+                    ) {
+                        (context as? Activity)?.requestedOrientation =
+                            ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                        onClickLambda()
+                    }
+                }
             }
 
             // Spacer entre botones
