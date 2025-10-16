@@ -8,9 +8,11 @@ import com.nanduky.mycontrolflix.R
  * Archivo: EnumDietaDetalle
  * Fecha de creación: 08/09/2025 a las 21:23
  *
- * Revisado
+ * Enum con los nombres de las dietas detalle
  */
-
+/**
+ * Enum con los nombres de las dietas detalle
+ */
 
 enum class EnumDietaDetalle(@param:StringRes val stringResId: Int) {
     NORMAL(stringResId = R.string.obj_normal),

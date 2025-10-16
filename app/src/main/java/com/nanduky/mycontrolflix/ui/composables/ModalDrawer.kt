@@ -39,6 +39,7 @@ import com.nanduky.mycontrolflix.ui.components.MyAppText
 import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.ui.theme.MyTheme
 import com.nanduky.mycontrolflix.ui.theme.botonDrawerEnd
+import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation
 import kotlinx.coroutines.launch
 
 /**
@@ -112,7 +113,7 @@ private fun DrawerContent(selectedIndex: Int, onItemSelected: (DrawerItem) -> Un
             NavigationDrawerItem(
                 label = {
                     MyAppText(
-                        drawerItem.title,
+                        text = stringResource(drawerItem.title) ,
                         fontWeight = FontWeight.Normal
                     )
                 }, // Muestra el título del elemento
@@ -124,7 +125,7 @@ private fun DrawerContent(selectedIndex: Int, onItemSelected: (DrawerItem) -> Un
                 icon = {
                     Icon(
                         painter = painterResource(id = drawerItem.iconResId),
-                        contentDescription = drawerItem.title,
+                        contentDescription = "Ir a ${stringResource(drawerItem.title)}",
                     )
                 },
                 shape = botonDrawerEnd,
@@ -158,10 +159,7 @@ fun BoxScope.DrawerFAB(drawerState: DrawerState) {
 @Composable
 fun MyModalDrawer(
     drawerState: DrawerState,
-    navigateToHome: () -> Unit,
-    navigateToDocument: () -> Unit,
-    navigateToArchive: () -> Unit,
-    navigateToDiets: () -> Unit,
+    onNavigate:(route: RutasDeNavigation) -> Unit,
     content: @Composable (() -> Unit)
 ) {
     // Índice del elemento seleccionado actualmente
@@ -200,12 +198,14 @@ fun MyModalDrawer(
                         DrawerContent(selectedIndex) { selectedItem ->
                             selectedIndex = DefaultDrawerItems.mainMenuItems.indexOf(selectedItem)
                             scope.launch { drawerState.close() }
-                            when (selectedItem.route) {
-                                DefaultDrawerItems.ROUTE_HOME -> navigateToHome()
-                                DefaultDrawerItems.ROUTE_DOCUMENT -> navigateToDocument()
-                                DefaultDrawerItems.ROUTE_ARCHIVE -> navigateToArchive()
-                                DefaultDrawerItems.ROUTE_DIETS -> navigateToDiets()
+                            val routeObject = when (selectedItem.route){
+                                DefaultDrawerItems.ROUTE_HOME -> RutasDeNavigation.Home
+                                DefaultDrawerItems.ROUTE_DOCUMENT -> RutasDeNavigation.DrawerDocument
+                                DefaultDrawerItems.ROUTE_ARCHIVE -> RutasDeNavigation.DrawerArchive
+                                DefaultDrawerItems.ROUTE_DIETS -> RutasDeNavigation.DrawerDietsAnios
+                                else -> null// Ruta desconocida
                             }
+                            routeObject?.let { onNavigate(it) }
                         }
                         // Botón flotante (FAB) que oculta el menú lateral
                         DrawerFAB(drawerState)

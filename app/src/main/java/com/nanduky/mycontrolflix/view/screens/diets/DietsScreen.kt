@@ -26,19 +26,12 @@ import com.nanduky.mycontrolflix.view.core.navigation.MyNavigationBarDietas
  * Archivo que contiene la pantalla de Dietas y
  * la buttonBar en la misma screen
  *
- * Revisado
  */
 
-
-//@Preview(showBackground = true, device = Devices.PIXEL_3, showSystemUi = true)
-//@Composable
-//fun PreviewDietsScreen() {
-//    val fakeNavController = rememberNavController()
-//    DietsScreen(
-//        anio = 2023,
-//        navController = fakeNavController
-//    )
-//}
+/**
+ * Archivo que contiene la pantalla de Dietas y
+ *  la buttonBar en la misma screen
+ */
 
 @Composable
 fun DietsScreen(navController: NavController) {
@@ -63,12 +56,12 @@ fun DietsScreen(navController: NavController) {
                 CircularProgressIndicator()
             } else if (uiState.error != null) {
                 // Mostrar mensaje de error
-                MyAppText(text = uiState.error ?: stringResource(R.string.error_unknown))
+                MyAppText(text = uiState.error ?: stringResource(R.string.diets_screen_error_unknown))
             } else if (uiState.dietaAnual != null) {
                 // No hay error de carga
                 MostrarDietasPorAnio(dietasPorAnio = uiState.dietaAnual!!)// Usamos el !! porque ya comprobamos que no es null
             } else {
-                MyAppText(text = stringResource(R.string.no_data_available))
+                MyAppText(text = stringResource(R.string.diets_screen_data_no_available))
             }
         }
     }

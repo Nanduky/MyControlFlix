@@ -9,18 +9,21 @@ import com.nanduky.mycontrolflix.domain.model.EnumDietaGeneral
  * Archivo: DataSourceDietLocal.kt
  * Fecha de creación: 28/09/2025 a las 0:46
  *
- * Revisado
+ * obtener datos de dietas desde una fuente de datos
  */
-
+/**
+ * Contrato para obtener datos de dietas desde una fuente de datos local.
+ */
 interface DataSourceDietLocal {
+
  fun getDefaultDietPricesByYearMap(): Map<Int, DesgloseDetallesDietas>
  fun getPlantillaDietas(): Map<EnumDietaGeneral, List<EnumDietaDetalle>>
 
- fun getRawPlazaPrices(anio: Int): List<Double>?
- fun getRawNacionalPrices(anio: Int): List<Double>?
- fun getRawADRPrices(anio: Int): List<Double>?
- fun getRawTIRPrices(anio: Int): List<Double>?
- fun getRawItalianaPrices(anio: Int): List<Double>?
- fun getRawAlemanaPrices(anio: Int): List<Double>?
+ fun getRawPlazaPrices(anio: Int): List<Double>
+ fun getRawNacionalPrices(anio: Int): List<Double>
+ fun getRawADRPrices(anio: Int): List<Double>
+ fun getRawTIRPrices(anio: Int): List<Double>
+ fun getRawItalianaPrices(anio: Int): List<Double>
+ fun getRawAlemanaPrices(anio: Int): List<Double>
 }
 

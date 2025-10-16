@@ -11,9 +11,11 @@ import com.nanduky.mycontrolflix.domain.model.PlantillaDietas
  * Archivo: DataSourceDietLocalImp.kt
  * Fecha de creación: 28/09/2025 a las 0:50
  *
- * Revisado
+ * obtiene los datos de dietas desde datasets
  */
-
+/**
+ * Implementación del DataSource local que obtiene los datos de dietas desde datasets estáticos.
+ */
 class DataSourceDietLocalImpl : DataSourceDietLocal {
     override fun getDefaultDietPricesByYearMap(): Map<Int, DesgloseDetallesDietas> {
         return defaultDietPricesByYearMap
@@ -23,34 +25,48 @@ class DataSourceDietLocalImpl : DataSourceDietLocal {
         return PlantillaDietas.plantillaDietas
     }
 
-    override fun getRawPlazaPrices(anio: Int): List<Double>? {
-        val precio = defaultDietPricesByYearMap[anio]
-        return precio?.let { listOf(it.plaNor, it.plaAdr) }
+    override fun getRawPlazaPrices(anio: Int): List<Double> {
+        val precios = getPricesForYear(anio)
+        return listOf(precios.plaNor, precios.plaAdr)
     }
 
-    override fun getRawNacionalPrices(anio: Int): List<Double>? {
-        val precio = defaultDietPricesByYearMap[anio]
-        return precio?.let { listOf(it.nacCom, it.nacCen, it.nacDor, it.nacDes) }
+    override fun getRawNacionalPrices(anio: Int): List<Double> {
+        val precios = getPricesForYear(anio)
+        return listOf(precios.nacCom, precios.nacCen, precios.nacDor, precios.nacDes)
     }
 
-    override fun getRawADRPrices(anio: Int): List<Double>? {
-        val precio = defaultDietPricesByYearMap[anio]
-        return precio?.let { listOf(it.adrCom, it.adrCen, it.adrDor, it.adrDes) }
+    override fun getRawADRPrices(anio: Int): List<Double> {
+        val precios = getPricesForYear(anio)
+        return listOf(precios.adrCom, precios.adrCen, precios.adrDor, precios.adrDes)
     }
 
-    override fun getRawTIRPrices(anio: Int): List<Double>? {
-        val precio = defaultDietPricesByYearMap[anio]
-        return precio?.let { listOf(it.tirCom, it.tirCen, it.tirDor, it.tirDes) }
+    override fun getRawTIRPrices(anio: Int): List<Double> {
+        val precios = getPricesForYear(anio)
+        return listOf(precios.tirCom, precios.tirCen, precios.tirDor, precios.tirDes)
     }
 
-    override fun getRawItalianaPrices(anio: Int): List<Double>? {
-        val precio = defaultDietPricesByYearMap[anio]
-        return precio?.let { listOf(it.itaCom, it.itaCen, it.itaDor, it.itaDes) }
+    override fun getRawItalianaPrices(anio: Int): List<Double> {
+        val precios = getPricesForYear(anio)
+        return listOf(precios.itaCom, precios.itaCen, precios.itaDor, precios.itaDes)
     }
 
-    override fun getRawAlemanaPrices(anio: Int): List<Double>? {
-        val precio = defaultDietPricesByYearMap[anio]
-        return precio?.let { listOf(it.aleCom, it.aleCen, it.aleDor, it.aleDes) }
+    override fun getRawAlemanaPrices(anio: Int): List<Double> {
+        val precios = getPricesForYear(anio)
+        return listOf(precios.aleCom, precios.aleCen, precios.aleDor, precios.aleDes)
+    }
+
+    /**
+     * Función de ayuda que busca en el mapa los precios para un año concreto.
+     */
+    private fun getPricesForYear(year: Int): DesgloseDetallesDietas {
+        return defaultDietPricesByYearMap[year]?: DesgloseDetallesDietas(
+            plaNor = 0.0, plaAdr = 0.0,
+            nacCom = 0.0, nacCen = 0.0, nacDor = 0.0, nacDes = 0.0,
+            adrCom = 0.0, adrCen = 0.0, adrDor = 0.0, adrDes = 0.0,
+            tirCom = 0.0, tirCen = 0.0, tirDor = 0.0, tirDes = 0.0,
+            itaCom = 0.0, itaCen = 0.0, itaDor = 0.0, itaDes = 0.0,
+            aleCom = 0.0, aleCen = 0.0, aleDor = 0.0, aleDes = 0.0
+        )
     }
 }
 

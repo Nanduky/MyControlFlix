@@ -21,7 +21,7 @@ import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.domain.model.MenuItemSettings
 import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.ui.theme.SetStatusBarColor
-import com.nanduky.mycontrolflix.view.core.navigation.SettingsObj
+import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation
 
 
 /*
@@ -53,9 +53,9 @@ fun MyAppTopAppBar(
 
     val menuItemSettings = listOf(
         MenuItemSettings(
-            text = stringResource(R.string.settings),
+            text = stringResource(R.string.appbar_item_settings),
             icon = Icons.Default.ChevronRight,
-            onClick = { navController.navigate(SettingsObj) }
+            onClick = { navController.navigate(RutasDeNavigation.SettingsObj) }
         )
     )
 
@@ -63,7 +63,7 @@ fun MyAppTopAppBar(
     TopAppBar(
         title = {
             MyAppText(
-                stringResource(R.string.title),
+                text = stringResource(R.string.appbar_header_title),
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -71,7 +71,7 @@ fun MyAppTopAppBar(
         navigationIcon = {
             Icon(
                 painter = painterResource(R.drawable.ic_menu),
-                contentDescription = stringResource(R.string.menu),
+                contentDescription = stringResource(R.string.appbar_description_menu),
                 modifier = Modifier
                     .clickable { onNavSelected() }
                     .padding(start = Dimens.SpacingNormal, end = Dimens.SpacingNormal)
@@ -81,7 +81,7 @@ fun MyAppTopAppBar(
             Box {
                 Icon(
                     painter = painterResource(R.drawable.ic_options),
-                    contentDescription = stringResource(R.string.settings),
+                    contentDescription = stringResource(R.string.appbar_description_settings),
                     modifier = Modifier
                         .clickable { onOpenSettings() }
                         .padding(end = Dimens.SpacingNormal)

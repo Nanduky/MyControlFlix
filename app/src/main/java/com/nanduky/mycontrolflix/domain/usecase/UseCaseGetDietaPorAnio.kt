@@ -1,6 +1,6 @@
 package com.nanduky.mycontrolflix.domain.usecase
 
-import com.nanduky.mycontrolflix.domain.model.DietasPorAnio
+import com.nanduky.mycontrolflix.domain.model.DietasDelAnio
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -11,6 +11,6 @@ import com.nanduky.mycontrolflix.domain.model.DietasPorAnio
  */
 
 interface UseCaseGetDietaPorAnio {
-    suspend operator fun invoke(anio: Int): DietasPorAnio?
+    suspend operator fun invoke(anio: Int): DietasDelAnio?
 }
 

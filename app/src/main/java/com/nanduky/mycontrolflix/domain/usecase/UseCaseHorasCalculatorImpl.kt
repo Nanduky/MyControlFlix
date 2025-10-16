@@ -32,6 +32,15 @@ class UseCaseHorasCalculatorImpl: UseCaseHorasCalculator {
             }
         }
 
+    override fun getTotalMinutesAsLong(
+        horaInicio: Int?,
+        minutoInicio: Int?,
+        horaFin: Int?,
+        minutoFin: Int?
+    ): Long {
+        return calcularTotalMinutosTrabajados(horaInicio,minutoInicio,horaFin,minutoFin)?.toLong() ?: 0L
+    }
+
 
     override fun formatHorasTrabajadas(
             horaInicio: Int?,
@@ -50,3 +59,5 @@ class UseCaseHorasCalculatorImpl: UseCaseHorasCalculator {
         }
 
 }
+
+

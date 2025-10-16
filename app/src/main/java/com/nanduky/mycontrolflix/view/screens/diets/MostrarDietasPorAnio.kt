@@ -12,9 +12,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import com.nanduky.mycontrolflix.R
-import com.nanduky.mycontrolflix.domain.model.DietasPorAnio
+import com.nanduky.mycontrolflix.domain.model.DietasDelAnio
 import com.nanduky.mycontrolflix.ui.components.MyAppBoxHeader
 import com.nanduky.mycontrolflix.ui.components.MyAppGridCell
 import com.nanduky.mycontrolflix.ui.theme.Dimens
@@ -22,25 +21,19 @@ import com.nanduky.mycontrolflix.ui.theme.MyTheme
 
 /*
  * Autor: Fernando Piñón (nanduky)
- * Archivo: MostrarDietasPorAnio
+ * Archivo: MostrarDietasPorAnio.kt
  * Fecha de creación: 28/08/2025 a las 11:27
  * Contenedor para mostrar los precios de las dietas
  *
  * Revisado
  */
-
-
-@Preview
-@Composable
-fun MostrarDietasPorAnioPreview() {
-    MostrarDietasPorAnio(
-        dietasPorAnio = DietasPorAnio(2025, emptyList())
-    )
-}
-
+/**
+ * Contenedor para mostrar los precios de las dietas
+ * @param dietasPorAnio Lista de dietas para un año específico
+ */
 
 @Composable
-fun MostrarDietasPorAnio(dietasPorAnio: DietasPorAnio) {
+fun MostrarDietasPorAnio(dietasPorAnio: DietasDelAnio) {
 
     LazyVerticalGrid(
         columns = GridCells.Fixed(count = 2),
@@ -52,7 +45,10 @@ fun MostrarDietasPorAnio(dietasPorAnio: DietasPorAnio) {
         // Año (ocupa 2 columnas)
         item(span = { GridItemSpan(currentLineSpan = 2) }) {
             MyAppBoxHeader(
-                text = dietasPorAnio.anio.toString(),
+                text = stringResource(
+                    R.string.mostrar_dietas_por_anio_header_year,
+                    dietasPorAnio.anio
+                ),
                 backgroundColor = MyTheme.colors.primary,
                 textColor = MyTheme.colors.onPrimary,
                 fontWeight = FontWeight.Bold,
@@ -67,12 +63,12 @@ fun MostrarDietasPorAnio(dietasPorAnio: DietasPorAnio) {
         }
 
         // Cada dieta
-        dietasPorAnio.dietas.forEach { dietaDetalleValor ->
+        dietasPorAnio.listaDeDietasGenerales.forEach { dietaDetalleValor ->
             // Nombre de la dieta (ocupa 2 columnas)
             item(span = { GridItemSpan(2) }
             ) {
                 MyAppBoxHeader(
-                    text = stringResource(dietaDetalleValor.nombreId),
+                    text = stringResource(dietaDetalleValor.nombreDietaGeneralResId),
                     backgroundColor = MyTheme.colors.primary,
                     textColor = MyTheme.colors.onPrimary,
                     fontWeight = FontWeight.Bold,
@@ -92,7 +88,7 @@ fun MostrarDietasPorAnio(dietasPorAnio: DietasPorAnio) {
                 }
                 item {
                     MyAppGridCell(
-                        text = "%.2f €".format(detalleValor.precio),
+                        text = "%.2f €".format(detalleValor.precio), //¿no decias que esto no es un string mágico?
                         backgroundColor = MyTheme.colors.onPrimary,
                         textColor = MyTheme.colors.primary,
                         fontWeight = FontWeight.Bold,
@@ -101,7 +97,7 @@ fun MostrarDietasPorAnio(dietasPorAnio: DietasPorAnio) {
             }
 
             // Si no es la dieta de Plaza, mostrar el total
-            if (dietaDetalleValor.nombreId != R.string.obj_place) {
+            if (dietaDetalleValor.nombreDietaGeneralResId != R.string.obj_place) {
 
                 // Espacio en blanco antes del total
                 item(span = { GridItemSpan(currentLineSpan = 2) }) {
@@ -111,7 +107,7 @@ fun MostrarDietasPorAnio(dietasPorAnio: DietasPorAnio) {
                 // El total de la dieta
                 item {
                     MyAppGridCell(
-                        "TOTAL: ",
+                        text = stringResource(R.string.mostrar_dietas_por_anio_grid_total),
                         backgroundColor = MyTheme.colors.primary,
                         textColor = MyTheme.colors.onPrimary,
                         fontWeight = FontWeight.Bold

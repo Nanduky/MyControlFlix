@@ -3,7 +3,7 @@ package com.nanduky.mycontrolflix.view.screens.diets
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.nanduky.mycontrolflix.domain.model.DietasPorAnio
+import com.nanduky.mycontrolflix.domain.model.DietasDelAnio
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseGetDietaPorAnio
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,16 +20,16 @@ import kotlinx.coroutines.launch
  */
 
 
-// 2. Crea el ViewModel
+// Crea el ViewModel
 class DietDetailViewModel(
     savedStateHandle: SavedStateHandle,
     private val useCaseGetDietaPorAnio: UseCaseGetDietaPorAnio
 ) : ViewModel() {
-    // 3. Crea el StateFlow para la UI
+    // Crea el StateFlow para la UI
     private val _uiState = MutableStateFlow(DietDetailUiState())
     var uiState: StateFlow<DietDetailUiState> = _uiState
 
-    // 4. Bloque init para iniciar la carga de datos
+    // Bloque init para iniciar la carga de datos
     init {
         val anioArgumento = savedStateHandle.get<Int>("anio")
 
@@ -49,7 +49,7 @@ class DietDetailViewModel(
         }
     }
 
-    // 5. Función para cargar detalles de dietas
+    // Función para cargar detalles de dietas
     private fun cargarDetallesDietas(anio: Int) {
         viewModelScope.launch {
             // Actualizar el estado a "cargado"
@@ -88,9 +88,9 @@ class DietDetailViewModel(
 }
 
 
-// 1. Define tu UiState
+// Define tu UiState
 data class DietDetailUiState(
-    val dietaAnual: DietasPorAnio? = null,
+    val dietaAnual: DietasDelAnio? = null,
     val isLoading: Boolean = false,
     val error: String? = null,
     val anioSeleccionado: Int? = null // Para poder mostrar el año si lo necesitas en la UI

@@ -8,8 +8,6 @@ import com.nanduky.mycontrolflix.domain.model.DesgloseDetallesDietas
  * Fecha de creación: 27/08/2025 a las 13:12
  * Descripción: Contiene los precios finales de cada dieta por año.
  *
- *
- * Revisado
  */
 
 

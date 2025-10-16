@@ -37,7 +37,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -53,14 +52,6 @@ import com.nanduky.mycontrolflix.ui.composables.TimePickerBridge
 import kotlinx.coroutines.flow.collectLatest
 
 
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-fun PreviewHomeScreen() {
-    HomeScreen(
-        navigateToOtherActivity = { /* no-op para preview */ },
-        navigateToSelectedDiet = { enumDietaDetalle, adr -> /* no-op para preview */ }
-    )
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -94,6 +85,24 @@ fun HomeScreen(
 
     // Para el finish()
     val context = LocalContext.current
+
+    // Recibe el dato puro
+    val totalMinutes = uiState.totalMinutes
+    // Obtener el stringResource
+    val hoursZeroText = stringResource(R.string.homescreen_label_hours_zero)
+
+
+    // Formateo de los minutos
+    val totalTimeFormatted = remember(totalMinutes) {
+        if(totalMinutes > 0){
+            val hours = totalMinutes / 60
+            val minutes = totalMinutes % 60
+            String.format("%02d:%02d", hours, minutes)
+        } else {
+            hoursZeroText
+        }
+
+    }
 
     // Lista de tipos de dietas a mostrar
     val enumTipoDietasMostradas = remember {
@@ -164,7 +173,7 @@ fun HomeScreen(
         ) {
 
             // Label Fecha
-            item { Box { LabelTitle(stringResource(R.string.date)) } }
+            item { Box { LabelTitle(stringResource(R.string.homescreen_header_date)) } }
 
             // Botones selección días
             item {
@@ -217,7 +226,7 @@ fun HomeScreen(
                     // 🔘 Botón "Sí"
                     Box(modifier = Modifier.weight(1f)) {
                         BotonSelectedADR(
-                            strValue = stringResource(R.string.yes),
+                            strValue = stringResource(R.string.homescreen_radiobutton_yes),
                             state = EnumADRStatus.SI,
                             selectedADR = uiState.selectedADR,
                             onSelectedName = { homeViewModel.onADRChange(it) }
@@ -227,7 +236,7 @@ fun HomeScreen(
                     // 🔘 Botón "No"
                     Box(modifier = Modifier.weight(1f)) {
                         BotonSelectedADR(
-                            strValue = stringResource(R.string.no),
+                            strValue = stringResource(R.string.homescreen_radiobutton_no),
                             state = EnumADRStatus.NO,
                             selectedADR = uiState.selectedADR,
                             onSelectedName = { homeViewModel.onADRChange(it) }
@@ -246,7 +255,7 @@ fun HomeScreen(
             item { MyAppDivider() }
 
             // Label Horas de trabajo
-            item { Box { LabelTitle(stringResource(R.string.working_hours)) } }
+            item { Box { LabelTitle(stringResource(R.string.homescreen_header_working_hours)) } }
 
             // Horas de inicio
             item {
@@ -257,7 +266,7 @@ fun HomeScreen(
                     onTimeChange = { homeViewModel.onStartTimeChange(it) }
                 ) { onClickLambda ->
                     SelectedHours(
-                        hourSelected = stringResource(R.string.hour_start),
+                        hourSelected = stringResource(R.string.homescreen_button_hour_start),
                         selectTimeWork = formatTime(startTime)
                     ) {
                         // Antes de mostrar el diálogo, forzar la orientación de pantalla
@@ -280,7 +289,7 @@ fun HomeScreen(
                     onTimeChange = { homeViewModel.onEndTimeChange(it) }
                 ) { onClickLambda ->
                     SelectedHours(
-                        hourSelected = stringResource(R.string.hour_end),
+                        hourSelected = stringResource(R.string.homescreen_button_hour_end),
                         selectTimeWork = formatTime(endTime)
                     ) {
                         (context as? Activity)?.requestedOrientation =
@@ -294,22 +303,22 @@ fun HomeScreen(
             item { Spacer(Modifier.height(5.dp)) }
 
             // Horas trabajadas
-            item { LabelTotalHoras(uiState.totalTimeFormat) }
+            item { LabelTotalHoras(totalTimeFormatted) }
 
             // Spacer separator ************************ FIN HORAS DE TRABAJO **********************
             item { MyAppDivider() }
 
             // Label Dietas
-            item { LabelTitle(stringResource(R.string.diets)) }
+            item { LabelTitle(stringResource(R.string.homescreen_header_diets)) }
 
             // Tipos de dieta, botones y precios
             items(enumTipoDietasMostradas) { dieta ->
 
                 val textBoton = when (dieta) {
-                    EnumDietaDetalle.DESAYUNO -> stringResource(R.string.breakfast)
-                    EnumDietaDetalle.COMIDA -> stringResource(R.string.lunch)
-                    EnumDietaDetalle.CENA -> stringResource(R.string.dinner)
-                    EnumDietaDetalle.DORMIR -> stringResource(R.string.sleep)
+                    EnumDietaDetalle.DESAYUNO -> stringResource(R.string.homescreen_label_breakfast)
+                    EnumDietaDetalle.COMIDA -> stringResource(R.string.homescreen_label_lunch)
+                    EnumDietaDetalle.CENA -> stringResource(R.string.homescreen_label_dinner)
+                    EnumDietaDetalle.DORMIR -> stringResource(R.string.homescreen_label_sleep)
                     else -> ""
 
                 }

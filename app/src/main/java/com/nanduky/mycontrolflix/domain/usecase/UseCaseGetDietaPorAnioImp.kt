@@ -1,6 +1,6 @@
 package com.nanduky.mycontrolflix.domain.usecase
 
-import com.nanduky.mycontrolflix.domain.model.DietasPorAnio
+import com.nanduky.mycontrolflix.domain.model.DietasDelAnio
 import com.nanduky.mycontrolflix.domain.repository.DietasRepository
 
 /*
@@ -14,7 +14,7 @@ import com.nanduky.mycontrolflix.domain.repository.DietasRepository
 class UseCaseGetDietaPorAnioImpl(
     private val dietasRepository: DietasRepository
 ) : UseCaseGetDietaPorAnio {
-    override suspend operator fun invoke(anio: Int): DietasPorAnio? {
+    override suspend operator fun invoke(anio: Int): DietasDelAnio? {
         return dietasRepository.getPreciosDietas(anio)
     }
 }

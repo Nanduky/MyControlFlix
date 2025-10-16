@@ -15,6 +15,10 @@ interface UseCaseHorasCalculator {
         horaInicio: Int?, minutoInicio: Int?, horaFin: Int?, minutoFin: Int?
     ): Int?
 
+    fun getTotalMinutesAsLong(
+        horaInicio: Int?, minutoInicio: Int?, horaFin: Int?, minutoFin: Int?
+    ): Long
+
     fun formatHorasTrabajadas(
         horaInicio: Int?,
         minutoInicio: Int?,

@@ -12,9 +12,13 @@ import com.nanduky.mycontrolflix.domain.repository.DietsRepository
  * Archivo: DietRepositoryImpl.kt
  * Fecha de creación: 25/09/2025 a las 19:55
  *
- * Revisado
+ * Actúa como intermediario entre los casos de uso y la fuente de datos local
  */
 
+/**
+ * Implementación del repositorio de dietas.
+ * Actúa como intermediario entre los casos de uso y la fuente de datos local.
+ */
 class DietRepositoryImpl(
     private val localDataSource: DataSourceDietLocal
 ) : DietsRepository {
@@ -30,33 +34,32 @@ class DietRepositoryImpl(
     }
 
     override fun getPlazaPrices(anio: Int): List<Double> {
-        return localDataSource.getRawPlazaPrices(anio) ?: emptyList()
+        return localDataSource.getRawPlazaPrices(anio)
     }
 
     override fun getNacionalPrices(anio: Int): List<Double> {
-        return localDataSource.getRawNacionalPrices(anio) ?: emptyList()
+        return localDataSource.getRawNacionalPrices(anio)
     }
 
     override fun getADRPrices(anio: Int): List<Double> {
-        return localDataSource.getRawADRPrices(anio) ?: emptyList()
+        return localDataSource.getRawADRPrices(anio)
     }
 
     override fun getTIRPrices(anio: Int): List<Double> {
-        return localDataSource.getRawTIRPrices(anio) ?: emptyList()
+        return localDataSource.getRawTIRPrices(anio)
     }
 
     override fun getItalianaPrices(anio: Int): List<Double> {
-        return localDataSource.getRawItalianaPrices(anio) ?: emptyList()
+        return localDataSource.getRawItalianaPrices(anio)
     }
 
     override fun getAlemanaPrices(anio: Int): List<Double> {
-        return localDataSource.getRawAlemanaPrices(anio) ?: emptyList()
+        return localDataSource.getRawAlemanaPrices(anio)
     }
 
     override suspend fun getAniosDisponibles(): List<Int> {
         return localDataSource.getDefaultDietPricesByYearMap().keys.toList().sortedDescending()
     }
-
 }
 
 

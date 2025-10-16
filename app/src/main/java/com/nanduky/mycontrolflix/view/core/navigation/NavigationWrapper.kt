@@ -3,11 +3,8 @@ package com.nanduky.mycontrolflix.view.core.navigation
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
-import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.navArgument
-import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.view.screens.archive.ArchiveScreen
 import com.nanduky.mycontrolflix.view.screens.diets.DietasAniosList
 import com.nanduky.mycontrolflix.view.screens.diets.DietsAniosViewModel
@@ -18,93 +15,102 @@ import com.nanduky.mycontrolflix.view.screens.documents.DocumentScreen
 import com.nanduky.mycontrolflix.view.screens.home.HomeScreen
 import com.nanduky.mycontrolflix.view.screens.home.OthersActivityScreen
 import com.nanduky.mycontrolflix.view.screens.settings.MySettingScreen
+import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.*
+
 
 /*
  * Autor: Fernando Piñón (nanduky)
- * Archivo: NavigationWrapper
+ * Archivo: NavigationWrapper.kt
  * Fecha de creación: 26/07/2025 a las 9:37
  *
- * Revisado
+  */
+/**
+ * Composable principal que define el grafo de navegación de la aplicación.
+ *
+ * Este `NavHost` contiene todas las rutas y las asocia con sus respectivas pantallas (Composables).
+ * Utiliza la navegación de tipo seguro (`type-safe navigation`) con objetos serializables
+ * definidos en [RutasDeNavigation], estableciendo [Home] como la pantalla de inicio.
+ *
+ * @param navController El controlador de navegación que gestiona el estado y la pila de retroceso.
  */
-
 @Composable
 fun NavigationWrapper(navController: NavHostController) {
-    // Crea el controlador de navegación de todas las vistas que tengamos
-    //val navController = rememberNavController()
-
-
     // Crea el NavHost que contendrá todas las vistas. Al abrir la app se mostrará la pantalla Home
     NavHost(navController = navController, startDestination = Home) {
-        // composable de la pantalla Home
+        /**
+         * Ruta para la pantalla principal de la aplicación.
+         */
         composable<Home> {
             HomeScreen(
                 navigateToOtherActivity = { navController.navigate(OtherActivity) },
-                navigateToSelectedDiet = { EnumDietaDetalle, adrValue ->
-                    navController.navigate("selectedDietScreen/${EnumDietaDetalle.name}/$adrValue")
+
+                navigateToSelectedDiet = { enumDieta, adrValue ->
+                    // Navega a la pantalla de selección de dieta pasando los parámetros de forma segura.
+                    val ruta = SelectedDiets(enumDieta, adrValue)
+                    navController.navigate(ruta)
                 }
             )
         }
 
-        // composable de la pantalla Otras Actividades
+        /**
+         * Ruta para la pantalla de "Otras Actividades".
+         */
         composable<OtherActivity> {
             OthersActivityScreen(navController = navController)
         }
 
-        // composable de la pantalla Hoja Mensual
+        /**
+         * Ruta para la pantalla de documentos (ej. Hoja Mensual).
+         */
         composable<DrawerDocument> {
             DocumentScreen(navController = navController)
         }
 
-        // composable de la pantalla Archivo
+        /**
+         * Ruta para la pantalla de archivo.
+         */
         composable<DrawerArchive> {
             ArchiveScreen(navController = navController)
         }
 
-        // Composable de la pantalla  de ajustes
+        /**
+         * Ruta para la pantalla de "Ajustes".
+         */
         composable<SettingsObj> {
-            MySettingScreen(/*navController = navController*/)
+            MySettingScreen()
         }
 
-
-        // composable de la pantalla de los años en los que hay dietas
+        /**
+         * Ruta que muestra la lista de años en los que hay dietas registradas.
+         */
         composable<DrawerDietsAnios> {
-            // Crear el factory para la inyección de dependencias
+            // Se utiliza un ViewModelFactory para poder instanciar el ViewModel sin parámetros.
             val factory = DietsAniosViewModelFactory()
-            // Crear el viewModel usando el factory
             val aniosViewModel: DietsAniosViewModel = viewModel(factory = factory)
             DietasAniosList(
                 dietsAniosViewModel = aniosViewModel,
                 navController = navController,
                 onClickAnio = { anio ->
-                    navController.navigate(("diets/$anio"))
+                    // Navega a la pantalla que muestra las dietas para el año seleccionado.
+                    navController.navigate(Diets(anio))
                 }
             )
         }
 
-        //
-        composable(
-            route = "diets/{anio}",
-            arguments = listOf(navArgument("anio") { type = NavType.IntType })
-        ) { navBackStackEntry ->
+        /**
+         * Ruta para la pantalla que muestra las dietas de un año concreto.
+         * Recibe el año como argumento a través de la ruta [Diets].
+         */
+        composable<Diets> { navBackStackEntry ->
             DietsScreen(navController = navController)
-
         }
 
-
-        // composable de la pantalla Seleccionar dieta
-        composable(
-            route = "selectedDietScreen/{tipoDietaSelected}/{adr}",
-            arguments = listOf(
-                navArgument("tipoDietaSelected") {
-                    type = NavType.StringType
-                }, // "Desayuno", "comida", "Cena"...
-                navArgument("adr") { type = NavType.StringType } // "Si" o "No"
-            )
-        ) { navBackStackEntry ->
-            val tipoDietaSelected = navBackStackEntry.arguments?.getString("tipoDietaSelected")
-                ?: EnumDietaDetalle.DESAYUNO.name
-            val adrValue = navBackStackEntry.arguments?.getString("adr") ?: "No"
-
+        /**
+         * Ruta para la pantalla de selección de una dieta específica.
+         * Recibe el tipo de dieta y el valor de ADR como argumentos a través de [SelectedDiets].
+         */
+        composable<SelectedDiets>
+        { navBackStackEntry ->
             SelectedDietScreen(navController = navController)
         }
     }

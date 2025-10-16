@@ -18,7 +18,7 @@ import java.util.Locale
 
 /*
  * Autor: Fernando Piñón (nanduky)
- * Archivo: HomeViewModel
+ * Archivo: HomeViewModel.kt
  * Fecha de creación: 06/09/2025 a las 1:37
  * ViewModel para la pantalla Home
  *
@@ -34,11 +34,11 @@ class HomeViewModel(
     private val _uiState = MutableStateFlow(
         HomeUiState(
             // Inicializa valores con el valor por defecto al inicio
-            totalTimeFormat = application.getString(R.string.hours_zero),
             selectedDate = "",
             startTime = null,
             endTime = null,
             selectedADR = EnumADRStatus.NO,
+            totalMinutes = 0L
         )
     )
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
@@ -48,7 +48,7 @@ class HomeViewModel(
 
     // Obtener el string una vez
     private val hourZeroText: String by lazy {
-        application.getString(R.string.hours_zero)
+        application.getString(R.string.homescreen_label_hours_zero)
     }
 
     // --- Lógica existente del ViewModel ---
@@ -71,7 +71,7 @@ class HomeViewModel(
         _uiState.update {
             it.copy(
                 startTime = startTime,
-                totalTimeFormat = calcularTotalTime(startTime, it.endTime)
+                totalMinutes = calcularTotalTime(startTime, uiState.value.endTime)
             )
         }
     }
@@ -81,19 +81,19 @@ class HomeViewModel(
         _uiState.update {
             it.copy(
                 endTime = endTime,
-                totalTimeFormat = calcularTotalTime(it.startTime, endTime)
+                totalMinutes = calcularTotalTime(uiState.value.startTime, endTime)
+
             )
         }
     }
 
     //Función para calcular el tiempo de trabajo formateado
-    private fun calcularTotalTime(startTime: TimeSelected?, endTime: TimeSelected?): String {
-        return horasCalculator.formatHorasTrabajadas(
-            startTime?.hour,
-            startTime?.minute,
-            endTime?.hour,
-            endTime?.minute,
-            hourZeroText // Usar el valor cargado una vez
+    private fun calcularTotalTime(startTime: TimeSelected?, endTime: TimeSelected?): Long {
+        return horasCalculator.getTotalMinutesAsLong(
+            horaInicio = startTime?.hour,
+            minutoInicio = startTime?.minute,
+            horaFin = endTime?.hour,
+            minutoFin = endTime?.minute,
         )
     }
 
@@ -142,7 +142,7 @@ class HomeViewModel(
                 selectedDate = "",
                 startTime = null,
                 endTime = null,
-                totalTimeFormat = hourZeroText,
+                totalMinutes = 0L,
             )
         }
         // Evento para que haga scroll al limpiar
@@ -178,7 +178,7 @@ data class HomeUiState(
     val selectedDate: String = "",
     val startTime: TimeSelected? = null,
     val endTime: TimeSelected? = null,
-    val totalTimeFormat: String = "",
+    val totalMinutes: Long = 0L
 )
 
 // Valor de hora seleccionada

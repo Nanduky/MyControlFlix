@@ -10,6 +10,11 @@ package com.nanduky.mycontrolflix.domain.model
  * Revisado
  */
 
+/**
+ * Clase que contiene las variables de precios de las dietas
+ *
+ */
+
 // Clase que contiene las variables de precios de las dietas
 data class DesgloseDetallesDietas(
     val plaNor: Double, val plaAdr: Double,

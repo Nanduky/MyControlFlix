@@ -23,10 +23,6 @@ import androidx.navigation.compose.rememberNavController
 import com.nanduky.mycontrolflix.ui.theme.MyControlFlixTheme
 import com.nanduky.mycontrolflix.ui.composables.MyModalDrawer
 import com.nanduky.mycontrolflix.ui.components.MyAppTopAppBar
-import com.nanduky.mycontrolflix.view.core.navigation.DrawerArchive
-import com.nanduky.mycontrolflix.view.core.navigation.DrawerDietsAnios
-import com.nanduky.mycontrolflix.view.core.navigation.DrawerDocument
-import com.nanduky.mycontrolflix.view.core.navigation.Home
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationWrapper
 import kotlinx.coroutines.launch
 
@@ -48,10 +44,15 @@ class MainActivity : ComponentActivity() {
                 // Crea el menú lateral deslizante
                 MyModalDrawer(
                     drawerState = drawerState,
-                    navigateToHome = { navController.navigate(Home) }, // Navega a la vista Home
-                    navigateToDocument = { navController.navigate(DrawerDocument) }, // Navega a la vista Document (Hoja Mensual)
-                    navigateToArchive = { navController.navigate(DrawerArchive) }, // Navega a la vista Archivo
-                    navigateToDiets = { navController.navigate(DrawerDietsAnios) }, // Navega a la vista Dietas
+                    onNavigate = { route ->
+                        navController.navigate(route) {
+                            // Limpia la pila hasta la pantalla inicio
+                            popUpTo(navController.graph.startDestinationId)
+                            // Evita apilar la misma pantalla
+                            launchSingleTop = true
+                        }
+
+                    }
                 ) {
                     // Crea el andamiaje visual (barra superior, contenido, etc.)
                     Scaffold(

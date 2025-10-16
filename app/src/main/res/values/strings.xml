@@ -1,35 +1,59 @@
 <resources>
     <string name="app_name">MyControlFlix</string>
 
-    //Home.kt
-    <string name="date">Fecha</string>
-    <string name="select_today">Selecciona hoy</string>
-    <string name="other_day">Otro día</string>
-    <string name="selected_date">Selecciona fecha</string>
-    <string name="no">No</string>
-    <string name="yes">Si</string>
-    <string name="adr">ADR</string>
-    <string name="other_activities">Otras actividades</string>
-    <string name="working_hours">Horas de trabajo</string>
-    <string name="hour_start">Hora inicio</string>
-    <string name="hours_zero">00:00</string>
-    <string name="hour_end">Hora final</string>
-    <string name="total_hours">Total horas:</string>
-    <string name="diets">Dietas</string>
-    <string name="breakfast">Desayuno</string>
-    <string name="select">Selecciona</string>
-    <string name="diets_zero">00,00</string>
-    <string name="lunch">Comida</string>
-    <string name="dinner">Cena</string>
-    <string name="sleep">Dormir</string>
-    <string name="total_diets">Total dietas:</string>
-    <string name="save">Guardar</string>
-    <string name="clean">Limpiar</string>
-
     //TopAppBar.kt
-    <string name="title">Control Flix</string>
-    <string name="menu">Menu</string>
-    <string name="settings">Ajustes</string>
+    <string name="appbar_item_settings">Ajustes</string>
+    <string name="appbar_header_title">Control Flix</string>
+    <string name="appbar_description_menu">Menu lateral desplegable</string>
+    <string name="appbar_description_settings">Ajustes</string>
+
+    //HomeScreen.kt
+    <string name="homescreen_header_date">Fecha</string>
+    <string name="homescreen_button_select_today">Selecciona hoy</string>
+    <string name="homescreen_button_other_day">Otro día</string>
+    <string name="homescreen_label_selected_date">Selecciona fecha</string>
+    <string name="homescreen_header_adr">ADR</string>
+    <string name="homescreen_radiobutton_yes">Si</string>
+    <string name="homescreen_radiobutton_no">No</string>
+    <string name="homescreen_button_other_activities">Otras actividades</string>
+    <string name="homescreen_header_working_hours">Horas de trabajo</string>
+    <string name="homescreen_button_hour_start">Hora inicio</string>
+    <string name="homescreen_button_hour_end">Hora final</string>
+    <string name="homescreen_label_total_hours">Total horas:</string>
+    <string name="homescreen_label_hours_zero">00:00</string>
+    <string name="homescreen_header_diets">Dietas</string>
+    <string name="homescreen_label_lunch">Comida</string>
+    <string name="homescreen_label_dinner">Cena</string>
+    <string name="homescreen_label_breakfast">Desayuno</string>
+    <string name="homescreen_label_sleep">Dormir</string>
+    <string name="homescreen_button_select">Selecciona</string>
+    <string name="homescreen_label_total_diets">Total dietas:</string>
+    <string name="homescreen_label_diets_zero">00,00</string>
+    <string name="homescreen_button_save">Guardar</string>
+    <string name="homescreen_button_clean">Limpiar</string>
+
+    // DatasetDrawerMenu.kt
+    <string name="dataset_drawer_menu_home">Inicio</string>
+    <string name="dataset_drawer_menu_document">Mes actual</string>
+    <string name="dataset_drawer_menu_archive">Archivo</string>
+    <string name="dataset_drawer_menu_price_diets">Precio dietas</string>
+
+    SelectedDietsViewModel.kt
+    <string name="selected_diets_viewmodel_error_invalid_data">Error: Faltan datos de navegación o son inválidos.</string>
+    <string name="selected_diets_viewmodel_error_diet_type">" Problema con el tipo de dieta"</string>
+    <string name="selected_diets_viewmodel_error_adr">" Problema con el ADR"</string>
+
+    DietsAniosScreen.kt
+    <string name="diets_anios_screen_label_years">Dietas por años</string>
+    <string name="diets_anios_screen_button_year">Año: %1$d</string>
+
+    // DietsScreen.kt
+    <string name="diets_screen_error_unknown">Error desconocido</string>
+    <string name="diets_screen_data_no_available">No hay datos disponibles</string>
+
+    // MostrarDietasPorAnio.kt
+    <string name="mostrar_dietas_por_anio_header_year">Año %1$d</string>
+    <string name="mostrar_dietas_por_anio_grid_total">Error desconocido</string>
 
     //ModalDrawer.kt
     <string name="home">Inicio</string>
@@ -92,13 +116,10 @@
     // NavigationBar
     <string name="back">Atrás</string>
     <string name="start">Inicio</string>
-    <string name="go_back">Volver atrás</string>
-    <string name="go_to_home">" Ir a inicio"</string>
-    <string name="Diets_by_years">Dietas por años</string>
+    <string name="navigation_bar_go_back">Volver atrás</string>
+    <string name="navigation_bar_go_to_home">" Ir a inicio"</string>
 
-    // DietsScreen.kt
-    <string name="error_unknown">Error desconocido</string>
-    <string name="no_data_available">No hay datos disponibles</string>
 
+    // SettingsScreen.kt
 
 </resources>

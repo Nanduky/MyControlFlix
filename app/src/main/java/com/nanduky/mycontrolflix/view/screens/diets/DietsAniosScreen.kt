@@ -19,7 +19,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.ui.components.MyAppBoxHeader
@@ -29,7 +28,7 @@ import com.nanduky.mycontrolflix.ui.theme.Dimens
 
 /*
  * Autor: Fernando Piñón (nanduky)
- * Archivo: DietsAniosScreen
+ * Archivo: DietsAniosScreen.kt
  * Fecha de creación: 15/08/2025 a las 9:19
  * Archivo que contiene la vista de los años que hay dietas
  *
@@ -39,8 +38,7 @@ import com.nanduky.mycontrolflix.ui.theme.Dimens
 
 @Composable
 fun DietasAniosList(
-    dietsAniosViewModel: DietsAniosViewModel = viewModel(factory = DietsAniosViewModelFactory()),
-//    dietaPorAnioList: List<DietasPorAnio>,
+    dietsAniosViewModel: DietsAniosViewModel,
     navController: NavController,
     onClickAnio: (Int) -> Unit
 ) {
@@ -62,7 +60,7 @@ fun DietasAniosList(
         ) {
             item {
                 MyAppBoxHeader(
-                    text = stringResource(R.string.Diets_by_years),
+                    text = stringResource(R.string.diets_anios_screen_label_years),
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -77,7 +75,9 @@ fun DietasAniosList(
                         .padding(vertical = Dimens.SpacingSmall, horizontal = Dimens.SpacingNormal)
                         .clickable(onClick = { onClickAnio(anio) })
                 ) {
-                    MyAppStyleButton(text = "Año: $anio")
+                    MyAppStyleButton(
+                        text = stringResource(R.string.diets_anios_screen_button_year, anio),
+                    )
                 }
             }
         }

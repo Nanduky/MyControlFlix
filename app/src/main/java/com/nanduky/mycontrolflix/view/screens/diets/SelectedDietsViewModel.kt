@@ -5,6 +5,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
+import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.SelectedDiets
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -14,7 +15,15 @@ import kotlinx.coroutines.flow.update
  * Archivo: SelectedDietsViewModel.kt
  * Fecha de creación: 28/09/2025 a las 20:11
  *
- * Revisado
+ */
+/**
+ * ViewModel para la pantalla [SelectedDietScreen].
+ *
+ * Gestiona la lógica para cargar y mostrar una lista de dietas basadas
+ * en los parámetros de navegación recibidos.
+ *
+ * @param savedStateHandle Usado para acceder a los argumentos de navegación.
+ * @param application Necesario para acceder a los recursos de strings de Android.
  */
 
 class SelectedDietsViewModel(
@@ -26,36 +35,26 @@ class SelectedDietsViewModel(
     var uiState: StateFlow<SelectedDietsUiState> = _uiState
 
     // Propiedades para guardar los parámetros de navegación
-    private val adrSelected: String? = savedStateHandle.get<String>("adr")
-    private val enumDietaDetalle: EnumDietaDetalle?
+    private val adrSelected: String? = savedStateHandle.get<String>(SelectedDiets.KEY_ADR)
+    private val enumDietaDetalle: EnumDietaDetalle? = savedStateHandle.get<EnumDietaDetalle>(SelectedDiets.KEY_TIPO_DIETA)
 
 
     // Bloque init para iniciar la carga de datos
     init {
-
-        val tipoDietaString = savedStateHandle.get<String>("tipoDietaSelected")
-        enumDietaDetalle = tipoDietaString?.let { stringValue ->
-            try {
-                EnumDietaDetalle.valueOf(stringValue)
-            } catch (e: IllegalArgumentException) {
-                null
-            }
-
-        }
 
         if (enumDietaDetalle != null && adrSelected != null) {
             _uiState.update { it.copy(isLoading = true) }
             //...
             loadAvailableDiets()
         } else {
-            var errorMessage = "Error: Faltan datos de navegación o son invalidos."
+            var errorMessageBuilder = StringBuilder(application.getString(R.string.selected_diets_viewmodel_error_invalid_data))
 
-            if (enumDietaDetalle == null) errorMessage += " Problema con el tipo de dieta"
-            if (adrSelected == null) errorMessage += " Problema con el ADR"
+            if (enumDietaDetalle == null) errorMessageBuilder.append(application.getString(R.string.selected_diets_viewmodel_error_diet_type))
+            if (adrSelected == null) errorMessageBuilder.append(application.getString(R.string.selected_diets_viewmodel_error_adr))
 
             _uiState.update {
                 it.copy(
-                    error = errorMessage,
+                    error = errorMessageBuilder.toString(),
                     isLoading = false
                 )
             }
@@ -63,6 +62,9 @@ class SelectedDietsViewModel(
     }
 
 
+    /**
+     * Prepara la lista de dietas. Excluye la dieta "Plaza" si no es una COMIDA.
+     */
     // Función ...
     fun loadAvailableDiets() {
 
@@ -101,6 +103,14 @@ class SelectedDietsViewModel(
 
 }
 
+/**
+ * Representa el estado de la UI para [SelectedDietScreen].
+ *
+ * @property dietsList La lista de dietas a mostrar.
+ * @property selectedItem La dieta seleccionada por el usuario.
+ * @property error Mensaje de error, o null si no hay ninguno.
+ * @property isLoading Indica si hay una operación de carga en progreso.
+ */
 data class SelectedDietsUiState(
     val dietsList: List<String> = emptyList(),
     val selectedItem: String? = null,

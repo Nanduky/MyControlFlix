@@ -3,7 +3,7 @@ package com.nanduky.mycontrolflix.data.mapper
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.domain.model.DetalleValorizado
 import com.nanduky.mycontrolflix.domain.model.DietaGeneralConDetalle
-import com.nanduky.mycontrolflix.domain.model.DietasPorAnio
+import com.nanduky.mycontrolflix.domain.model.DietasDelAnio
 import com.nanduky.mycontrolflix.domain.model.EnumDietaGeneral
 import com.nanduky.mycontrolflix.domain.model.PlantillaDietas
 
@@ -13,13 +13,11 @@ import com.nanduky.mycontrolflix.domain.model.PlantillaDietas
  * Fecha de creación: 27/08/2025 a las 13:34
  * Contiene las funciones para obtener los precios de las dietas por año.
  *
- * Revisado
  */
 
 
-// TODO: Revisar la aserción no nula cuando se implemente la selección de dietas. ¿Es siempre seguro?
 // Función que obtiene el año y los precios
-fun dietasPorAnio(anio: Int, precios: Map<EnumDietaGeneral, List<Double>>): DietasPorAnio {
+fun dietasPorAnio(anio: Int, precios: Map<EnumDietaGeneral, List<Double>>): DietasDelAnio {
     val dietas = precios.map { (tipoDietaGeneral, valores) ->
 
         val detallePlantilla = PlantillaDietas.plantillaDietas[tipoDietaGeneral]
@@ -45,9 +43,9 @@ fun dietasPorAnio(anio: Int, precios: Map<EnumDietaGeneral, List<Double>>): Diet
             EnumDietaGeneral.ITALIANA -> R.string.obj_italiana
             EnumDietaGeneral.ALEMANA -> R.string.obj_alemana
         }
-        DietaGeneralConDetalle(nombreId = nombreIdParaDietaConstructor, detalles)
+        DietaGeneralConDetalle(nombreDietaGeneralResId = nombreIdParaDietaConstructor, detalles)
     }
-    return DietasPorAnio(anio, dietas)
+    return DietasDelAnio(anio, dietas)
 }
 
 
