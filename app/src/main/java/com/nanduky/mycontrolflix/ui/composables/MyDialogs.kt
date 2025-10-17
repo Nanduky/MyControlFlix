@@ -99,7 +99,7 @@ fun MyDateDialog(
                 onDismiss()
             }) {
                 MyAppText(
-                    stringResource(R.string.confirm),
+                    stringResource(R.string.my_dialogs_confirm),
                     color = MyTheme.colors.onSecondary
                 )
             }
@@ -108,7 +108,7 @@ fun MyDateDialog(
             TextButton(onClick = {
                 onDismiss()
             }) {
-                MyAppText(stringResource(R.string.cancel), color = MyTheme.colors.onSecondary)
+                MyAppText(stringResource(R.string.my_dialogs_cancel), color = MyTheme.colors.onSecondary)
             }
         },
         colors = DatePickerDefaults.colors(
@@ -241,7 +241,7 @@ fun MyTimePicker(
                         ) {
                             // Texto del botón
                             MyAppText(
-                                stringResource(R.string.cancel),
+                                stringResource(R.string.my_dialogs_cancel),
                                 fontSize = Dimens.FontSizeLarge,
                                 fontWeight = FontWeight.Bold
                             )
@@ -273,7 +273,7 @@ fun MyTimePicker(
                         ) {
                             // Texto del botón
                             MyAppText(
-                                stringResource(R.string.confirm),
+                                stringResource(R.string.my_dialogs_confirm),
                                 fontSize = Dimens.FontSizeLarge,
                                 fontWeight = FontWeight.Bold
                             )

@@ -25,7 +25,6 @@ import com.nanduky.mycontrolflix.ui.theme.MyTheme
  * Fecha de creación: 28/08/2025 a las 11:27
  * Contenedor para mostrar los precios de las dietas
  *
- * Revisado
  */
 /**
  * Contenedor para mostrar los precios de las dietas
@@ -62,10 +61,13 @@ fun MostrarDietasPorAnio(dietasPorAnio: DietasDelAnio) {
             Spacer(modifier = Modifier.height(height = Dimens.HeightRowNormal))
         }
 
+
         // Cada dieta
         dietasPorAnio.listaDeDietasGenerales.forEach { dietaDetalleValor ->
             // Nombre de la dieta (ocupa 2 columnas)
-            item(span = { GridItemSpan(2) }
+            item(
+                span = { GridItemSpan(2) },
+                key = "header_${dietaDetalleValor.nombreDietaGeneralResId}"
             ) {
                 MyAppBoxHeader(
                     text = stringResource(dietaDetalleValor.nombreDietaGeneralResId),
@@ -78,7 +80,7 @@ fun MostrarDietasPorAnio(dietasPorAnio: DietasDelAnio) {
 
             // Conceptos y precios (cada concepto ocupa una celda)
             dietaDetalleValor.detallesValorizados.forEach { detalleValor ->
-                item {
+                item(key = "name_${detalleValor.detalleNombreDieta.stringResId}") {
                     MyAppGridCell(
                         stringResource(detalleValor.detalleNombreDieta.stringResId),
                         backgroundColor = MyTheme.colors.primary,
@@ -86,9 +88,12 @@ fun MostrarDietasPorAnio(dietasPorAnio: DietasDelAnio) {
                         fontWeight = FontWeight.Bold,
                     )
                 }
-                item {
+                item(key = "price_${detalleValor.detalleNombreDieta.stringResId}") {
                     MyAppGridCell(
-                        text = "%.2f €".format(detalleValor.precio), //¿no decias que esto no es un string mágico?
+                        text = stringResource(
+                            R.string.mostrar_dietas_por_anio_format_coin,
+                            detalleValor.precio
+                        ),
                         backgroundColor = MyTheme.colors.onPrimary,
                         textColor = MyTheme.colors.primary,
                         fontWeight = FontWeight.Bold,
@@ -97,15 +102,18 @@ fun MostrarDietasPorAnio(dietasPorAnio: DietasDelAnio) {
             }
 
             // Si no es la dieta de Plaza, mostrar el total
-            if (dietaDetalleValor.nombreDietaGeneralResId != R.string.obj_place) {
+            if (dietaDetalleValor.nombreDietaGeneralResId != R.string.mapper_precios_dietas_place) {
 
                 // Espacio en blanco antes del total
-                item(span = { GridItemSpan(currentLineSpan = 2) }) {
+                item(
+                    span = { GridItemSpan(currentLineSpan = 2) },
+                    key = "spacer_total_${dietaDetalleValor.nombreDietaGeneralResId}"
+                ) {
                     // espacio antes del total
                     Spacer(modifier = Modifier.height(height = Dimens.SpacingSmall))
                 }
                 // El total de la dieta
-                item {
+                item(key = "total_label_${dietaDetalleValor.nombreDietaGeneralResId}") {
                     MyAppGridCell(
                         text = stringResource(R.string.mostrar_dietas_por_anio_grid_total),
                         backgroundColor = MyTheme.colors.primary,
@@ -113,9 +121,12 @@ fun MostrarDietasPorAnio(dietasPorAnio: DietasDelAnio) {
                         fontWeight = FontWeight.Bold
                     )
                 }
-                item {
+                item(key = "total_value_${dietaDetalleValor.nombreDietaGeneralResId}") {
                     MyAppGridCell(
-                        " %.2f €".format(dietaDetalleValor.total),
+                        text = stringResource(
+                            R.string.mostrar_dietas_por_anio_format_coin,
+                            dietaDetalleValor.total
+                        ),
                         backgroundColor = MyTheme.colors.secondary,
                         textColor = MyTheme.colors.onSecondary,
                         fontWeight = FontWeight.Bold
@@ -123,7 +134,10 @@ fun MostrarDietasPorAnio(dietasPorAnio: DietasDelAnio) {
                 }
             }
             // Espacio en blanco después de cada dieta
-            item(span = { GridItemSpan(2) }) {
+            item(
+                span = { GridItemSpan(2) },
+                key = "footer_spacer_${dietaDetalleValor.nombreDietaGeneralResId}"
+            ) {
                 Spacer(modifier = Modifier.height(height = Dimens.HeightRowLarge))
             }
         }

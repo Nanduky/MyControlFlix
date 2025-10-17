@@ -50,7 +50,7 @@ fun ButtonToday(onClick: () -> Unit) {
         modifier = Modifier.clickable { onClick() },
         contentAlignment = Alignment.Center
         // Dibuja el botón "Hoy"
-    ) { MyAppStyleButtonLarge(stringResource(R.string.homescreen_button_select_today)) }
+    ) { MyAppStyleButtonLarge(stringResource(R.string.my_homescreen_button_select_today)) }
 }
 
 // 📅 BOTÓN "OTRO DÍA": abre el diálogo para seleccionar manualmente la fecha
@@ -60,19 +60,15 @@ fun ButtonOtherDay(onOtherDayClick: () -> Unit) {
     Box(
         modifier = Modifier.clickable { onOtherDayClick() },
         contentAlignment = Alignment.Center
-    ) { MyAppStyleButtonLarge(stringResource(R.string.homescreen_button_other_day)) }
+    ) { MyAppStyleButtonLarge(stringResource(R.string.my_homescreen_button_other_day)) }
 }
 
 // 🧾 Etiqueta con la fecha seleccionada o mensaje por defecto
 @Composable
-fun LabelDateSelected(selectedDate: String) {
+fun LabelDateSelected(dateText: String) {
     Row(Modifier.padding(horizontal = Dimens.SpacingNormal)) {
-        val label = selectedDate.ifEmpty {
-            // Si no, texto "Selecciona una fecha"
-            stringResource(R.string.homescreen_label_selected_date)
-        }
         // Dibuja la etiqueta con fondo
-        MyAppLabelFilled(label)
+        MyAppLabelFilled(dateText)
     }
 }
 
@@ -83,7 +79,7 @@ fun LabelDateSelected(selectedDate: String) {
 @Composable
 fun LabelADR() {
     MyAppText(
-        text = stringResource(R.string.homescreen_header_adr),
+        text = stringResource(R.string.my_homescreen_header_adr),
         modifier = Modifier
             .height(Dimens.HeightRowNormal)
             .wrapContentSize(Alignment.CenterStart),
@@ -119,7 +115,7 @@ fun BotonOtherActivity(navigateToOtherActivity: () -> Unit) {
             .clickable { navigateToOtherActivity() },
         // Distribuye el botón con espacio alrededor
         horizontalArrangement = Arrangement.SpaceAround
-    ) { MyAppStyleButton(stringResource(R.string.homescreen_button_other_activities)) }
+    ) { MyAppStyleButton(stringResource(R.string.my_homescreen_button_other_activities)) }
 }
 /*********************************** ZONA OTHER ACTIVITY *****************************************/
 
@@ -152,13 +148,8 @@ fun SelectedHours(
 
         // Etiqueta con valor por defecto (0h)
         Box(Modifier.weight(1f)) {
-            // Etiqueta con hora seleccionada o "0h" si no hay selección
-            val lbHoursZero = when {
-                selectTimeWork.isNotEmpty() -> selectTimeWork
-                else -> stringResource(R.string.homescreen_label_hours_zero)
-            }
             // Dibuja la etiqueta con fondo
-            MyAppLabelFilled(lbHoursZero)
+            MyAppLabelFilled(selectTimeWork)
         }
     }
 }
@@ -175,7 +166,7 @@ fun LabelTotalHoras(totalTimeFormatted: String) {
         // Etiqueta "Total de horas", alineada a la derecha, con esquinas redondeadas
         Box(modifier = Modifier.weight(2f)) {
             MyAppLabelFilled(
-                text = stringResource(R.string.homescreen_label_total_hours),
+                text = stringResource(R.string.my_homescreen_label_total_hours),
                 modifier = Modifier.padding(end = Dimens.SpacingNormal),
                 shape = shapeLabelStart,
                 Alignment.CenterEnd
@@ -213,10 +204,10 @@ fun TipoDieta(tipo: String, navigateToSelectedDiet: () -> Unit) {
             Modifier
                 .weight(2f)
                 .clickable { navigateToSelectedDiet() }
-        ) { MyAppStyleButton(stringResource(R.string.homescreen_button_select)) }
+        ) { MyAppStyleButton(stringResource(R.string.my_homescreen_button_select)) }
         Spacer(modifier = Modifier.width(Dimens.SpacingMedium))
         // Etiqueta con el precio
-        Box(Modifier.weight(1f)) { MyAppLabelFilled(stringResource(R.string.homescreen_label_diets_zero)) }
+        Box(Modifier.weight(1f)) { MyAppLabelFilled(stringResource(R.string.my_homescreen_label_diets_zero)) }
     }
 }
 
@@ -230,7 +221,7 @@ fun LabelsTotalDiets() {
     ) {
         Box(modifier = Modifier.weight(2f)) {
             MyAppLabelFilled(
-                stringResource(R.string.homescreen_label_total_diets),
+                stringResource(R.string.my_homescreen_label_total_diets),
                 Modifier.padding(end = Dimens.SpacingLarge),
                 shape = shapeLabelStart,
                 Alignment.CenterEnd
@@ -238,7 +229,7 @@ fun LabelsTotalDiets() {
         }
         Box(Modifier.weight(1f)) {
             MyAppLabelFilled(
-                stringResource(R.string.homescreen_label_diets_zero),
+                stringResource(R.string.my_homescreen_label_diets_zero),
                 shape = shapeLabelEnd
             )
         }
@@ -269,7 +260,7 @@ fun ButtonsSaveAndClean(
                     onClick = onSaveClick
                 )
         ) {
-            MyAppStyleButtonLarge(stringResource(R.string.homescreen_button_save))
+            MyAppStyleButtonLarge(stringResource(R.string.my_homescreen_button_save))
         }
         Spacer(modifier = Modifier.width(Dimens.SpacingNormal))
         // Botón Limpiar
@@ -278,7 +269,7 @@ fun ButtonsSaveAndClean(
                 .weight(1f)
                 .clickable(onClick = onCleanClick)
         ) {
-            val clean = stringResource(R.string.homescreen_button_clean)
+            val clean = stringResource(R.string.my_homescreen_button_clean)
             MyAppStyleButtonLarge(clean)
         }
     }

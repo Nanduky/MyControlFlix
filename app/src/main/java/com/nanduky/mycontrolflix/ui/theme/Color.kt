@@ -37,3 +37,5 @@ val lightCustomColors = CustomColors(
 
 // Crea un CompositionLocal para poder acceder a estos colores desde cualquier Composable
 val LocalCustomColors = staticCompositionLocalOf { CustomColors() }
+
+

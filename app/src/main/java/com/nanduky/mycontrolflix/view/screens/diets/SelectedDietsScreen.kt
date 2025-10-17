@@ -29,23 +29,19 @@ import com.nanduky.mycontrolflix.ui.theme.Dimens
 
 /*
  * Autor: Fernando Piñón (nanduky)
- * Archivo: SelectedDietsScreen
+ * Archivo: SelectedDietsScreen.kt
  * Fecha de creación: 03/08/2025 a las 16:31
  * Composable para recoger los precios de las dietas
  *
- * Revisado
  */
 
-//@Preview(showBackground = true, device = Devices.PIXEL_3, showSystemUi = true)
-//@Composable
-//fun PreviewSelectedDietScreen() {
-//    SelectedDietScreen(
-//        tipoDietaEnum = TipoDietaEnum.DESAYUNO,
-//        adr = "no",
-//        navController = rememberNavController() // NavController de prueba
-//    )
-//}
-
+/**
+ * Composable que muestra una lista de tipos de dieta para que el usuario seleccione una.
+ * La UI se actualiza según el estado proporcionado por [SelectedDietsViewModel].
+ *
+ * @param selectedDietsViewModel El ViewModel que gestiona el estado y la lógica de esta pantalla.
+ * @param navController El controlador de navegación para acciones como volver a la pantalla de inicio.
+ */
 @Composable
 fun SelectedDietScreen(
     selectedDietsViewModel: SelectedDietsViewModel = viewModel(factory = SelectedDietsViewModelFactory()),
@@ -63,74 +59,80 @@ fun SelectedDietScreen(
         floatingActionButton = { MyAppFABHome(navController = navController) }
     ) { innerPadding ->
 
-        // Mostrar un indicador de carga
-        if (uiState.isLoading) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator()
-            }
-        } else if (uiState.error != null) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentAlignment = Alignment.Center
-            ) {
-                MyAppText(text = "Error: ${uiState.error}")
-            }
-        } else {
-
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(myColors.background)
-                    .padding(innerPadding)
-            ) {
-                item {
-                    Box(
-                        Modifier
-                            .padding(horizontal = Dimens.SpacingNormal, vertical = Dimens.SpacingSmall)
-                            .fillMaxSize()
-                            .clip(MaterialTheme.shapes.medium)
-                            .background(myColors.surface)
-                    ) {
-
-                        MyAppText(
-                            text = stringResource(R.string.Selec_tipe_diet),
-                            modifier = Modifier.padding(Dimens.SpacingLarge),
-                            color = myColors.onPrimary,
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
+        // Gestión de los estados.
+        when {
+            uiState.isLoading -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
                 }
-                // Recorre la lista de dietas y crea un botón para cada una
-                items(uiState.dietsList) { dietItem ->
-                    Box(
-                        modifier = Modifier
-                            .padding( horizontal = Dimens.SpacingNormal, vertical = Dimens.SpacingSmall)
-                            .clickable(onClick = {
-                                // selectedItem = dietItem
-                                selectedDietsViewModel.onDietItemSelect(dietItem)
+            }
 
-//                            Log.i(
-//                                "fer",
-//                                "Tipo de dieta: dietItem, desglose: $tipoDietaEnum, adr $adr, selectedItem: $selectedItem"
-//                            )
-                            })
-                    ) {
-                        // Botón con el texto de la dieta
-                        MyAppStyleButton(text = dietItem)
+            uiState.error != null -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                    contentAlignment = Alignment.Center
+                ) {
+                    val errorMessage =
+                        uiState.error ?: stringResource(R.string.diets_screen_error_unknown)
+                    MyAppText(text = stringResource(R.string.selected_diets_screen_error_prefix,errorMessage))
+                }
+            }
+
+            else -> {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(myColors.background)
+                        .padding(innerPadding)
+                ) {
+                    item {
+                        Box(
+                            Modifier
+                                .padding(
+                                    horizontal = Dimens.SpacingNormal,
+                                    vertical = Dimens.SpacingSmall
+                                )
+                                .fillMaxSize()
+                                .clip(MaterialTheme.shapes.medium)
+                                .background(myColors.surface)
+                        ) {
+
+                            MyAppText(
+                                text = stringResource(R.string.selected_diets_screen_selected_type_diet),
+                                modifier = Modifier.padding(Dimens.SpacingLarge),
+                                color = myColors.onSurface,
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                    // Recorre la lista de dietas y crea un botón para cada una
+                    items(uiState.dietsList) { dietItem ->
+                        Box(
+                            modifier = Modifier
+                                .padding(
+                                    horizontal = Dimens.SpacingNormal,
+                                    vertical = Dimens.SpacingSmall
+                                )
+                                .clickable(onClick = {
+                                    // selectedItem = dietItem
+                                    selectedDietsViewModel.onDietItemSelect(dietItem)
+                                })
+                        ) {
+                            // Botón con el texto de la dieta
+                            MyAppStyleButton(text = dietItem)
+                        }
                     }
                 }
             }
         }
-
-
     }
 }
 

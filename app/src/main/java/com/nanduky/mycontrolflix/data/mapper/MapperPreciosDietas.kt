@@ -9,7 +9,7 @@ import com.nanduky.mycontrolflix.domain.model.PlantillaDietas
 
 /*
  * Autor: Fernando Piñón (nanduky)
- * Archivo: MapperPreciosDietas
+ * Archivo: MapperPreciosDietas.kt
  * Fecha de creación: 27/08/2025 a las 13:34
  * Contiene las funciones para obtener los precios de las dietas por año.
  *
@@ -36,12 +36,12 @@ fun dietasPorAnio(anio: Int, precios: Map<EnumDietaGeneral, List<Double>>): Diet
 
         // Necesitamos convertir TipoDietaPrincipal de nuevo a ese Int.
         val nombreIdParaDietaConstructor = when (tipoDietaGeneral) {
-            EnumDietaGeneral.PLAZA -> R.string.obj_place
-            EnumDietaGeneral.NACIONAL -> R.string.obj_nacional
-            EnumDietaGeneral.ADR -> R.string.obj_adr
-            EnumDietaGeneral.TIR -> R.string.obj_tir
-            EnumDietaGeneral.ITALIANA -> R.string.obj_italiana
-            EnumDietaGeneral.ALEMANA -> R.string.obj_alemana
+            EnumDietaGeneral.PLAZA -> R.string.mapper_precios_dietas_place
+            EnumDietaGeneral.NACIONAL -> R.string.mapper_precios_dietas_nacional
+            EnumDietaGeneral.ADR -> R.string.mapper_precios_dietas_adr
+            EnumDietaGeneral.TIR -> R.string.mapper_precios_dietas_tir
+            EnumDietaGeneral.ITALIANA -> R.string.mapper_precios_dietas_italiana
+            EnumDietaGeneral.ALEMANA -> R.string.mapper_precios_dietas_alemana
         }
         DietaGeneralConDetalle(nombreDietaGeneralResId = nombreIdParaDietaConstructor, detalles)
     }

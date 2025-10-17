@@ -22,6 +22,7 @@ private val DarkColorScheme = darkColorScheme(
     background = Color.Black,
     onBackground = Color.White,
     surface = MyBlue10,
+    onSurface = Color.White
 
     )
 
@@ -35,8 +36,7 @@ private val LightColorScheme = lightColorScheme(
     background = Color.White,
     onBackground = Color.Black,
     surface = Color.Gray,
-
-
+    onSurface = Color.Black
     )
 
 @Composable
@@ -83,3 +83,6 @@ object MyTheme {
     @Composable
     get() = LocalCustomColors.current.success
 }
+
+
+

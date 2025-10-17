@@ -8,9 +8,7 @@ package com.nanduky.mycontrolflix.view.screens.home
  * Revisado
  */
 
-import android.app.Activity
 import android.app.Application
-import android.content.pm.ActivityInfo
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,12 +43,11 @@ import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.ui.components.MyAppDivider
 import com.nanduky.mycontrolflix.ui.composables.DataPickerBridge
-import com.nanduky.mycontrolflix.ui.theme.Dimens
-import com.nanduky.mycontrolflix.utils.formatTime
-import com.nanduky.mycontrolflix.utils.HandleDoubleBackToExit
 import com.nanduky.mycontrolflix.ui.composables.TimePickerBridge
+import com.nanduky.mycontrolflix.ui.theme.Dimens
+import com.nanduky.mycontrolflix.utils.HandleDoubleBackToExit
+import com.nanduky.mycontrolflix.utils.formatTime
 import kotlinx.coroutines.flow.collectLatest
-
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -67,55 +64,16 @@ fun HomeScreen(
     val uiState by homeViewModel.uiState.collectAsStateWithLifecycle()
     // Variable para volver al inicio del formulario
     val listState = rememberLazyListState()
-    // Variable que contendrá los colores de MaterialTheme
+    // Atajo para los colores del tema.
     val myColors = MaterialTheme.colorScheme
-
-    // Guarda el estado del ADR, inicialmente "No" ( CONTROL DE ADR )
-    val adrValue = uiState.selectedADR
-
-    // Guarda la FECHA seleccionada en formato "dd/MM/yyyy" ( CONTROL DE LA FECHA )
-    val selectedDate = uiState.selectedDate
-
-    // Hora de inicio y fin agrupadas en Pair(Hora, Minuto) ( CONTROL DE HORAS DE TRABAJO )
-    val startTime = uiState.startTime
-    val endTime = uiState.endTime
-
-    // Controlador de snackBar ( Antigüo Toast)
-    val snackBarHostState = remember { SnackbarHostState() }
-
     // Para el finish()
     val context = LocalContext.current
+    // Estado del Snackbar. ( Antigüo Toast)
+    val snackBarHostState = remember { SnackbarHostState() }
 
-    // Recibe el dato puro
-    val totalMinutes = uiState.totalMinutes
-    // Obtener el stringResource
-    val hoursZeroText = stringResource(R.string.homescreen_label_hours_zero)
-
-
-    // Formateo de los minutos
-    val totalTimeFormatted = remember(totalMinutes) {
-        if(totalMinutes > 0){
-            val hours = totalMinutes / 60
-            val minutes = totalMinutes % 60
-            String.format("%02d:%02d", hours, minutes)
-        } else {
-            hoursZeroText
-        }
-
-    }
-
-    // Lista de tipos de dietas a mostrar
-    val enumTipoDietasMostradas = remember {
-        EnumDietaDetalle.entries.filter {
-            it in listOf(
-                EnumDietaDetalle.DESAYUNO,
-                EnumDietaDetalle.COMIDA,
-                EnumDietaDetalle.CENA,
-                EnumDietaDetalle.DORMIR
-            )
-        }
-
-    }
+    // Recursos de string para valores por defecto.
+    val hoursZeroText = stringResource(R.string.my_homescreen_label_hours_zero)
+    val selectedDateText = stringResource(R.string.my_homescreen_label_selected_date)
 
     // Recoge los eventos del ViewModel y los procesa
     LaunchedEffect(key1 = Unit) {
@@ -129,21 +87,15 @@ fun HomeScreen(
                     )
                 }
 
-                is HomeViewEvent.ExitApp -> {
-                    (context as? MainActivity)?.finishAffinity()
-                }
-
-                is HomeViewEvent.ScrollToTop -> {
-                    listState.animateScrollToItem(0)
-                }
+                is HomeViewEvent.ExitApp -> (context as? MainActivity)?.finishAffinity()
+                is HomeViewEvent.ScrollToTop -> listState.animateScrollToItem(0)
             }
         }
     }
 
     // Controla si se ha pulsado dos veces el botón "Atrás" para salir de la app
     HandleDoubleBackToExit(
-        onFirstBackPress = { homeViewModel.onNavigateBackAttempt() },
-        onSecondBackPressConfirmed = { homeViewModel.onNavigateBackAttempt() }
+        onBackPressed = homeViewModel::onNavigateBackAttempt
     )
 
     Scaffold(
@@ -173,29 +125,27 @@ fun HomeScreen(
         ) {
 
             // Label Fecha
-            item { Box { LabelTitle(stringResource(R.string.homescreen_header_date)) } }
+            item { LabelTitle(stringResource(R.string.homescreen_header_date)) }
+            item { Spacer(Modifier.height(5.dp)) }
 
             // Botones selección días
             item {
-                Spacer(Modifier.height(5.dp))
                 Row(
                     Modifier.padding(horizontal = Dimens.SpacingNormal),
                     horizontalArrangement = Arrangement.SpaceAround
                 ) {
                     // ✅ BOTÓN "HOY": selecciona directamente la fecha de hoy sin abrir el calendario
                     Box(modifier = Modifier.weight(1f)) {
-                        ButtonToday { homeViewModel.onTodaySelected() }
+                        ButtonToday(homeViewModel::onTodaySelected)
                     }
-
                     // Espacio horizontal entre los botones
                     Spacer(Modifier.width(15.dp))
 
                     // 📅 BOTÓN "OTRO DÍA": abre el diálogo para seleccionar manualmente la fecha
                     Box(modifier = Modifier.weight(1f)) {
                         // Muestra el dialogo para seleccionar una fecha
-                        DataPickerBridge(onDateChange = { day, month, year ->
-                            homeViewModel.onOtherDaySelected(day, month, year)
-                        }) { onClick ->
+                        DataPickerBridge(onDateChange = homeViewModel::onOtherDaySelected
+                        ) { onClick ->
                             ButtonOtherDay(onOtherDayClick = onClick)
                         }
                     }
@@ -204,16 +154,17 @@ fun HomeScreen(
 
             // Spacer
             item { Spacer(modifier = Modifier.height(15.dp)) }
-
             // 🧾 Etiqueta con la fecha seleccionada o mensaje por defecto
-            item { LabelDateSelected(selectedDate = selectedDate) }
+            item {
+                val dateToShow = uiState.selectedDate.ifEmpty { selectedDateText }
+                LabelDateSelected(dateText = dateToShow)
+            }
 
             // Spacer separator ************************ FIN FECHA *********************************
             item { MyAppDivider() }
 
             // ADR
             item {
-
                 // Estado local para guardar la selección del usuario del ADR (inicialmente "No")
                 Row(
                     Modifier
@@ -229,7 +180,7 @@ fun HomeScreen(
                             strValue = stringResource(R.string.homescreen_radiobutton_yes),
                             state = EnumADRStatus.SI,
                             selectedADR = uiState.selectedADR,
-                            onSelectedName = { homeViewModel.onADRChange(it) }
+                            onSelectedName =  homeViewModel::onADRChange
                         )
                     }
 
@@ -239,7 +190,7 @@ fun HomeScreen(
                             strValue = stringResource(R.string.homescreen_radiobutton_no),
                             state = EnumADRStatus.NO,
                             selectedADR = uiState.selectedADR,
-                            onSelectedName = { homeViewModel.onADRChange(it) }
+                            onSelectedName =  homeViewModel::onADRChange
                         )
                     }
                 }
@@ -249,29 +200,26 @@ fun HomeScreen(
             item { MyAppDivider() }
 
             // Bottom others activity's
-            item { Box { BotonOtherActivity { navigateToOtherActivity() } } }
+            item { BotonOtherActivity(navigateToOtherActivity) }
 
             // Spacer separator ************************ FIN OTRAS ACTIVIDADES *********************
             item { MyAppDivider() }
 
             // Label Horas de trabajo
-            item { Box { LabelTitle(stringResource(R.string.homescreen_header_working_hours)) } }
+            item { LabelTitle(stringResource(R.string.homescreen_header_working_hours)) }
 
             // Horas de inicio
             item {
                 // Llama a las funciones que pintan la hora seleccionada
                 TimePickerBridge(
-                    title = stringResource(R.string.select_start_time),
-                    initialTime = startTime,
-                    onTimeChange = { homeViewModel.onStartTimeChange(it) }
+                    title = stringResource(R.string.home_screen_select_start_time),
+                    initialTime = uiState.startTime,
+                    onTimeChange = homeViewModel::onStartTimeChange
                 ) { onClickLambda ->
                     SelectedHours(
                         hourSelected = stringResource(R.string.homescreen_button_hour_start),
-                        selectTimeWork = formatTime(startTime)
+                        selectTimeWork = formatTime(time = uiState.startTime, defaultString = hoursZeroText)
                     ) {
-                        // Antes de mostrar el diálogo, forzar la orientación de pantalla
-                        (context as? Activity)?.requestedOrientation =
-                            ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
                         onClickLambda()
                     }
                 }
@@ -284,16 +232,14 @@ fun HomeScreen(
             item {
                 // Llama a las funciones que pintan la hora seleccionada
                 TimePickerBridge(
-                    title = stringResource(R.string.select_end_time),
-                    initialTime = endTime,
-                    onTimeChange = { homeViewModel.onEndTimeChange(it) }
+                    title = stringResource(R.string.home_screen_select_end_time),
+                    initialTime = uiState.endTime,
+                    onTimeChange =  homeViewModel::onEndTimeChange
                 ) { onClickLambda ->
                     SelectedHours(
                         hourSelected = stringResource(R.string.homescreen_button_hour_end),
-                        selectTimeWork = formatTime(endTime)
+                        selectTimeWork = formatTime(time = uiState.endTime, defaultString = hoursZeroText)
                     ) {
-                        (context as? Activity)?.requestedOrientation =
-                            ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
                         onClickLambda()
                     }
                 }
@@ -303,7 +249,7 @@ fun HomeScreen(
             item { Spacer(Modifier.height(5.dp)) }
 
             // Horas trabajadas
-            item { LabelTotalHoras(totalTimeFormatted) }
+            item { LabelTotalHoras(uiState.totalTimeFormatted) }
 
             // Spacer separator ************************ FIN HORAS DE TRABAJO **********************
             item { MyAppDivider() }
@@ -312,17 +258,13 @@ fun HomeScreen(
             item { LabelTitle(stringResource(R.string.homescreen_header_diets)) }
 
             // Tipos de dieta, botones y precios
-            items(enumTipoDietasMostradas) { dieta ->
-
-                val textBoton = when (dieta) {
-                    EnumDietaDetalle.DESAYUNO -> stringResource(R.string.homescreen_label_breakfast)
-                    EnumDietaDetalle.COMIDA -> stringResource(R.string.homescreen_label_lunch)
-                    EnumDietaDetalle.CENA -> stringResource(R.string.homescreen_label_dinner)
-                    EnumDietaDetalle.DORMIR -> stringResource(R.string.homescreen_label_sleep)
-                    else -> ""
-
+            items(uiState.dietsDetallesToShow) { dieta ->
+                TipoDieta(tipo = stringResource(dieta.stringResId)) {
+                    navigateToSelectedDiet(
+                        dieta,
+                        uiState.selectedADR.name
+                    )
                 }
-                TipoDieta(textBoton) { navigateToSelectedDiet(dieta, adrValue.name) }
                 Spacer(Modifier.height(5.dp))
             }
 
@@ -335,8 +277,9 @@ fun HomeScreen(
             // Botones Guardar y Limpiar
             item {
                 ButtonsSaveAndClean(
-                    onSaveClick = { homeViewModel.onSaveForm() },
-                    onCleanClick = { homeViewModel.onCleanForm() })
+                    onSaveClick = homeViewModel::onSaveForm,
+                    onCleanClick = homeViewModel::onCleanForm
+                )
             }
             // Spacer
             item { Spacer(modifier = Modifier.height(15.dp)) }

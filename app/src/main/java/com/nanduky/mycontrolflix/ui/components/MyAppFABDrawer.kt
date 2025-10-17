@@ -21,7 +21,6 @@ import kotlinx.coroutines.launch
  * Fecha de creación: 26/07/2025 a las 23:48
  * Archivo que contiene los botones como el FAB
  *
- * Revisado
  */
 
 
@@ -49,7 +48,7 @@ fun MyAppFABDrawer(drawerState: DrawerState, modifier: Modifier = Modifier) {
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_close),
-            contentDescription = stringResource(R.string.close),
+            contentDescription = stringResource(R.string.my_app_fab_drawer_close),
             modifier = Modifier.size(50.dp)
         )
     }

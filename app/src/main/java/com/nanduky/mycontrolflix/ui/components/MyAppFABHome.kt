@@ -37,7 +37,7 @@ fun MyAppFABHome(modifier: Modifier = Modifier, navController: NavController) {
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_home),
-            contentDescription = stringResource(R.string.icon_home)
+            contentDescription = stringResource(R.string.mi_app_fab_home_description_icon_home)
         )
     }
 }

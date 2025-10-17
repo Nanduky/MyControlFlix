@@ -72,7 +72,7 @@ private fun DrawerHeader() {
             ) {
                 Icon(
                     painter = painterResource(R.mipmap.ic_logo_round),
-                    contentDescription = stringResource(R.string.flix),
+                    contentDescription = stringResource(R.string.modal_drawer_flix),
                     modifier = Modifier
                         .padding(top = Dimens.SpacingMedium)
                         .size(Dimens.SpacingBigExtraLarge),
@@ -81,13 +81,13 @@ private fun DrawerHeader() {
             }
             // Titulo del menú lateral
             MyAppText(
-                text = stringResource(R.string.control_horario),
+                text = stringResource(R.string.modal_drawer_control_horario),
                 color = MyTheme.colors.onBackground,
                 fontWeight = FontWeight.Normal
             )
             // Subtitulo del menú lateral
             MyAppText(
-                text = stringResource(R.string.trabajadores_flix),
+                text = stringResource(R.string.modal_drawer_trabajadores_flix),
                 color =  MyTheme.colors.onTertiary,
                 fontWeight = FontWeight.Normal,
                 fontSize = Dimens.FontSizeExtraSmall

@@ -14,13 +14,13 @@ import com.nanduky.mycontrolflix.R
  * Enum con los nombres de otras actividades
  */
 enum class EnumOthersActivityOptions(@param:StringRes val stringRes: Int) {
-    VACACIONES(stringRes = R.string.vacaciones),
-    BAJA(stringRes = R.string.baja),
-    ASUNTOS_PROPIOS(stringRes = R.string.asuntos_propios),
-    FESTIVO(stringRes = R.string.festivo),
-    SANCIONES(stringRes = R.string.sanciones),
-    FIN_DE_SEMANA(stringRes = R.string.fin_de_semana),
-    OTRAS(stringRes = R.string.others)
+    VACACIONES(stringRes = R.string.enum_others_activity_vacaciones),
+    BAJA(stringRes = R.string.enum_others_activity_baja),
+    ASUNTOS_PROPIOS(stringRes = R.string.enum_others_activity_asuntos_propios),
+    FESTIVO(stringRes = R.string.enum_others_activity_festivo),
+    SANCIONES(stringRes = R.string.enum_others_activity_sanciones),
+    FIN_DE_SEMANA(stringRes = R.string.enum_others_activity_fin_de_semana),
+    OTRAS(stringRes = R.string.enum_others_activity_others)
 }
 
 

@@ -5,7 +5,7 @@ import com.nanduky.mycontrolflix.R
 
 /*
  * Autor: Fernando Piñón (nanduky)
- * Archivo: EnumDietaDetalle
+ * Archivo: EnumDietaDetalle.kt
  * Fecha de creación: 08/09/2025 a las 21:23
  *
  * Enum con los nombres de las dietas detalle
@@ -15,11 +15,11 @@ import com.nanduky.mycontrolflix.R
  */
 
 enum class EnumDietaDetalle(@param:StringRes val stringResId: Int) {
-    NORMAL(stringResId = R.string.obj_normal),
-    CON_ADR(stringResId = R.string.obj_with_adr),
-    COMIDA(stringResId = R.string.obj_lunch),
-    CENA(stringResId = R.string.obj_dinner),
-    DESAYUNO(stringResId = R.string.obj_breakfast),
-    DORMIR(stringResId = R.string.obj_sleep)
+    NORMAL(stringResId = R.string.enum_dieta_detalle_normal),
+    CON_ADR(stringResId = R.string.enum_dieta_detalle_with_adr),
+    COMIDA(stringResId = R.string.enum_dieta_detalle_lunch),
+    CENA(stringResId = R.string.enum_dieta_detalle_dinner),
+    DESAYUNO(stringResId = R.string.enum_dieta_detalle_breakfast),
+    DORMIR(stringResId = R.string.enum_dieta_detalle_sleep)
 }
 

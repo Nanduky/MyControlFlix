@@ -20,6 +20,7 @@ import com.nanduky.mycontrolflix.domain.model.EnumOthersActivityOptions
 import com.nanduky.mycontrolflix.ui.components.MyAppFABHome
 import com.nanduky.mycontrolflix.ui.components.MyAppStyleButton
 import com.nanduky.mycontrolflix.ui.theme.Dimens
+import com.nanduky.mycontrolflix.ui.theme.MyTheme
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -30,14 +31,14 @@ import com.nanduky.mycontrolflix.ui.theme.Dimens
  */
 
 
-/*
+/**
  * Pantalla que muestra una lista de otras actividades (vacaciones, baja, etc.)
  * y permite al usuario seleccionar una de ellas.
  */
 @Composable
 fun OthersActivityScreen(
     modifier: Modifier = Modifier,
-    othersActivityViewModel: OthersActivityViewModel = viewModel(factory = OthersActivityViewModelFactory()), // factory = OthersActivityViewModelFactory() puede borrarese creo
+    othersActivityViewModel: OthersActivityViewModel = viewModel(),
     navController: NavController
 ) {
 
@@ -46,7 +47,7 @@ fun OthersActivityScreen(
     // var selectedItem by remember { mutableStateOf<EnumOthersActivityOptions?>(null) }
     val uiState by othersActivityViewModel.uiState.collectAsStateWithLifecycle()
     // Variable que contendrá los colores de MaterialTheme
-    val myColors = MaterialTheme.colorScheme
+    //val myColors = MaterialTheme.colorScheme
 
 
     Scaffold(
@@ -61,12 +62,14 @@ fun OthersActivityScreen(
                 .padding(innerPadding)
         ) {
             // Recorre la lista de actividades y crea un botón para cada una
-            items(EnumOthersActivityOptions.entries) { itemEnum ->
+            items(EnumOthersActivityOptions.entries, key = { it.name }) { itemEnum ->
+
+                val isSelected = uiState.selectedItem == itemEnum
 
                 val textColor =
-                    if (uiState.selectedItem == itemEnum) myColors.onPrimary else myColors.onTertiary
+                    if (isSelected) MyTheme.colors.onPrimary else MyTheme.colors.onTertiary
                 val colorDeFondo =
-                    if (uiState.selectedItem == itemEnum) myColors.primary else myColors.primary.copy(
+                    if (isSelected) MyTheme.colors.primary else MyTheme.colors.primary.copy(
                         0.5f
                     )
 

@@ -11,15 +11,26 @@ import java.util.Locale
  *
  * Util para formatear la fecha y pasarla a un string
  */
-
+/**
+ * Formatea un objeto TimeSelected a un String HH:mm.
+ * Si el objeto es nulo, devuelve el valor de fallback proporcionado.
+ *
+ * @param time El objeto TimeSelected? a formatear.
+ * @param defaultString El String a devolver si time es null.
+ * @return El tiempo formateado o el String por defecto.
+ */
 
 // Función para formatear hora (o devolver "" si no hay)
 
-fun formatTime(time: TimeSelected?): String =
-    time?.let {
+fun formatTime(time: TimeSelected?, defaultString: String): String {
+    return (if (time != null) {
         String.format(
-            Locale.ROOT, "%02d:%02d", it.hour, it.minute
+            Locale.ROOT, "%02d:%02d", time.hour, time.minute
         )
-    } ?: ""
+    } else {
+        defaultString
+    })
+}
+
 
 

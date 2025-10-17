@@ -2,12 +2,6 @@ package com.nanduky.mycontrolflix.utils
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import kotlinx.coroutines.delay
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -17,29 +11,19 @@ import kotlinx.coroutines.delay
  * Revisado
  */
 
-// Valor con el tiempo de espera para salir de la app
-private const val BACK_PRESS_TIMEOUT = 2000L // 2 segundos
-
+/**
+ * Gestiona el evento de doble pulsación del botón "Atrás".
+ * Llama a la misma función `onBackPressed` en ambas pulsaciones,
+ * permitiendo que la lógica interna (en un ViewModel) decida qué hacer.
+ *
+ * @param onBackPressed La acción a ejecutar cada vez que se pulsa el botón "Atrás".
+ */
 @Composable
-// Funcion pàra controlar si se pulsa dos veces el botón "Atrás" para salir de la app
 fun HandleDoubleBackToExit(
-    onFirstBackPress: () -> Unit, // Función a ejecutar cuando se pulsa por primera vez
-    onSecondBackPressConfirmed: () -> Unit // Función a ejecutar cuando se pulsa por segunda vez
+    onBackPressed: () -> Unit,
 ) {
-    var backPressedOnce by remember { mutableStateOf(false) }
     BackHandler(enabled = true) {
-        if (backPressedOnce) onSecondBackPressConfirmed()
-        else {
-            backPressedOnce = true; onFirstBackPress()
-        }
+        onBackPressed()
     }
-
-// Lanzar un temporizador cuando se pulsa por primera vez
-    LaunchedEffect(backPressedOnce) {
-        if (backPressedOnce) {
-            delay(BACK_PRESS_TIMEOUT)
-            backPressedOnce = false // Se desactiva el temporizador
-        }
-    }
-
 }
+

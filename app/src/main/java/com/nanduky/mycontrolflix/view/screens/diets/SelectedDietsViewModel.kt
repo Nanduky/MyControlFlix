@@ -8,6 +8,7 @@ import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.SelectedDiets
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 /*
@@ -32,7 +33,7 @@ class SelectedDietsViewModel(
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SelectedDietsUiState())
-    var uiState: StateFlow<SelectedDietsUiState> = _uiState
+    var uiState: StateFlow<SelectedDietsUiState> = _uiState.asStateFlow()
 
     // Propiedades para guardar los parámetros de navegación
     private val adrSelected: String? = savedStateHandle.get<String>(SelectedDiets.KEY_ADR)
@@ -70,19 +71,19 @@ class SelectedDietsViewModel(
 
         // Marcador de posición de la dieta:
         val placeholderDiets = listOf(
-            application.getString(R.string.diet_nacional),
-            application.getString(R.string.diet_place),
-            application.getString(R.string.diet_adr),
-            application.getString(R.string.diet_tir),
-            application.getString(R.string.diet_italia),
-            application.getString(R.string.diet_alemania),
-            application.getString(R.string.delete_diet)
+            application.getString(R.string.selected_diets_viewmodel_diet_nacional),
+            application.getString(R.string.selected_diets_viewmodel_diet_place),
+            application.getString(R.string.selected_diets_viewmodel_diet_adr),
+            application.getString(R.string.selected_diets_viewmodel_diet_tir),
+            application.getString(R.string.selected_diets_viewmodel_diet_italia),
+            application.getString(R.string.selected_diets_viewmodel_diet_alemania),
+            application.getString(R.string.selected_diets_viewmodel_delete_diet)
         )
 
         val finalDiets = if (enumDietaDetalle == EnumDietaDetalle.COMIDA) {
             placeholderDiets
         } else {
-            placeholderDiets.filter { it != application.getString(R.string.diet_place) }
+            placeholderDiets.filter { it != application.getString(R.string.selected_diets_viewmodel_diet_place) }
         }
 
         _uiState.update {

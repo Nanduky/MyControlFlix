@@ -1,4 +1,5 @@
 <resources>
+    // AndroidManifest.xml
     <string name="app_name">MyControlFlix</string>
 
     //TopAppBar.kt
@@ -9,28 +10,33 @@
 
     //HomeScreen.kt
     <string name="homescreen_header_date">Fecha</string>
-    <string name="homescreen_button_select_today">Selecciona hoy</string>
-    <string name="homescreen_button_other_day">Otro día</string>
-    <string name="homescreen_label_selected_date">Selecciona fecha</string>
-    <string name="homescreen_header_adr">ADR</string>
     <string name="homescreen_radiobutton_yes">Si</string>
     <string name="homescreen_radiobutton_no">No</string>
-    <string name="homescreen_button_other_activities">Otras actividades</string>
     <string name="homescreen_header_working_hours">Horas de trabajo</string>
     <string name="homescreen_button_hour_start">Hora inicio</string>
     <string name="homescreen_button_hour_end">Hora final</string>
-    <string name="homescreen_label_total_hours">Total horas:</string>
-    <string name="homescreen_label_hours_zero">00:00</string>
     <string name="homescreen_header_diets">Dietas</string>
-    <string name="homescreen_label_lunch">Comida</string>
-    <string name="homescreen_label_dinner">Cena</string>
-    <string name="homescreen_label_breakfast">Desayuno</string>
-    <string name="homescreen_label_sleep">Dormir</string>
-    <string name="homescreen_button_select">Selecciona</string>
-    <string name="homescreen_label_total_diets">Total dietas:</string>
-    <string name="homescreen_label_diets_zero">00,00</string>
-    <string name="homescreen_button_save">Guardar</string>
-    <string name="homescreen_button_clean">Limpiar</string>
+
+    <string name="home_screen_select_start_time">Selecciona la hora de inicio</string>
+    <string name="home_screen_select_end_time">Selecciona la hora final</string>
+
+    // MyDialogs.kt
+    <string name="my_dialogs_cancel">Cancelar</string>
+    <string name="my_dialogs_confirm">Confirmar</string>
+
+    // MyHomeScreenComposableFiles.kt
+    <string name="my_homescreen_button_select_today">Selecciona hoy</string>
+    <string name="my_homescreen_button_other_day">Otro día</string>
+    <string name="my_homescreen_label_selected_date">Selecciona fecha</string>
+    <string name="my_homescreen_header_adr">ADR</string>
+    <string name="my_homescreen_button_other_activities">Otras actividades</string>
+    <string name="my_homescreen_label_hours_zero">00:00</string>
+    <string name="my_homescreen_label_total_hours">Total horas:</string>
+    <string name="my_homescreen_button_select">Selecciona</string>
+    <string name="my_homescreen_label_diets_zero">00,00</string>
+    <string name="my_homescreen_label_total_diets">Total dietas:</string>
+    <string name="my_homescreen_button_save">Guardar</string>
+    <string name="my_homescreen_button_clean">Limpiar</string>
 
     // DatasetDrawerMenu.kt
     <string name="dataset_drawer_menu_home">Inicio</string>
@@ -38,12 +44,19 @@
     <string name="dataset_drawer_menu_archive">Archivo</string>
     <string name="dataset_drawer_menu_price_diets">Precio dietas</string>
 
-    SelectedDietsViewModel.kt
+    // SelectedDietsViewModel.kt
     <string name="selected_diets_viewmodel_error_invalid_data">Error: Faltan datos de navegación o son inválidos.</string>
     <string name="selected_diets_viewmodel_error_diet_type">" Problema con el tipo de dieta"</string>
     <string name="selected_diets_viewmodel_error_adr">" Problema con el ADR"</string>
+    <string name="selected_diets_viewmodel_diet_nacional">NACIONAL</string>
+    <string name="selected_diets_viewmodel_diet_place">PLAZA</string>
+    <string name="selected_diets_viewmodel_diet_adr">ADR</string>
+    <string name="selected_diets_viewmodel_diet_tir">TIR</string>
+    <string name="selected_diets_viewmodel_diet_italia">ITALIA</string>
+    <string name="selected_diets_viewmodel_diet_alemania">ALEMANIA</string>
+    <string name="selected_diets_viewmodel_delete_diet">BORRAR DIETA</string>
 
-    DietsAniosScreen.kt
+    // DietsAniosScreen.kt
     <string name="diets_anios_screen_label_years">Dietas por años</string>
     <string name="diets_anios_screen_button_year">Año: %1$d</string>
 
@@ -51,75 +64,72 @@
     <string name="diets_screen_error_unknown">Error desconocido</string>
     <string name="diets_screen_data_no_available">No hay datos disponibles</string>
 
+    // SelectedDietsScreen.kt
+    <string name="selected_diets_screen_error_prefix">Error: %1$s</string>
+    <string name="selected_diets_screen_selected_type_diet">SELECCIONA UN TIPO DE DIETA</string>
+
     // MostrarDietasPorAnio.kt
     <string name="mostrar_dietas_por_anio_header_year">Año %1$d</string>
-    <string name="mostrar_dietas_por_anio_grid_total">Error desconocido</string>
+    <string name="mostrar_dietas_por_anio_grid_total">TOTAL:</string>
+    <string name="mostrar_dietas_por_anio_format_coin">%.2f €</string>
 
-    //ModalDrawer.kt
-    <string name="home">Inicio</string>
-    <string name="document">Hoja Mensual</string>
-    <string name="archive">Archivo</string>
+    // EnumDietaDetalle.kt
+    <string name="enum_dieta_detalle_normal">Normal</string>
+    <string name="enum_dieta_detalle_with_adr">Con ADR</string>
 
-    // MyDialogs.kt
-    <string name="select_start_time">Selecciona la hora de inicio</string>
-    <string name="select_end_time">Selecciona la hora final</string>
-    <string name="cancel">Cancelar</string>
-    <string name="confirm">Confirmar</string>
+    <string name="enum_dieta_detalle_lunch">Comida</string>
+    <string name="enum_dieta_detalle_dinner">Cena</string>
+    <string name="enum_dieta_detalle_breakfast">Desayuno</string>
+    <string name="enum_dieta_detalle_sleep">Dormir</string>
 
-    // OthersActivityScreen.kt
-    <string name="vacaciones">Vacaciones</string>
-    <string name="baja">Baja</string>
-    <string name="asuntos_propios">Asuntos Propios</string>
-    <string name="festivo">Festivo</string>
-    <string name="sanciones">Sanciones</string>
-    <string name="fin_de_semana">Fin de semana</string>
-    <string name="others">Otros</string>
+    // MapperPreciosDietas.kt
+    <string name="mapper_precios_dietas_place">Dieta Plaza</string>
+    <string name="mapper_precios_dietas_nacional">Dieta Nacional</string>
+    <string name="mapper_precios_dietas_adr">Dieta ADR</string>
+    <string name="mapper_precios_dietas_tir">Dieta TIR</string>
+    <string name="mapper_precios_dietas_italiana">Dieta Italiana</string>
+    <string name="mapper_precios_dietas_alemana">Dieta Alemana</string>
 
-    // Buttons.kt
-    <string name="icon_home">Icon home</string>
-    <string name="close">Cerrar el menú lateral</string>
+    // EnumOthersActivityOptions.kt
+    <string name="enum_others_activity_vacaciones">Vacaciones</string>
+    <string name="enum_others_activity_baja">Baja</string>
+    <string name="enum_others_activity_asuntos_propios">Asuntos Propios</string>
+    <string name="enum_others_activity_festivo">Festivo</string>
+    <string name="enum_others_activity_sanciones">Sanciones</string>
+    <string name="enum_others_activity_fin_de_semana">Fin de semana</string>
+    <string name="enum_others_activity_others">Otros</string>
+
+    // MyAppFABHome.kt
+    <string name="mi_app_fab_home_description_icon_home">Icon home</string>
+
+    // MyAppFABDrawer.kt
+    <string name="my_app_fab_drawer_close">Cerrar el menú lateral</string>
 
     // ModalDrawer.kt
-    <string name="control_horario">Control horario y dietas</string>
-    <string name="trabajadores_flix">Trabajadores de Transportes Flix</string>
-    <string name="flix">Flix</string>
-
-    // SelectedDietsScreen.kt
-    <string name="Selec_tipe_diet">SELECCIONA UN TIPO DE DIETA</string>
-    <string name="diet_place">PLAZA</string>
-    <string name="diet_nacional">NACIONAL</string>
-    <string name="diet_adr">ADR</string>
-    <string name="diet_tir">TIR</string>
-    <string name="diet_italia">ITALIA</string>
-    <string name="diet_alemania">ALEMANIA</string>
-    <string name="delete_diet">BORRAR DIETA</string>
+    <string name="modal_drawer_flix">Flix</string>
+    <string name="modal_drawer_control_horario">Control horario y dietas</string>
+    <string name="modal_drawer_trabajadores_flix">Trabajadores de Transportes Flix</string>
 
     // MyToasts.kt
-    <string name="press_again_to_exit">Presiona de nuevo para salir</string>
-
-    // PlantillaDietas.kt
-    <string name="obj_lunch">Comida</string>
-    <string name="obj_dinner">Cena</string>
-    <string name="obj_sleep">Dormir</string>
-    <string name="obj_breakfast">Desayuno</string>
-
-    <string name="obj_place">Dieta Plaza</string>
-    <string name="obj_nacional">Dieta Nacional</string>
-    <string name="obj_adr">Dieta ADR</string>
-    <string name="obj_tir">Dieta TIR</string>
-    <string name="obj_italiana">Dieta Italiana</string>
-    <string name="obj_alemana">Dieta Alemana</string>
-
-    <string name="obj_normal">Normal</string>
-    <string name="obj_with_adr">Con ADR</string>
+    <string name="home_view_model_press_again_to_exit">Presiona de nuevo para salir</string>
 
     // NavigationBar
-    <string name="back">Atrás</string>
-    <string name="start">Inicio</string>
     <string name="navigation_bar_go_back">Volver atrás</string>
     <string name="navigation_bar_go_to_home">" Ir a inicio"</string>
 
 
-    // SettingsScreen.kt
-
 </resources>
+
+    <!--    <string name="homescreen_label_lunch">Comida</string>-->
+    <!--    <string name="homescreen_label_dinner">Cena</string>-->
+    <!--    <string name="homescreen_label_breakfast">Desayuno</string>-->
+    <!--    <string name="homescreen_label_sleep">Dormir</string>-->
+
+    <!--    // ModalDrawer.kt-->
+    <!--    <string name="homep">Inicio</string>-->
+    <!--    <string name="document">Hoja Mensual</string>-->
+    <!--    <string name="archive">Archivo</string>-->
+
+
+    <!--    <string name="back">Atrás</string>-->
+    <!--    <string name="start">Inicio</string>-->

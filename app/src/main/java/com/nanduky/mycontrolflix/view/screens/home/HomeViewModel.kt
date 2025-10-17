@@ -6,6 +6,7 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nanduky.mycontrolflix.R
+import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseHorasCalculator
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,6 +32,11 @@ class HomeViewModel(
     private val horasCalculator: UseCaseHorasCalculator
 ) : ViewModel() {
 
+
+    // Obtener el string una vez
+    private val hoursZeroText: String by lazy {
+        application.getString(R.string.my_homescreen_label_hours_zero)
+    }
     private val _uiState = MutableStateFlow(
         HomeUiState(
             // Inicializa valores con el valor por defecto al inicio
@@ -38,7 +44,9 @@ class HomeViewModel(
             startTime = null,
             endTime = null,
             selectedADR = EnumADRStatus.NO,
-            totalMinutes = 0L
+            totalMinutes = 0L,
+            totalTimeFormatted = hoursZeroText,
+            dietsDetallesToShow = emptyList(),
         )
     )
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
@@ -46,9 +54,9 @@ class HomeViewModel(
     private val _eventChannel = Channel<HomeViewEvent>()
     val eventFlow = _eventChannel.receiveAsFlow()
 
-    // Obtener el string una vez
-    private val hourZeroText: String by lazy {
-        application.getString(R.string.homescreen_label_hours_zero)
+
+    init { // NUEVO BLOQUE (no tenía init aquí)
+        loadDietsDetallesToShow()
     }
 
     // --- Lógica existente del ViewModel ---
@@ -66,23 +74,41 @@ class HomeViewModel(
         }
     }
 
+    // Obtener el stringResource
+    //val hoursZeroText = application.getString(R.string.homescreen_label_hours_zero)
+
+    // Formateo de los minutos
+    fun formatTotalTime(totalMinutes: Long): String {
+        return if (totalMinutes > 0) {
+            val hours = totalMinutes / 60
+            val minutes = totalMinutes % 60
+            String.format(Locale.ROOT, "%02d:%02d", hours, minutes)
+        } else {
+            hoursZeroText
+        }
+    }
+
+
     // Actualiza el estado de la hora de inicio
     fun onStartTimeChange(startTime: TimeSelected?) {
+        val newTotalTime = calcularTotalTime(startTime, uiState.value.endTime)
         _uiState.update {
             it.copy(
                 startTime = startTime,
-                totalMinutes = calcularTotalTime(startTime, uiState.value.endTime)
+                totalMinutes = newTotalTime,
+                totalTimeFormatted = formatTotalTime(newTotalTime)
             )
         }
     }
 
     // Actualiza el estado de la hora de finalización
     fun onEndTimeChange(endTime: TimeSelected?) {
+        val newTotalTime = calcularTotalTime(uiState.value.startTime, endTime)
         _uiState.update {
             it.copy(
                 endTime = endTime,
-                totalMinutes = calcularTotalTime(uiState.value.startTime, endTime)
-
+                totalMinutes = newTotalTime,
+                totalTimeFormatted = formatTotalTime(newTotalTime)
             )
         }
     }
@@ -120,7 +146,7 @@ class HomeViewModel(
             lastBackPressTime = 0L
         } else {
             lastBackPressTime = currentTime
-            requestShowSnackBar(application.getString(R.string.press_again_to_exit))
+            requestShowSnackBar(application.getString(R.string.home_view_model_press_again_to_exit))
         }
     }
 
@@ -143,6 +169,7 @@ class HomeViewModel(
                 startTime = null,
                 endTime = null,
                 totalMinutes = 0L,
+                totalTimeFormatted = hoursZeroText,
             )
         }
         // Evento para que haga scroll al limpiar
@@ -166,10 +193,28 @@ class HomeViewModel(
     // Función para seleccionar otra ficha SUGERENCIA --> onOtherDaySelected()
     fun onOtherDaySelected(day: Int, month: Int, year: Int) {
         val formattedDate = String.format(
-            Locale.ROOT, "%02d/%02d/%d", day, month, year)
+            Locale.ROOT, "%02d/%02d/%d", day, month, year
+        )
         onDateChange(formattedDate)
     }
 
+    private fun loadDietsDetallesToShow() {
+        // Lista de tipos de dietas a mostrar
+        val dietsToShow = EnumDietaDetalle.entries.filter {
+            it in listOf(
+                EnumDietaDetalle.DESAYUNO,
+                EnumDietaDetalle.COMIDA,
+                EnumDietaDetalle.CENA,
+                EnumDietaDetalle.DORMIR
+            )
+        }
+        _uiState.update {
+            it.copy(
+                dietsDetallesToShow = dietsToShow
+            )
+
+        }
+    }
 }
 
 // Valores de estado de home
@@ -178,7 +223,10 @@ data class HomeUiState(
     val selectedDate: String = "",
     val startTime: TimeSelected? = null,
     val endTime: TimeSelected? = null,
-    val totalMinutes: Long = 0L
+    val totalMinutes: Long = 0L,
+    val totalTimeFormatted: String = "",
+    val dietsDetallesToShow: List<EnumDietaDetalle> = emptyList(),
+
 )
 
 // Valor de hora seleccionada
