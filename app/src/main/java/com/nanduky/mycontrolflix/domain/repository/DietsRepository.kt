@@ -31,6 +31,8 @@ interface DietsRepository {
 
     suspend fun getAniosDisponibles(): List<Int>
 
+    fun getAvailableDietNames(tipoDieta: EnumDietaDetalle): List<String>
+
 
 }
 

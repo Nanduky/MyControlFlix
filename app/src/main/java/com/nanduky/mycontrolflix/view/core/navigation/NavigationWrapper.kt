@@ -85,7 +85,7 @@ fun NavigationWrapper(navController: NavHostController) {
          */
         composable<DrawerDietsAnios> {
             // Se utiliza un ViewModelFactory para poder instanciar el ViewModel sin parámetros.
-            val factory = DietsAniosViewModelFactory()
+            val factory = DietsAniosViewModelFactory
             val aniosViewModel: DietsAniosViewModel = viewModel(factory = factory)
             DietasAniosList(
                 dietsAniosViewModel = aniosViewModel,

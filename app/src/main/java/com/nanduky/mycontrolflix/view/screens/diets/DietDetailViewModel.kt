@@ -27,7 +27,7 @@ class DietDetailViewModel(
 ) : ViewModel() {
     // Crea el StateFlow para la UI
     private val _uiState = MutableStateFlow(DietDetailUiState())
-    var uiState: StateFlow<DietDetailUiState> = _uiState
+    val uiState: StateFlow<DietDetailUiState> = _uiState
 
     // Bloque init para iniciar la carga de datos
     init {
@@ -57,20 +57,19 @@ class DietDetailViewModel(
                 currentState.copy(isLoading = true, error = null)// Limpiar errores previos
             }
             try {
-
                 val dietaDelAnio = useCaseGetDietaPorAnio(anio)
 
                 _uiState.update { currentState ->
-                    currentState.copy(dietaAnual = dietaDelAnio, isLoading = false)
-                }
-                if (dietaDelAnio == null && _uiState.value.error == null) { // Adicional: si ni siquiera el fallback funcionó
-                    _uiState.update { currentState ->
+                    if (dietaDelAnio != null) {
+                        currentState.copy(dietaAnual = dietaDelAnio, isLoading = false)
+                    } else {
                         currentState.copy(
                             error = "Error: No se encontraron datos para el año $anio",
                             isLoading = false
                         )
                     }
                 }
+
             } catch (e: Exception) {
                 if (e is CancellationException) {
                     throw e
@@ -91,7 +90,7 @@ class DietDetailViewModel(
 // Define tu UiState
 data class DietDetailUiState(
     val dietaAnual: DietasDelAnio? = null,
-    val isLoading: Boolean = false,
+    val isLoading: Boolean = true,
     val error: String? = null,
     val anioSeleccionado: Int? = null // Para poder mostrar el año si lo necesitas en la UI
 )

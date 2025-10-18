@@ -2,6 +2,8 @@ package com.nanduky.mycontrolflix.view.screens.diets
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.nanduky.mycontrolflix.data.datasource.DataSourceDietLocal
 import com.nanduky.mycontrolflix.data.datasource.DataSourceDietLocalImpl
 import com.nanduky.mycontrolflix.data.repository.DietRepositoryImpl
@@ -19,16 +21,22 @@ import com.nanduky.mycontrolflix.domain.usecase.UseCaseGetAniosDisponiblesImpl
 
 
 // Crear el Factory para la inyección de dependencias para el viewModel
-class DietsAniosViewModelFactory : ViewModelProvider.Factory {
+object DietsAniosViewModelFactory : ViewModelProvider.Factory {
     // Creamos las dependencias aquí manualmente por ahora.
-    private val localDataSource : DataSourceDietLocal = DataSourceDietLocalImpl()
-    private val dietsRepository : DietsRepository = DietRepositoryImpl(localDataSource)
-    private val useCaseGetAniosDisponibles: UseCaseGetAniosDisponibles =
-        UseCaseGetAniosDisponiblesImpl(dietsRepository)
+/*
 
-    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+    */
+
+    @Suppress("UNCHECKED_CAST")
+    override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
         if (modelClass.isAssignableFrom(DietsAniosViewModel::class.java)) {
-            @Suppress("UNCHECKED_CAST")
+            val application = extras[APPLICATION_KEY]
+                ?: throw IllegalArgumentException("Application not found in extras")
+            val localDataSource : DataSourceDietLocal = DataSourceDietLocalImpl(application)
+            val dietsRepository : DietsRepository = DietRepositoryImpl(localDataSource)
+            val useCaseGetAniosDisponibles: UseCaseGetAniosDisponibles =
+                UseCaseGetAniosDisponiblesImpl(dietsRepository)
+
             return DietsAniosViewModel(useCaseGetAniosDisponibles) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class")

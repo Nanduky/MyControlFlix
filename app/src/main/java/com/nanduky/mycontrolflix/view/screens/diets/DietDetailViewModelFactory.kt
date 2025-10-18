@@ -2,6 +2,7 @@ package com.nanduky.mycontrolflix.view.screens.diets
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.nanduky.mycontrolflix.data.datasource.DataSourceDietLocal
@@ -25,8 +26,11 @@ class DietDetailViewModelFactory : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
         if (modelClass.isAssignableFrom(DietDetailViewModel::class.java)) {
             val savedStateHandle = extras.createSavedStateHandle()
+            // obtener application desde los extras
+            val application = extras[APPLICATION_KEY]
+                ?: throw IllegalArgumentException("Application not found in extras")
             // Crea la DataSource (fuente de datos)
-            val localDataSource: DataSourceDietLocal = DataSourceDietLocalImpl()
+            val localDataSource: DataSourceDietLocal = DataSourceDietLocalImpl(application)
             // Crear DietasRepositoryImp, pasándole la DataSource
             val dietasRepository: DietasRepository = DietasRepositoryImpl(localDataSource)
             // Crear el UseCase, pasándole el repositorio

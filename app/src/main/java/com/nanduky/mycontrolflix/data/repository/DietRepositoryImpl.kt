@@ -60,6 +60,17 @@ class DietRepositoryImpl(
     override suspend fun getAniosDisponibles(): List<Int> {
         return localDataSource.getDefaultDietPricesByYearMap().keys.toList().sortedDescending()
     }
+
+    override fun getAvailableDietNames(tipoDieta: EnumDietaDetalle): List<String> {
+        val allDietNames = localDataSource.getDietNamesForSelection()
+
+        return if(tipoDieta == EnumDietaDetalle.COMIDA){
+            allDietNames
+        } else {
+            val plazaDietName = localDataSource.getPlazaDietName()
+            allDietNames.filter { it != plazaDietName }
+        }
+    }
 }
 
 

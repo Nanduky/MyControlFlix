@@ -24,14 +24,14 @@ import androidx.compose.ui.unit.dp
 fun MyAppStyleButton(
     text: String,
     textColor: Color = MaterialTheme.colorScheme.onPrimary,
-    colorDeFondo: Color = MaterialTheme.colorScheme.primary
+    backgroundColor: Color = MaterialTheme.colorScheme.primary
 ) {
     MyAppStyleButtonBase(
         text = text,
         modifier = Modifier
             .fillMaxWidth()
             .height(40.dp),
-        backgroundColor = colorDeFondo,
+        backgroundColor = backgroundColor,
         textColor = textColor,
     )
 }

@@ -1,5 +1,7 @@
 package com.nanduky.mycontrolflix.data.datasource
 
+import android.app.Application
+import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.data.dataset.defaultDietPricesByYearMap
 import com.nanduky.mycontrolflix.domain.model.DesgloseDetallesDietas
 import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
@@ -16,7 +18,9 @@ import com.nanduky.mycontrolflix.domain.model.PlantillaDietas
 /**
  * Implementación del DataSource local que obtiene los datos de dietas desde datasets estáticos.
  */
-class DataSourceDietLocalImpl : DataSourceDietLocal {
+class DataSourceDietLocalImpl(
+    private val application: Application,
+) : DataSourceDietLocal {
     override fun getDefaultDietPricesByYearMap(): Map<Int, DesgloseDetallesDietas> {
         return defaultDietPricesByYearMap
     }
@@ -53,6 +57,22 @@ class DataSourceDietLocalImpl : DataSourceDietLocal {
     override fun getRawAlemanaPrices(anio: Int): List<Double> {
         val precios = getPricesForYear(anio)
         return listOf(precios.aleCom, precios.aleCen, precios.aleDor, precios.aleDes)
+    }
+
+    override fun getDietNamesForSelection(): List<String> {
+        return listOf(
+            application.getString(R.string.selected_diets_viewmodel_diet_nacional),
+            application.getString(R.string.selected_diets_viewmodel_diet_place),
+            application.getString(R.string.selected_diets_viewmodel_diet_adr),
+            application.getString(R.string.selected_diets_viewmodel_diet_tir),
+            application.getString(R.string.selected_diets_viewmodel_diet_italia),
+            application.getString(R.string.selected_diets_viewmodel_diet_alemania),
+            application.getString(R.string.selected_diets_viewmodel_delete_diet)
+        )
+    }
+
+    override fun getPlazaDietName(): String {
+        return application.getString(R.string.selected_diets_viewmodel_diet_place)
     }
 
     /**

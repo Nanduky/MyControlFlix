@@ -81,7 +81,7 @@ fun OthersActivityScreen(
                     MyAppStyleButton(
                         text = stringResource(itemEnum.stringRes),
                         textColor = textColor,
-                        colorDeFondo = colorDeFondo
+                        backgroundColor = colorDeFondo
                     )
                 }
             }

@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -26,6 +27,7 @@ import com.nanduky.mycontrolflix.ui.components.MyAppFABHome
 import com.nanduky.mycontrolflix.ui.components.MyAppStyleButton
 import com.nanduky.mycontrolflix.ui.components.MyAppText
 import com.nanduky.mycontrolflix.ui.theme.Dimens
+import com.nanduky.mycontrolflix.ui.theme.MyTheme
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -51,9 +53,6 @@ fun SelectedDietScreen(
     // Obtener la instancia del ViewModel y su estado
     val uiState by selectedDietsViewModel.uiState.collectAsStateWithLifecycle()
 
-    // Variable que contendrá los colores de MaterialTheme
-    val myColors = MaterialTheme.colorScheme
-
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         floatingActionButton = { MyAppFABHome(navController = navController) }
@@ -68,7 +67,7 @@ fun SelectedDietScreen(
                         .padding(innerPadding),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator()
+                    CircularProgressIndicator(color = MyTheme.colors.primary)
                 }
             }
 
@@ -81,7 +80,12 @@ fun SelectedDietScreen(
                 ) {
                     val errorMessage =
                         uiState.error ?: stringResource(R.string.diets_screen_error_unknown)
-                    MyAppText(text = stringResource(R.string.selected_diets_screen_error_prefix,errorMessage))
+                    MyAppText(
+                        text = stringResource(
+                            R.string.selected_diets_screen_error_prefix,
+                            errorMessage
+                        )
+                    )
                 }
             }
 
@@ -89,7 +93,7 @@ fun SelectedDietScreen(
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(myColors.background)
+                        .background(MyTheme.colors.background)
                         .padding(innerPadding)
                 ) {
                     item {
@@ -99,22 +103,25 @@ fun SelectedDietScreen(
                                     horizontal = Dimens.SpacingNormal,
                                     vertical = Dimens.SpacingSmall
                                 )
-                                .fillMaxSize()
+                                .fillMaxWidth()
                                 .clip(MaterialTheme.shapes.medium)
-                                .background(myColors.surface)
+                                .background(MyTheme.colors.surface)
                         ) {
 
                             MyAppText(
                                 text = stringResource(R.string.selected_diets_screen_selected_type_diet),
                                 modifier = Modifier.padding(Dimens.SpacingLarge),
-                                color = myColors.onSurface,
+                                color = MyTheme.colors.onSurface,
                                 fontSize = 20.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
                     }
                     // Recorre la lista de dietas y crea un botón para cada una
-                    items(uiState.dietsList) { dietItem ->
+                    items(uiState.dietsList, key = { it }) { dietItem ->
+                        val isSelected = uiState.selectedItem == dietItem
+                        val textColor = if (isSelected) MyTheme.colors.onSecondary else MyTheme.colors.onPrimary
+                        val backgroundColor = if (isSelected) MyTheme.colors.secondary else MyTheme.colors.primary
                         Box(
                             modifier = Modifier
                                 .padding(
@@ -122,12 +129,11 @@ fun SelectedDietScreen(
                                     vertical = Dimens.SpacingSmall
                                 )
                                 .clickable(onClick = {
-                                    // selectedItem = dietItem
                                     selectedDietsViewModel.onDietItemSelect(dietItem)
                                 })
                         ) {
                             // Botón con el texto de la dieta
-                            MyAppStyleButton(text = dietItem)
+                            MyAppStyleButton(text = dietItem, textColor = textColor, backgroundColor = backgroundColor)
                         }
                     }
                 }

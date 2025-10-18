@@ -5,6 +5,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
+import com.nanduky.mycontrolflix.domain.repository.DietsRepository
 import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.SelectedDiets
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -29,36 +30,29 @@ import kotlinx.coroutines.flow.update
 
 class SelectedDietsViewModel(
     savedStateHandle: SavedStateHandle,
-    private val application: Application
+    private val application: Application,
+    private val dietsRepository: DietsRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SelectedDietsUiState())
-    var uiState: StateFlow<SelectedDietsUiState> = _uiState.asStateFlow()
+    val uiState: StateFlow<SelectedDietsUiState> = _uiState.asStateFlow()
 
     // Propiedades para guardar los parámetros de navegación
     private val adrSelected: String? = savedStateHandle.get<String>(SelectedDiets.KEY_ADR)
-    private val enumDietaDetalle: EnumDietaDetalle? = savedStateHandle.get<EnumDietaDetalle>(SelectedDiets.KEY_TIPO_DIETA)
+    private val enumDietaDetalle: EnumDietaDetalle? =
+        savedStateHandle.get<EnumDietaDetalle>(SelectedDiets.KEY_TIPO_DIETA)
 
 
     // Bloque init para iniciar la carga de datos
     init {
+        loadInitialData()
+    }
 
+    private fun loadInitialData() {
         if (enumDietaDetalle != null && adrSelected != null) {
-            _uiState.update { it.copy(isLoading = true) }
-            //...
             loadAvailableDiets()
         } else {
-            var errorMessageBuilder = StringBuilder(application.getString(R.string.selected_diets_viewmodel_error_invalid_data))
-
-            if (enumDietaDetalle == null) errorMessageBuilder.append(application.getString(R.string.selected_diets_viewmodel_error_diet_type))
-            if (adrSelected == null) errorMessageBuilder.append(application.getString(R.string.selected_diets_viewmodel_error_adr))
-
-            _uiState.update {
-                it.copy(
-                    error = errorMessageBuilder.toString(),
-                    isLoading = false
-                )
-            }
+            handleInvalidArguments()
         }
     }
 
@@ -68,25 +62,12 @@ class SelectedDietsViewModel(
      */
     // Función ...
     fun loadAvailableDiets() {
+        _uiState.update { it.copy(isLoading = true) }
 
         // Marcador de posición de la dieta:
-        val placeholderDiets = listOf(
-            application.getString(R.string.selected_diets_viewmodel_diet_nacional),
-            application.getString(R.string.selected_diets_viewmodel_diet_place),
-            application.getString(R.string.selected_diets_viewmodel_diet_adr),
-            application.getString(R.string.selected_diets_viewmodel_diet_tir),
-            application.getString(R.string.selected_diets_viewmodel_diet_italia),
-            application.getString(R.string.selected_diets_viewmodel_diet_alemania),
-            application.getString(R.string.selected_diets_viewmodel_delete_diet)
-        )
+        val finalDiets = dietsRepository.getAvailableDietNames(enumDietaDetalle!!)
 
-        val finalDiets = if (enumDietaDetalle == EnumDietaDetalle.COMIDA) {
-            placeholderDiets
-        } else {
-            placeholderDiets.filter { it != application.getString(R.string.selected_diets_viewmodel_diet_place) }
-        }
-
-        _uiState.update {
+         _uiState.update {
             it.copy(
                 dietsList = finalDiets,
                 isLoading = false,
@@ -95,14 +76,29 @@ class SelectedDietsViewModel(
         }
     }
 
+    /**
+     * Construye un mensaje de error detallado y actualiza el estado
+     */
+    private fun handleInvalidArguments() {
+        val errorMessage = buildString {
+            append(application.getString(R.string.selected_diets_viewmodel_error_invalid_data))
+            if (enumDietaDetalle == null) {
+                append(" ${application.getString(R.string.selected_diets_viewmodel_error_diet_type)}")
+            }
+            if (adrSelected == null) {
+                append(" ${application.getString(R.string.selected_diets_viewmodel_error_adr)}")
+            }
+        }
+        _uiState.update { it.copy(error = errorMessage, isLoading = false) }
+    }
 
     fun onDietItemSelect(item: String) {
         _uiState.update {
             it.copy(selectedItem = item)
         }
     }
-
 }
+
 
 /**
  * Representa el estado de la UI para [SelectedDietScreen].
@@ -116,7 +112,7 @@ data class SelectedDietsUiState(
     val dietsList: List<String> = emptyList(),
     val selectedItem: String? = null,
     val error: String? = null,
-    val isLoading: Boolean = false
+    val isLoading: Boolean = true
 )
 
 

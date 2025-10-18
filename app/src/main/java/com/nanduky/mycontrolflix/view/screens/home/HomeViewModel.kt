@@ -3,6 +3,7 @@ package com.nanduky.mycontrolflix.view.screens.home
 import android.app.Application
 import android.icu.util.Calendar
 import androidx.compose.material3.SnackbarDuration
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nanduky.mycontrolflix.R
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.io.Serializable
 import java.util.Locale
 
 /*
@@ -29,8 +31,17 @@ import java.util.Locale
 
 class HomeViewModel(
     private val application: Application,
-    private val horasCalculator: UseCaseHorasCalculator
+    private val horasCalculator: UseCaseHorasCalculator,
+    private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
+
+    companion object {
+        private const val ADR_STATUS_KEY = "adrStatus"
+        private const val SELECTED_DATE_KEY = "selectedDate"
+        private const val START_TIME_KEY = "startTime"
+        private const val END_TIME_KEY = "endTime"
+
+    }
 
 
     // Obtener el string una vez
@@ -40,10 +51,10 @@ class HomeViewModel(
     private val _uiState = MutableStateFlow(
         HomeUiState(
             // Inicializa valores con el valor por defecto al inicio
-            selectedDate = "",
-            startTime = null,
-            endTime = null,
-            selectedADR = EnumADRStatus.NO,
+            selectedDate = savedStateHandle.get<String>(SELECTED_DATE_KEY) ?: "",
+            startTime = savedStateHandle.get<TimeSelected>(START_TIME_KEY),
+            endTime = savedStateHandle.get<TimeSelected>(END_TIME_KEY),
+            selectedADR = savedStateHandle.get<EnumADRStatus>(ADR_STATUS_KEY) ?: EnumADRStatus.NO,
             totalMinutes = 0L,
             totalTimeFormatted = hoursZeroText,
             dietsDetallesToShow = emptyList(),
@@ -57,28 +68,31 @@ class HomeViewModel(
 
     init { // NUEVO BLOQUE (no tenía init aquí)
         loadDietsDetallesToShow()
+        // Re calcular el tiempo al cargar la pantalla
+        val initialTotalTime = calcularTotalTime(uiState.value.startTime, uiState.value.endTime)
+        _uiState.update {
+            it.copy(
+                totalMinutes = initialTotalTime,
+                totalTimeFormatted = formatTotalTime(initialTotalTime)
+            )
+        }
     }
 
     // --- Lógica existente del ViewModel ---
     // Actualiza el estado del ADR
     fun onADRChange(selectedADR: EnumADRStatus) {
-        _uiState.update {
-            it.copy(selectedADR = selectedADR)
-        }
+        _uiState.update { it.copy(selectedADR = selectedADR) }
+        savedStateHandle[ADR_STATUS_KEY] = selectedADR
     }
 
     // Actualiza el estado de la fecha
     fun onDateChange(selectedDate: String) {
-        _uiState.update {
-            it.copy(selectedDate = selectedDate)
-        }
+        _uiState.update { it.copy(selectedDate = selectedDate) }
+        savedStateHandle[SELECTED_DATE_KEY] = selectedDate
     }
 
-    // Obtener el stringResource
-    //val hoursZeroText = application.getString(R.string.homescreen_label_hours_zero)
-
     // Formateo de los minutos
-    fun formatTotalTime(totalMinutes: Long): String {
+    private fun formatTotalTime(totalMinutes: Long): String {
         return if (totalMinutes > 0) {
             val hours = totalMinutes / 60
             val minutes = totalMinutes % 60
@@ -99,6 +113,7 @@ class HomeViewModel(
                 totalTimeFormatted = formatTotalTime(newTotalTime)
             )
         }
+        savedStateHandle[START_TIME_KEY] = startTime
     }
 
     // Actualiza el estado de la hora de finalización
@@ -111,6 +126,7 @@ class HomeViewModel(
                 totalTimeFormatted = formatTotalTime(newTotalTime)
             )
         }
+        savedStateHandle[END_TIME_KEY] = endTime
     }
 
     //Función para calcular el tiempo de trabajo formateado
@@ -155,23 +171,19 @@ class HomeViewModel(
 
         // Evento para después de guardar
         viewModelScope.launch {
-            _eventChannel.send(HomeViewEvent.ScrollToTop)
-
+            onCleanForm()
         }
     }
 
     // Función para limpiar el formulario
     fun onCleanForm() {
-        _uiState.update { currentState ->
-            currentState.copy(
-                selectedADR = EnumADRStatus.NO,
-                selectedDate = "",
-                startTime = null,
-                endTime = null,
-                totalMinutes = 0L,
-                totalTimeFormatted = hoursZeroText,
-            )
-        }
+        _uiState.value = HomeUiState(totalTimeFormatted = hoursZeroText)
+
+        savedStateHandle.remove<EnumADRStatus>(ADR_STATUS_KEY)
+        savedStateHandle.remove<String>(SELECTED_DATE_KEY)
+        savedStateHandle.remove<TimeSelected>(START_TIME_KEY)
+        savedStateHandle.remove<TimeSelected>(END_TIME_KEY)
+
         // Evento para que haga scroll al limpiar
         viewModelScope.launch {
             _eventChannel.send(HomeViewEvent.ScrollToTop)
@@ -227,10 +239,10 @@ data class HomeUiState(
     val totalTimeFormatted: String = "",
     val dietsDetallesToShow: List<EnumDietaDetalle> = emptyList(),
 
-)
+    )
 
 // Valor de hora seleccionada
-data class TimeSelected(val hour: Int, val minute: Int)
+data class TimeSelected(val hour: Int, val minute: Int): Serializable
 
 // Estados del ADR
 enum class EnumADRStatus { SI, NO }

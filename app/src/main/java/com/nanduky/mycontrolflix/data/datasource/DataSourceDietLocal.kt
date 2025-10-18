@@ -25,5 +25,9 @@ interface DataSourceDietLocal {
  fun getRawTIRPrices(anio: Int): List<Double>
  fun getRawItalianaPrices(anio: Int): List<Double>
  fun getRawAlemanaPrices(anio: Int): List<Double>
+
+ fun getDietNamesForSelection(): List<String>
+ fun getPlazaDietName(): String
+
 }
 
