@@ -17,7 +17,14 @@ import androidx.navigation.toRoute
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.domain.model.NavItem
 import com.nanduky.mycontrolflix.ui.components.MyAppText
-import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.*
+import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.Diets
+import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.DrawerArchive
+import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.DrawerDietsAnios
+import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.DrawerDocument
+import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.Home
+import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.OtherActivity
+import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.SelectedDiets
+import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.SettingsObj
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -60,7 +67,7 @@ fun MyNavigationBarDietas(navController: NavController) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = try {
         navBackStackEntry?.toRoute<RutasDeNavigation>()
-    } catch (e: IllegalArgumentException) {
+    } catch (_: IllegalArgumentException) {
         // Si toRoute falla (p. ej., durante el arranque), tratamos la ruta como nula.
         null
     }
@@ -90,7 +97,9 @@ fun MyNavigationBarDietas(navController: NavController) {
                 Home -> {
                     navController.navigate(Home) {
                         // Limpia TODA la pila hasta la pantalla de inicio y pon Home como nueva raíz.
-                        popUpTo(navController.graph.startDestinationId) { inclusive = true }
+                        popUpTo(Home) {
+                            inclusive = false
+                        }
                         launchSingleTop = true
                     }
                 }

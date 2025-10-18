@@ -8,7 +8,6 @@ package com.nanduky.mycontrolflix.view.screens.home
  * Revisado
  */
 
-import android.app.Application
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,7 +36,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nanduky.mycontrolflix.MainActivity
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
@@ -53,9 +51,7 @@ import kotlinx.coroutines.flow.collectLatest
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    homeViewModel: HomeViewModel = viewModel(
-        factory = HomeViewModelFactory(LocalContext.current.applicationContext as Application)
-    ),
+    homeViewModel: HomeViewModel,
     navigateToOtherActivity: () -> Unit,
     navigateToSelectedDiet: (EnumDietaDetalle, adr: String) -> Unit
 ) {

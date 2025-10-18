@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation
 
@@ -27,7 +28,8 @@ fun MyAppFABHome(modifier: Modifier = Modifier, navController: NavController) {
     FloatingActionButton(
         onClick = {
             navController.navigate(RutasDeNavigation.Home) {
-                popUpTo(RutasDeNavigation.Home) { inclusive = true }// Limpia el backstack
+                popUpTo(navController.graph.findStartDestination().id)
+                launchSingleTop = true
             }
         },
         modifier = modifier.MyDynamicBorder(MaterialTheme.shapes.extraLarge),
@@ -41,3 +43,5 @@ fun MyAppFABHome(modifier: Modifier = Modifier, navController: NavController) {
         )
     }
 }
+
+

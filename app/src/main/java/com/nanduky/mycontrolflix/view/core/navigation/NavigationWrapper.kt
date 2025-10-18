@@ -5,6 +5,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.Diets
+import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.DrawerArchive
+import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.DrawerDietsAnios
+import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.DrawerDocument
+import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.Home
+import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.OtherActivity
+import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.SelectedDiets
+import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.SettingsObj
 import com.nanduky.mycontrolflix.view.screens.archive.ArchiveScreen
 import com.nanduky.mycontrolflix.view.screens.diets.DietasAniosList
 import com.nanduky.mycontrolflix.view.screens.diets.DietsAniosViewModel
@@ -13,10 +21,10 @@ import com.nanduky.mycontrolflix.view.screens.diets.DietsScreen
 import com.nanduky.mycontrolflix.view.screens.diets.SelectedDietScreen
 import com.nanduky.mycontrolflix.view.screens.documents.DocumentScreen
 import com.nanduky.mycontrolflix.view.screens.home.HomeScreen
+import com.nanduky.mycontrolflix.view.screens.home.HomeViewModel
+import com.nanduky.mycontrolflix.view.screens.home.HomeViewModelFactory
 import com.nanduky.mycontrolflix.view.screens.home.OthersActivityScreen
 import com.nanduky.mycontrolflix.view.screens.settings.MySettingScreen
-import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.*
-
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -37,13 +45,12 @@ import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.*
 fun NavigationWrapper(navController: NavHostController) {
     // Crea el NavHost que contendrá todas las vistas. Al abrir la app se mostrará la pantalla Home
     NavHost(navController = navController, startDestination = Home) {
-        /**
-         * Ruta para la pantalla principal de la aplicación.
-         */
-        composable<Home> {
-            HomeScreen(
-                navigateToOtherActivity = { navController.navigate(OtherActivity) },
 
+        composable<Home> {
+            val homeViewModel: HomeViewModel = viewModel(factory = HomeViewModelFactory)
+            HomeScreen(
+                homeViewModel = homeViewModel,
+                navigateToOtherActivity = { navController.navigate(OtherActivity) },
                 navigateToSelectedDiet = { enumDieta, adrValue ->
                     // Navega a la pantalla de selección de dieta pasando los parámetros de forma segura.
                     val ruta = SelectedDiets(enumDieta, adrValue)
@@ -51,6 +58,7 @@ fun NavigationWrapper(navController: NavHostController) {
                 }
             )
         }
+
 
         /**
          * Ruta para la pantalla de "Otras Actividades".
