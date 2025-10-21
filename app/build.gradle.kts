@@ -4,6 +4,8 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.jetbrainsKotlinSerialization)
     alias(libs.plugins.kotlin.parcelize)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.hilt)
 }
 
 android {
@@ -57,9 +59,18 @@ dependencies {
     // Iconos par la app
     implementation(libs.androidx.material.icons.extended)
 
+    // Navigation
     implementation(libs.androidx.navigation.compose)
+
+    // Serialización
     implementation(libs.kotlinx.serialization.json)
+
+    // Room
     implementation(libs.androidx.room.ktx)
+
+    // DI
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
