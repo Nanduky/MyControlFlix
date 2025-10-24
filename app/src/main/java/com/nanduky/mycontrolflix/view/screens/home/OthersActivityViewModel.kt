@@ -2,10 +2,12 @@ package com.nanduky.mycontrolflix.view.screens.home
 
 import androidx.lifecycle.ViewModel
 import com.nanduky.mycontrolflix.domain.model.EnumOthersActivityOptions
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import javax.inject.Inject
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -15,13 +17,13 @@ import kotlinx.coroutines.flow.update
  * Revisado
  */
 
-
 data class OthersActivityUiState(
     val selectedItem: EnumOthersActivityOptions? = null
 )
 
 
-class OthersActivityViewModel : ViewModel() {
+@HiltViewModel
+class OthersActivityViewModel  @Inject constructor(): ViewModel() {
 
     private val _uiState = MutableStateFlow(OthersActivityUiState())
     val uiState: StateFlow<OthersActivityUiState> = _uiState.asStateFlow()

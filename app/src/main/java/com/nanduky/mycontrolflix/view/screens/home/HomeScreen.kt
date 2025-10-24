@@ -52,8 +52,7 @@ import kotlinx.coroutines.flow.collectLatest
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    homeViewModel: HomeViewModel = hiltViewModel(), // <- nuevo
-//    homeViewModel: HomeViewModel, <- antiguo
+    homeViewModel: HomeViewModel = hiltViewModel(),
     navigateToOtherActivity: () -> Unit,
     navigateToSelectedDiet: (EnumDietaDetalle, adr: String) -> Unit
 ) {

@@ -13,8 +13,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.nanduky.mycontrolflix.domain.model.EnumOthersActivityOptions
 import com.nanduky.mycontrolflix.ui.components.MyAppFABHome
@@ -38,7 +38,7 @@ import com.nanduky.mycontrolflix.ui.theme.MyTheme
 @Composable
 fun OthersActivityScreen(
     modifier: Modifier = Modifier,
-    othersActivityViewModel: OthersActivityViewModel = viewModel(),
+    othersActivityViewModel: OthersActivityViewModel = hiltViewModel(),
     navController: NavController
 ) {
 
