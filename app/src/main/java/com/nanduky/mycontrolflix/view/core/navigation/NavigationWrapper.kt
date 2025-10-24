@@ -1,6 +1,7 @@
 package com.nanduky.mycontrolflix.view.core.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -47,7 +48,7 @@ fun NavigationWrapper(navController: NavHostController) {
     NavHost(navController = navController, startDestination = Home) {
 
         composable<Home> {
-            val homeViewModel: HomeViewModel = viewModel(factory = HomeViewModelFactory)
+            val homeViewModel: HomeViewModel = hiltViewModel()
             HomeScreen(
                 homeViewModel = homeViewModel,
                 navigateToOtherActivity = { navController.navigate(OtherActivity) },
@@ -93,8 +94,7 @@ fun NavigationWrapper(navController: NavHostController) {
          */
         composable<DrawerDietsAnios> {
             // Se utiliza un ViewModelFactory para poder instanciar el ViewModel sin parámetros.
-            val factory = DietsAniosViewModelFactory
-            val aniosViewModel: DietsAniosViewModel = viewModel(factory = factory)
+            val aniosViewModel: DietsAniosViewModel = hiltViewModel()
             DietasAniosList(
                 dietsAniosViewModel = aniosViewModel,
                 navController = navController,

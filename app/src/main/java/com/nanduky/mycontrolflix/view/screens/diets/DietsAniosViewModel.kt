@@ -4,10 +4,12 @@ package com.nanduky.mycontrolflix.view.screens.diets
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseGetAniosDisponibles
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -19,7 +21,8 @@ import kotlinx.coroutines.launch
  * Revisado
  */
 
-class DietsAniosViewModel(
+@HiltViewModel
+class DietsAniosViewModel @Inject constructor(
     private val useCaseGetAniosDisponibles: UseCaseGetAniosDisponibles
 ) : ViewModel() {
 
