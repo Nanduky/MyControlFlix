@@ -1,10 +1,15 @@
 plugins {
+    // --- Grupo de Kotlin y Herramientas de Build ---
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
-    alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.jetbrainsKotlinSerialization)
-    alias(libs.plugins.kotlin.parcelize)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.kotlin.parcelize)
+
+    // --- Grupo de Compose ---
+    alias(libs.plugins.kotlin.compose)
+
+    // --- Grupo de Otras Librerías ---
+    alias(libs.plugins.jetbrainsKotlinSerialization)
     alias(libs.plugins.hilt)
 }
 
@@ -46,37 +51,40 @@ android {
 }
 
 dependencies {
-
+    // --- Grupo de AndroidX Core y Jetpack ---
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.navigation.compose)
+
+    // --- Grupo de Compose ---
+    // El BOM (Bill of Materials) asegura que todas las librerías de Compose son compatibles entre sí.
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.ui)
     implementation(libs.androidx.ui.graphics)
-    implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
+    implementation(libs.androidx.material.icons.extended) // Iconos par la app
 
-    // Iconos par la app
-    implementation(libs.androidx.material.icons.extended)
-
-    // Navigation
-    implementation(libs.androidx.navigation.compose)
-
-    // Serialización
+    // --- Grupo de Otras Librerías ---
+    // Serialización (para convertir objetos a/desde JSON)
     implementation(libs.kotlinx.serialization.json)
-
-    // Room
+    // Room (para la base de datos local)
     implementation(libs.androidx.room.ktx)
-
-    // DI
+    // DI Hilt (para la Inyección de Dependencias)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
 
+    // --- Grupo de Testing ---
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
+    // El BOM de Compose también debe aplicarse a los tests de instrumentación.
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.ui.test.junit4)
+
+    // --- Grupo de Dependencias de DEBUG ---
+    // Herramientas de Previsualización y testeo de UI (solo para builds de debug)
     debugImplementation(libs.androidx.ui.tooling)
+    debugImplementation(libs.androidx.ui.tooling.preview)
     debugImplementation(libs.androidx.ui.test.manifest)
 }
