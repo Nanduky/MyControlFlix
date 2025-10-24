@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
@@ -36,7 +37,7 @@ import com.nanduky.mycontrolflix.view.core.navigation.MyNavigationBarDietas
 @Composable
 fun DietsScreen(navController: NavController) {
     // Obtener la instancia del ViewModel y su estado
-    val dietDetailViewModel: DietDetailViewModel = viewModel(factory = DietDetailViewModelFactory())
+    val dietDetailViewModel: DietDetailViewModel = hiltViewModel()
     val uiState by dietDetailViewModel.uiState.collectAsStateWithLifecycle()
     Scaffold(
         modifier = Modifier.fillMaxSize(),

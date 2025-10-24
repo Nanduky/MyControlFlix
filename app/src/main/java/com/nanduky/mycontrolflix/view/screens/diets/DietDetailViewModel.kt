@@ -5,11 +5,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nanduky.mycontrolflix.domain.model.DietasDelAnio
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseGetDietaPorAnio
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -21,7 +23,8 @@ import kotlinx.coroutines.launch
 
 
 // Crea el ViewModel
-class DietDetailViewModel(
+@HiltViewModel
+class DietDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val useCaseGetDietaPorAnio: UseCaseGetDietaPorAnio
 ) : ViewModel() {
