@@ -24,6 +24,7 @@ espressoCore = "3.7.0"
 kotlinSerialization = "1.9.0"
 roomKtx = "2.8.2"
 hilt = "2.57.2"
+hilt-navigation = "1.2.0"
 
 [libraries]
 # --- Grupo de Kotlin y Herramientas de Build ---
@@ -58,6 +59,7 @@ kotlinx-serialization-json = {module = "org.jetbrains.kotlinx:kotlinx-serializat
 androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "roomKtx" }
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
 hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hilt" }
+hilt-navigation = { module = "androidx.hilt:hilt-navigation-compose", version.ref = "hilt-navigation" }
 
 
 [plugins]

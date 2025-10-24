@@ -72,6 +72,7 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     // DI Hilt (para la Inyección de Dependencias)
     implementation(libs.hilt.android)
+    implementation(libs.hilt.navigation)
     ksp(libs.hilt.compiler)
 
     // --- Grupo de Testing ---
