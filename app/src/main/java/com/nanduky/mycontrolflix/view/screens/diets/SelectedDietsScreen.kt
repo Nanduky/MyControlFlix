@@ -19,8 +19,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.ui.components.MyAppFABHome
@@ -46,7 +46,7 @@ import com.nanduky.mycontrolflix.ui.theme.MyTheme
  */
 @Composable
 fun SelectedDietScreen(
-    selectedDietsViewModel: SelectedDietsViewModel = viewModel(factory = SelectedDietsViewModelFactory()),
+    selectedDietsViewModel: SelectedDietsViewModel = hiltViewModel(),
     navController: NavController
 ) {
 
@@ -120,8 +120,10 @@ fun SelectedDietScreen(
                     // Recorre la lista de dietas y crea un botón para cada una
                     items(uiState.dietsList, key = { it }) { dietItem ->
                         val isSelected = uiState.selectedItem == dietItem
-                        val textColor = if (isSelected) MyTheme.colors.onSecondary else MyTheme.colors.onPrimary
-                        val backgroundColor = if (isSelected) MyTheme.colors.secondary else MyTheme.colors.primary
+                        val textColor =
+                            if (isSelected) MyTheme.colors.onSecondary else MyTheme.colors.onPrimary
+                        val backgroundColor =
+                            if (isSelected) MyTheme.colors.secondary else MyTheme.colors.primary
                         Box(
                             modifier = Modifier
                                 .padding(
@@ -133,7 +135,11 @@ fun SelectedDietScreen(
                                 })
                         ) {
                             // Botón con el texto de la dieta
-                            MyAppStyleButton(text = dietItem, textColor = textColor, backgroundColor = backgroundColor)
+                            MyAppStyleButton(
+                                text = dietItem,
+                                textColor = textColor,
+                                backgroundColor = backgroundColor
+                            )
                         }
                     }
                 }

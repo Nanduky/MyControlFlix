@@ -7,10 +7,12 @@ import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.domain.repository.DietsRepository
 import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.SelectedDiets
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import javax.inject.Inject
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -28,7 +30,8 @@ import kotlinx.coroutines.flow.update
  * @param application Necesario para acceder a los recursos de strings de Android.
  */
 
-class SelectedDietsViewModel(
+@HiltViewModel
+class SelectedDietsViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val application: Application,
     private val dietsRepository: DietsRepository
