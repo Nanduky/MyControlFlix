@@ -1,6 +1,7 @@
 package com.nanduky.mycontrolflix
 
 import android.app.Application
+import dagger.hilt.android.HiltAndroidApp
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -10,4 +11,5 @@ import android.app.Application
  * Fichero de configuración de Hilt
  */
 
+@HiltAndroidApp
 class MyControlFlixApp: Application()

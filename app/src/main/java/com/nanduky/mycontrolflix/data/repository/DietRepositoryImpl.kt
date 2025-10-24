@@ -5,6 +5,7 @@ import com.nanduky.mycontrolflix.domain.model.DesgloseDetallesDietas
 import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.domain.model.EnumDietaGeneral
 import com.nanduky.mycontrolflix.domain.repository.DietsRepository
+import javax.inject.Inject
 
 
 /*
@@ -19,7 +20,7 @@ import com.nanduky.mycontrolflix.domain.repository.DietsRepository
  * Implementación del repositorio de dietas.
  * Actúa como intermediario entre los casos de uso y la fuente de datos local.
  */
-class DietRepositoryImpl(
+class DietRepositoryImpl @Inject constructor(
     private val localDataSource: DataSourceDietLocal
 ) : DietsRepository {
 

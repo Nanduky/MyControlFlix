@@ -7,6 +7,7 @@ import com.nanduky.mycontrolflix.domain.model.DesgloseDetallesDietas
 import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.domain.model.EnumDietaGeneral
 import com.nanduky.mycontrolflix.domain.model.PlantillaDietas
+import javax.inject.Inject
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -18,7 +19,7 @@ import com.nanduky.mycontrolflix.domain.model.PlantillaDietas
 /**
  * Implementación del DataSource local que obtiene los datos de dietas desde datasets estáticos.
  */
-class DataSourceDietLocalImpl(
+class DataSourceDietLocalImpl @Inject constructor(
     private val application: Application,
 ) : DataSourceDietLocal {
     override fun getDefaultDietPricesByYearMap(): Map<Int, DesgloseDetallesDietas> {

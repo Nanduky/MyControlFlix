@@ -5,6 +5,7 @@ import com.nanduky.mycontrolflix.data.mapper.dietasPorAnio
 import com.nanduky.mycontrolflix.domain.model.DietasDelAnio
 import com.nanduky.mycontrolflix.domain.model.EnumDietaGeneral
 import com.nanduky.mycontrolflix.domain.repository.DietasRepository
+import javax.inject.Inject
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -17,10 +18,10 @@ import com.nanduky.mycontrolflix.domain.repository.DietasRepository
  * Implementación del repositorio de dietas que coordina la obtención de datos
  * desde la fuente de datos local y los mapea a objetos de dominio.
  */
-class DietasRepositoryImpl(
+class DietasRepositoryImpl @Inject constructor(
     private val localDataSource: DataSourceDietLocal
 ) : DietasRepository {
-    override suspend fun getPreciosDietas(anio: Int): DietasDelAnio {
+    override suspend fun getPreciosDietas (anio: Int): DietasDelAnio {
 
         // Obtener los precios crudos para es año especifico desde la DataSource
         val precioParaElAnio = mapOf(
