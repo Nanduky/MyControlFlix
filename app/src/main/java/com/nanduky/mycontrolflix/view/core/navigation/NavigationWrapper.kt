@@ -2,7 +2,6 @@ package com.nanduky.mycontrolflix.view.core.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -17,13 +16,11 @@ import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.Settings
 import com.nanduky.mycontrolflix.view.screens.archive.ArchiveScreen
 import com.nanduky.mycontrolflix.view.screens.diets.DietasAniosList
 import com.nanduky.mycontrolflix.view.screens.diets.DietsAniosViewModel
-import com.nanduky.mycontrolflix.view.screens.diets.DietsAniosViewModelFactory
 import com.nanduky.mycontrolflix.view.screens.diets.DietsScreen
 import com.nanduky.mycontrolflix.view.screens.diets.SelectedDietScreen
 import com.nanduky.mycontrolflix.view.screens.documents.DocumentScreen
 import com.nanduky.mycontrolflix.view.screens.home.HomeScreen
 import com.nanduky.mycontrolflix.view.screens.home.HomeViewModel
-import com.nanduky.mycontrolflix.view.screens.home.HomeViewModelFactory
 import com.nanduky.mycontrolflix.view.screens.home.OthersActivityScreen
 import com.nanduky.mycontrolflix.view.screens.settings.MySettingScreen
 
