@@ -1,6 +1,7 @@
 package com.nanduky.mycontrolflix.domain.usecase
 
 import com.nanduky.mycontrolflix.domain.repository.DietsRepository
+import javax.inject.Inject
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -9,7 +10,7 @@ import com.nanduky.mycontrolflix.domain.repository.DietsRepository
  *
  */
 
-class UseCaseGetAniosDisponiblesImpl(
+class UseCaseGetAniosDisponiblesImpl @Inject constructor(
     private val dietsRepository: DietsRepository
 ) :
     UseCaseGetAniosDisponibles {

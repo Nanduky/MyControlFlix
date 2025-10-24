@@ -17,6 +17,18 @@ import dagger.hilt.components.SingletonComponent
  * Fecha de creación: 24/10/2025 a las 18:17
  *
  */
+/**
+ * Módulo de Inyección de Dependencias para la capa de datos.
+ *
+ * Este módulo se encarga de enseñar a Hilt cómo construir las dependencias
+ * definidas en los paquetes 'data' y 'domain'. Al estar instalado en
+ * `SingletonComponent`, todas las dependencias proveídas aquí tendrán un ciclo de
+ * vida de singleton (existirá una única instancia durante toda la vida de la app).
+ *
+ * Se utiliza `@Binds` para una mayor eficiencia, enlazando las interfaces
+ * (ej: `DietasRepository`) con sus implementaciones concretas (ej: `DietasRepositoryImpl`),
+ * las cuales Hilt ya sabe cómo crear gracias a la anotación `@Inject` en sus constructores.
+ */
 
 
 @Module

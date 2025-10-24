@@ -2,6 +2,7 @@ package com.nanduky.mycontrolflix.domain.usecase
 
 import com.nanduky.mycontrolflix.domain.model.DietasDelAnio
 import com.nanduky.mycontrolflix.domain.repository.DietasRepository
+import javax.inject.Inject
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -11,7 +12,7 @@ import com.nanduky.mycontrolflix.domain.repository.DietasRepository
  */
 
 
-class UseCaseGetDietaPorAnioImpl(
+class UseCaseGetDietaPorAnioImpl @Inject constructor(
     private val dietasRepository: DietasRepository
 ) : UseCaseGetDietaPorAnio {
     override suspend operator fun invoke(anio: Int): DietasDelAnio? {

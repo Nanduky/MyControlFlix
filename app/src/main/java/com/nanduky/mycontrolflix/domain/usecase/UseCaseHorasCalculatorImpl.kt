@@ -1,6 +1,7 @@
 package com.nanduky.mycontrolflix.domain.usecase
 
 import java.util.Locale
+import javax.inject.Inject
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -11,7 +12,7 @@ import java.util.Locale
  * Revisado
  */
 
-class UseCaseHorasCalculatorImpl: UseCaseHorasCalculator {
+class UseCaseHorasCalculatorImpl @Inject constructor() : UseCaseHorasCalculator {
         override fun calcularTotalMinutosTrabajados(
             horaInicio: Int?,
             minutoInicio: Int?,
