@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nanduky.mycontrolflix.MainActivity
 import com.nanduky.mycontrolflix.R
@@ -51,7 +52,8 @@ import kotlinx.coroutines.flow.collectLatest
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    homeViewModel: HomeViewModel,
+    homeViewModel: HomeViewModel = hiltViewModel(), // <- nuevo
+//    homeViewModel: HomeViewModel, <- antiguo
     navigateToOtherActivity: () -> Unit,
     navigateToSelectedDiet: (EnumDietaDetalle, adr: String) -> Unit
 ) {

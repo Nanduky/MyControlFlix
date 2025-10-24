@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseHorasCalculator
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.Serializable
 import java.util.Locale
+import javax.inject.Inject
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -28,8 +30,8 @@ import java.util.Locale
  * Revisado
  */
 
-
-class HomeViewModel(
+@HiltViewModel
+class HomeViewModel @Inject constructor(
     private val application: Application,
     private val horasCalculator: UseCaseHorasCalculator,
     private val savedStateHandle: SavedStateHandle
@@ -42,8 +44,6 @@ class HomeViewModel(
         private const val END_TIME_KEY = "endTime"
 
     }
-
-
     // Obtener el string una vez
     private val hoursZeroText: String by lazy {
         application.getString(R.string.my_homescreen_label_hours_zero)
@@ -64,7 +64,6 @@ class HomeViewModel(
 
     private val _eventChannel = Channel<HomeViewEvent>()
     val eventFlow = _eventChannel.receiveAsFlow()
-
 
     init { // NUEVO BLOQUE (no tenía init aquí)
         loadDietsDetallesToShow()
