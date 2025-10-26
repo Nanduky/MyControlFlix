@@ -3,10 +3,10 @@ package com.nanduky.mycontrolflix.view.screens.home
 import android.app.Application
 import android.icu.util.Calendar
 import androidx.compose.material3.SnackbarDuration
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nanduky.mycontrolflix.R
+import com.nanduky.mycontrolflix.data.repository.UserPreferencesRepository
 import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.domain.repository.DietsRepository
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseHorasCalculator
@@ -15,10 +15,11 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.io.Serializable
+import kotlinx.serialization.Serializable
 import java.util.Locale
 import javax.inject.Inject
 
@@ -35,17 +36,9 @@ import javax.inject.Inject
 class HomeViewModel @Inject constructor(
     private val application: Application,
     private val horasCalculator: UseCaseHorasCalculator,
-    private val savedStateHandle: SavedStateHandle,
     private val dietsRepository: DietsRepository,
+    private val userPreferencesRepository: UserPreferencesRepository
 ) : ViewModel() {
-
-    companion object {
-        private const val ADR_STATUS_KEY = "adrStatus"
-        private const val SELECTED_DATE_KEY = "selectedDate"
-        private const val START_TIME_KEY = "startTime"
-        private const val END_TIME_KEY = "endTime"
-
-    }
 
     // Obtener el string una vez
     private val hoursZeroText: String by lazy {
@@ -55,19 +48,7 @@ class HomeViewModel @Inject constructor(
     //  Variable temporal para saber qué dieta estamos actualizando
     private var dietTypeToUpdate: EnumDietaDetalle? = null
 
-    private val _uiState = MutableStateFlow(
-        HomeUiState(
-            // Inicializa valores con el valor por defecto al inicio
-            selectedDate = savedStateHandle.get<String>(SELECTED_DATE_KEY) ?: "",
-            startTime = savedStateHandle.get<TimeSelected>(START_TIME_KEY),
-            endTime = savedStateHandle.get<TimeSelected>(END_TIME_KEY),
-            selectedADR = savedStateHandle.get<EnumADRStatus>(ADR_STATUS_KEY) ?: EnumADRStatus.NO,
-            totalMinutes = 0L,
-            totalTimeFormatted = hoursZeroText,
-            dietsDetallesToShow = emptyList(),
-            selectedDiets = emptyMap(),
-        )
-    )
+    private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
     private val _eventChannel = Channel<HomeViewEvent>()
@@ -75,27 +56,35 @@ class HomeViewModel @Inject constructor(
 
 
     init {
-        loadDietsDetallesToShow()
-        // Re calcular el tiempo al cargar la pantalla
-        val initialTotalTime = calcularTotalTime(uiState.value.startTime, uiState.value.endTime)
-        _uiState.update {
-            it.copy(
-                totalMinutes = initialTotalTime,
-                totalTimeFormatted = formatTotalTime(initialTotalTime)
-            )
-        }
+        // Al iniciar, nos suscribimos a los cambios de DataStore
+        userPreferencesRepository.homeUiState
+            .onEach { savedState ->
+                // Cuando llega un estado guardado, lo aplicamos
+                // Si es la primera vez, será un HomeUiState() por defecto
+                _uiState.value = savedState
+
+                // Si la lista de dietas está vacía (primera vez), la cargamos.
+                if (savedState.dietsDetallesToShow.isEmpty()) {
+                    loadDietsDetallesToShow()
+                }
+            }
+            .launchIn(viewModelScope)
+    }
+
+    // Cada vez que el estado cambie, lo guardamos en el DataStore
+    private fun updateStateAndPersist(newState: HomeUiState) {
+        _uiState.value = newState
+        viewModelScope.launch { userPreferencesRepository.saveHomeUiState(newState) }
     }
 
     // Actualiza el estado del ADR
     fun onADRChange(selectedADR: EnumADRStatus) {
-        _uiState.update { it.copy(selectedADR = selectedADR) }
-        savedStateHandle[ADR_STATUS_KEY] = selectedADR
-    }
+        updateStateAndPersist(_uiState.value.copy(selectedADR = selectedADR))
+    } // no se usa
 
     // Actualiza el estado de la fecha
     fun onDateChange(selectedDate: String) {
-        _uiState.update { it.copy(selectedDate = selectedDate) }
-        savedStateHandle[SELECTED_DATE_KEY] = selectedDate
+        updateStateAndPersist(_uiState.value.copy(selectedDate = selectedDate))
         recalculateAllDietPrices()
     }
 
@@ -113,27 +102,25 @@ class HomeViewModel @Inject constructor(
     // Actualiza el estado de la hora de inicio
     fun onStartTimeChange(startTime: TimeSelected?) {
         val newTotalTime = calcularTotalTime(startTime, uiState.value.endTime)
-        _uiState.update {
-            it.copy(
+        updateStateAndPersist(
+            _uiState.value.copy(
                 startTime = startTime,
                 totalMinutes = newTotalTime,
                 totalTimeFormatted = formatTotalTime(newTotalTime)
             )
-        }
-        savedStateHandle[START_TIME_KEY] = startTime
+        )
     }
 
     // Actualiza el estado de la hora de finalización
     fun onEndTimeChange(endTime: TimeSelected?) {
         val newTotalTime = calcularTotalTime(uiState.value.startTime, endTime)
-        _uiState.update {
-            it.copy(
+        updateStateAndPersist(
+            _uiState.value.copy(
                 endTime = endTime,
                 totalMinutes = newTotalTime,
                 totalTimeFormatted = formatTotalTime(newTotalTime)
             )
-        }
-        savedStateHandle[END_TIME_KEY] = endTime
+        )
     }
 
     //Función para calcular el tiempo de trabajo formateado
@@ -184,16 +171,12 @@ class HomeViewModel @Inject constructor(
 
     // Función para limpiar el formulario
     fun onCleanForm() {
-        _uiState.value = HomeUiState(
-            totalTimeFormatted = hoursZeroText,
-            selectedADR = EnumADRStatus.NO,
-            selectedDiets = emptyMap(),
-        )
-
-        savedStateHandle.keys().forEach { savedStateHandle.remove<Any>(it) }
+        val initialState = HomeUiState(totalTimeFormatted = hoursZeroText)
+        updateStateAndPersist(initialState)
         loadDietsDetallesToShow()
-        viewModelScope.launch { _eventChannel.send(HomeViewEvent.ScrollToTop) }
-
+        viewModelScope.launch {
+            _eventChannel.send(HomeViewEvent.ScrollToTop)
+        }
     }
 
     // Función para seleccionar la fecha de Hoy SUGERENCIA --> onTodaySelected()
@@ -224,9 +207,7 @@ class HomeViewModel @Inject constructor(
             EnumDietaDetalle.DESAYUNO,
             EnumDietaDetalle.DORMIR
         )
-
-        _uiState.update { it.copy(dietsDetallesToShow = dietsToShow) }
-
+        updateStateAndPersist(_uiState.value.copy(dietsDetallesToShow = dietsToShow))
     }
 
     fun setDietTypeToUpdate(dietType: EnumDietaDetalle) {
@@ -234,12 +215,11 @@ class HomeViewModel @Inject constructor(
     }
 
     fun onDietResultReturned(selectedDietName: String) {
+        val currentState = uiState.value
         val dietType = dietTypeToUpdate ?: return
-        val currentDate = uiState.value.selectedDate
         val adr = uiState.value.selectedADR.name
-
         // Obtener el año
-        val yearToUse = getYearForCalculation(currentDate)
+        val yearToUse = getYearForCalculation(currentState.selectedDate)
 
         val price = findPriceForDiet(
             dietName = selectedDietName,
@@ -259,12 +239,9 @@ class HomeViewModel @Inject constructor(
                 SelectedDietInfo(name = selectedDietName, price = price)
             }
 
-        _uiState.update { currentState ->
-            val updatePrices = currentState.selectedDiets.toMutableMap()
-            updatePrices[dietType] = selectedInfo
-            currentState.copy(selectedDiets = updatePrices)
-
-        }
+        val updateDiets = _uiState.value.selectedDiets.toMutableMap()
+        updateDiets[dietType] = selectedInfo
+        updateStateAndPersist(_uiState.value.copy(selectedDiets = updateDiets))
         dietTypeToUpdate = null
     }
 
@@ -293,7 +270,7 @@ class HomeViewModel @Inject constructor(
                 recalculatedDiets[dietType] = null
             }
         }
-        _uiState.update { it.copy(selectedDiets = recalculatedDiets) }
+        updateStateAndPersist(_uiState.value.copy(selectedDiets = recalculatedDiets))
     }
 
     private fun getYearForCalculation(currentDate: String): Int {
@@ -318,6 +295,8 @@ class HomeViewModel @Inject constructor(
     /**
      * Busca el precio de una dieta específica para un año y tipo de dieta determinados.
      */
+
+    // Todo sacar esto de aquí, me duelen los ojos
     private fun findPriceForDiet(
         dietName: String,
         dietType: EnumDietaDetalle,
@@ -391,6 +370,7 @@ class HomeViewModel @Inject constructor(
 }
 
 // Valores de estado de home
+@Serializable
 data class HomeUiState(
     val selectedADR: EnumADRStatus = EnumADRStatus.NO,
     val selectedDate: String = "",
@@ -404,12 +384,14 @@ data class HomeUiState(
 )
 
 // Valor de hora seleccionada
-data class TimeSelected(val hour: Int, val minute: Int) : Serializable
+@Serializable
+data class TimeSelected(val hour: Int, val minute: Int)
+
+@Serializable
+data class SelectedDietInfo(val name: String, val price: Double)
 
 // Estados del ADR
 enum class EnumADRStatus { SI, NO }
-
-data class SelectedDietInfo(val name: String, val price: Double)
 
 
 
