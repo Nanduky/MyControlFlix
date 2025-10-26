@@ -26,6 +26,9 @@ roomKtx = "2.8.2"
 hilt = "2.57.2"
 hilt-navigation = "1.2.0"
 
+#--- Grupo de Dependencias de DB ---
+datastorePreferences = "1.1.7"
+
 [libraries]
 # --- Grupo de Kotlin y Herramientas de Build ---
 # (Estas librerías no se declaran aquí, se aplican como plugins)
@@ -48,6 +51,9 @@ androidx-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-toolin
 # Compose - Herramientas de Testeo
 androidx-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
 androidx-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
+
+#--- Grupo de Dependencias de DB ---
+androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastorePreferences" }
 
 # --- Grupo de Testing ---
 junit = { group = "junit", name = "junit", version.ref = "junit" }

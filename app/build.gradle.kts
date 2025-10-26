@@ -75,6 +75,9 @@ dependencies {
     implementation(libs.hilt.navigation)
     ksp(libs.hilt.compiler)
 
+    // --- Grupo de Dependencias de DB ---
+    implementation(libs.androidx.datastore.preferences)
+
     // --- Grupo de Testing ---
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
