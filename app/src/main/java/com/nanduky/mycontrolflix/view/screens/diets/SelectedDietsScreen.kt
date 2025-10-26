@@ -131,8 +131,16 @@ fun SelectedDietScreen(
                                     vertical = Dimens.SpacingSmall
                                 )
                                 .clickable(onClick = {
-                                    selectedDietsViewModel.onDietItemSelect(dietItem)
+//                                    selectedDietsViewModel.onDietItemSelect(dietItem)
+                                    // Envía el nombre de la dieta (dietItem) a la pantalla anterior
+                                    navController.previousBackStackEntry?.savedStateHandle?.set(
+                                        "selected_diet_name",
+                                        dietItem
+                                    )
+                                    // Cierra esta pantalla y vuelve a HomeScreen
+                                    navController.popBackStack()
                                 })
+
                         ) {
                             // Botón con el texto de la dieta
                             MyAppStyleButton(

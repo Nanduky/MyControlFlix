@@ -1,6 +1,7 @@
 package com.nanduky.mycontrolflix.view.core.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -44,12 +45,28 @@ fun NavigationWrapper(navController: NavHostController) {
     // Crea el NavHost que contendrá todas las vistas. Al abrir la app se mostrará la pantalla Home
     NavHost(navController = navController, startDestination = Home) {
 
-        composable<Home> {
+        composable<Home> {navBackStackEntry ->
             val homeViewModel: HomeViewModel = hiltViewModel()
+
+            // Escuchar si llega un resultado
+            LaunchedEffect(Unit) {
+                navBackStackEntry.savedStateHandle.getStateFlow<String?>("selected_diet_name", null)
+                    .collect { selectedDietName ->
+                        if (selectedDietName != null) {
+                            // Si llega un nombre, se lo pasamos al ViewModel
+                            homeViewModel.onDietResultReturned(selectedDietName)
+                            // Limpiamos el valor para no procesarlo de nuevo
+                            navBackStackEntry.savedStateHandle.remove<String>("selected_diet_name")
+                        }
+                    }
+            }
+
             HomeScreen(
                 homeViewModel = homeViewModel,
                 navigateToOtherActivity = { navController.navigate(OtherActivity) },
                 navigateToSelectedDiet = { enumDieta, adrValue ->
+                    // Antes de navegar, le decimos al ViewModel qué fila estamos editando
+                    homeViewModel.setDietTypeToUpdate(enumDieta)
                     // Navega a la pantalla de selección de dieta pasando los parámetros de forma segura.
                     val ruta = SelectedDiets(enumDieta, adrValue)
                     navController.navigate(ruta)

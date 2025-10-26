@@ -26,6 +26,7 @@ import com.nanduky.mycontrolflix.ui.components.MyAppText
 import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.ui.theme.shapeLabelEnd
 import com.nanduky.mycontrolflix.ui.theme.shapeLabelStart
+import java.util.Locale
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -189,7 +190,11 @@ fun LabelTotalHoras(totalTimeFormatted: String) {
 
 // Composable con el tipo de dieta, el botón y el precio
 @Composable
-fun TipoDieta(tipo: String, navigateToSelectedDiet: () -> Unit) {
+fun TipoDieta(
+    tipo: String,
+    price: Double?,
+    navigateToSelectedDiet: () -> Unit
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -207,13 +212,20 @@ fun TipoDieta(tipo: String, navigateToSelectedDiet: () -> Unit) {
         ) { MyAppStyleButton(stringResource(R.string.my_homescreen_button_select)) }
         Spacer(modifier = Modifier.width(Dimens.SpacingMedium))
         // Etiqueta con el precio
-        Box(Modifier.weight(1f)) { MyAppLabelFilled(stringResource(R.string.my_homescreen_label_diets_zero)) }
+        Box(Modifier.weight(1f)) {
+            val priceText = if(price != null && price > 0){
+                String.format(Locale.getDefault(), "%.2f", price)
+            } else{
+                stringResource(R.string.my_homescreen_label_diets_zero)
+            }
+            MyAppLabelFilled(priceText)
+        }
     }
 }
 
 // Etiquetas Total dietas y precio total
 @Composable
-fun LabelsTotalDiets() {
+fun LabelsTotalDiets(totalPrice: Double) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -228,8 +240,13 @@ fun LabelsTotalDiets() {
             )
         }
         Box(Modifier.weight(1f)) {
+            val priceText = if (totalPrice > 0) {
+                String.format(Locale.getDefault(), "%.2f€", totalPrice)
+            } else {
+                stringResource(R.string.my_homescreen_label_diets_zero)
+            }
             MyAppLabelFilled(
-                stringResource(R.string.my_homescreen_label_diets_zero),
+                text = priceText, // <-- USA el valor calculado
                 shape = shapeLabelEnd
             )
         }

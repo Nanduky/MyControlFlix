@@ -70,7 +70,7 @@ class SelectedDietsViewModel @Inject constructor(
         // Marcador de posición de la dieta:
         val finalDiets = dietsRepository.getAvailableDietNames(enumDietaDetalle!!)
 
-         _uiState.update {
+        _uiState.update {
             it.copy(
                 dietsList = finalDiets,
                 isLoading = false,
@@ -95,7 +95,7 @@ class SelectedDietsViewModel @Inject constructor(
         _uiState.update { it.copy(error = errorMessage, isLoading = false) }
     }
 
-    fun onDietItemSelect(item: String) {
+    fun onDietItemSelect(item: String) { //  Todo Nunca usado
         _uiState.update {
             it.copy(selectedItem = item)
         }

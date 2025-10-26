@@ -141,7 +141,8 @@ fun HomeScreen(
                     // 📅 BOTÓN "OTRO DÍA": abre el diálogo para seleccionar manualmente la fecha
                     Box(modifier = Modifier.weight(1f)) {
                         // Muestra el dialogo para seleccionar una fecha
-                        DataPickerBridge(onDateChange = homeViewModel::onOtherDaySelected
+                        DataPickerBridge(
+                            onDateChange = homeViewModel::onOtherDaySelected
                         ) { onClick ->
                             ButtonOtherDay(onOtherDayClick = onClick)
                         }
@@ -177,7 +178,7 @@ fun HomeScreen(
                             strValue = stringResource(R.string.homescreen_radiobutton_yes),
                             state = EnumADRStatus.SI,
                             selectedADR = uiState.selectedADR,
-                            onSelectedName =  homeViewModel::onADRChange
+                            onSelectedName = homeViewModel::onADRChange
                         )
                     }
 
@@ -187,7 +188,7 @@ fun HomeScreen(
                             strValue = stringResource(R.string.homescreen_radiobutton_no),
                             state = EnumADRStatus.NO,
                             selectedADR = uiState.selectedADR,
-                            onSelectedName =  homeViewModel::onADRChange
+                            onSelectedName = homeViewModel::onADRChange
                         )
                     }
                 }
@@ -215,7 +216,10 @@ fun HomeScreen(
                 ) { onClickLambda ->
                     SelectedHours(
                         hourSelected = stringResource(R.string.homescreen_button_hour_start),
-                        selectTimeWork = formatTime(time = uiState.startTime, defaultString = hoursZeroText)
+                        selectTimeWork = formatTime(
+                            time = uiState.startTime,
+                            defaultString = hoursZeroText
+                        )
                     ) {
                         onClickLambda()
                     }
@@ -231,11 +235,14 @@ fun HomeScreen(
                 TimePickerBridge(
                     title = stringResource(R.string.home_screen_select_end_time),
                     initialTime = uiState.endTime,
-                    onTimeChange =  homeViewModel::onEndTimeChange
+                    onTimeChange = homeViewModel::onEndTimeChange
                 ) { onClickLambda ->
                     SelectedHours(
                         hourSelected = stringResource(R.string.homescreen_button_hour_end),
-                        selectTimeWork = formatTime(time = uiState.endTime, defaultString = hoursZeroText)
+                        selectTimeWork = formatTime(
+                            time = uiState.endTime,
+                            defaultString = hoursZeroText
+                        )
                     ) {
                         onClickLambda()
                     }
@@ -256,17 +263,26 @@ fun HomeScreen(
 
             // Tipos de dieta, botones y precios
             items(uiState.dietsDetallesToShow) { dieta ->
-                TipoDieta(tipo = stringResource(dieta.stringResId)) {
+                TipoDieta(
+                    tipo = stringResource(dieta.stringResId),
+                    price = uiState.selectedDiets[dieta]?.price
+                ) {
                     navigateToSelectedDiet(
                         dieta,
                         uiState.selectedADR.name
                     )
-                }
+                } // Mi tipo de dieta es ligeramente diferente al tuyo
                 Spacer(Modifier.height(5.dp))
             }
 
             // Etiquetas Total dietas y precio totalTotal dietas
-            item { LabelsTotalDiets() }
+            item {
+                // Suma todos los precios del mapa que no sean nulos.
+                val totalDietsPrice = uiState.selectedDiets.values
+                    .filterNotNull()
+                    .sumOf { it.price }
+                LabelsTotalDiets(totalDietsPrice)
+            }
 
             // Spacer separator ******************************** FIN DIETAS ************************
             item { MyAppDivider() }
