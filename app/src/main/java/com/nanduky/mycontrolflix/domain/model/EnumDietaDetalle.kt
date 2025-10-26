@@ -17,9 +17,9 @@ import com.nanduky.mycontrolflix.R
 enum class EnumDietaDetalle(@param:StringRes val stringResId: Int) {
     NORMAL(stringResId = R.string.enum_dieta_detalle_normal),
     CON_ADR(stringResId = R.string.enum_dieta_detalle_with_adr),
+    DESAYUNO(stringResId = R.string.enum_dieta_detalle_breakfast),
     COMIDA(stringResId = R.string.enum_dieta_detalle_lunch),
     CENA(stringResId = R.string.enum_dieta_detalle_dinner),
-    DESAYUNO(stringResId = R.string.enum_dieta_detalle_breakfast),
     DORMIR(stringResId = R.string.enum_dieta_detalle_sleep)
 }
 

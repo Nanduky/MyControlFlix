@@ -202,9 +202,9 @@ class HomeViewModel @Inject constructor(
     private fun loadDietsDetallesToShow() {
         // La lista de dietas depende del estado del ADR
         val dietsToShow = listOf(
+            EnumDietaDetalle.DESAYUNO,
             EnumDietaDetalle.COMIDA,
             EnumDietaDetalle.CENA,
-            EnumDietaDetalle.DESAYUNO,
             EnumDietaDetalle.DORMIR
         )
         updateStateAndPersist(_uiState.value.copy(dietsDetallesToShow = dietsToShow))

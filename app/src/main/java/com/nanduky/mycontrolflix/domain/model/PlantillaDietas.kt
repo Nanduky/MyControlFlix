@@ -14,10 +14,10 @@ package com.nanduky.mycontrolflix.domain.model
 // Plantilla de dietas y sus conceptos --> capa domain
 object PlantillaDietas {
     private val listaCompleta: List<EnumDietaDetalle> = listOf(
+        EnumDietaDetalle.DESAYUNO, // Desayuno
         EnumDietaDetalle.COMIDA,
         EnumDietaDetalle.CENA,
         EnumDietaDetalle.DORMIR,
-        EnumDietaDetalle.DESAYUNO // Desayuno
     )
 
     val plantillaDietas: Map<EnumDietaGeneral, List<EnumDietaDetalle>> = mapOf(
