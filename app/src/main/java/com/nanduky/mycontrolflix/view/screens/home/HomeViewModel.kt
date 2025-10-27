@@ -35,6 +35,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
+    // DEPENDENCIAS INYECTADAS
     private val application: Application,
     private val horasCalculator: UseCaseHorasCalculator,
     private val dietsRepository: DietsRepository,
@@ -42,20 +43,21 @@ class HomeViewModel @Inject constructor(
     private val useCaseCalculateDietPrice: UseCaseCalculateDietPrice,
 ) : ViewModel() {
 
+    // PROPIEDADES PRIVADAS (helpers, constantes, etc.)
     // Obtener el string una vez
-    private val hoursZeroText: String by lazy {
-        application.getString(R.string.my_homescreen_label_hours_zero)
-    }
+    private val hoursZeroText: String by lazy { application.getString(R.string.my_homescreen_label_hours_zero) }
 
     //  Variable temporal para saber qué dieta estamos actualizando
     private var dietTypeToUpdate: EnumDietaDetalle? = null
+    private var lastBackPressTime = 0L
+    private val doubleBackPressExitDelay = 2000L // 2 segundos
 
+    // ESTADO (StateFlow) Y EVENTOS (Channel/Flow) PÚBLICOS
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
     private val _eventChannel = Channel<HomeViewEvent>()
     val eventFlow = _eventChannel.receiveAsFlow()
-
 
     init {
         // Al iniciar, nos suscribimos a los cambios de DataStore
@@ -73,12 +75,11 @@ class HomeViewModel @Inject constructor(
             .launchIn(viewModelScope)
     }
 
-    // Cada vez que el estado cambie, lo guardamos en el DataStore
-    private fun updateStateAndPersist(newState: HomeUiState) {
-        _uiState.value = newState
-        viewModelScope.launch { userPreferencesRepository.saveHomeUiState(newState) }
-    }
+    // =================================================================
+    // GESTORES DE EVENTOS DE LA UI (Funciones Públicas)
+    // =================================================================
 
+    // --- Eventos del formulario principal ---
     // Actualiza el estado del ADR
     fun onADRChange(selectedADR: EnumADRStatus) {
         updateStateAndPersist(_uiState.value.copy(selectedADR = selectedADR))
@@ -89,17 +90,6 @@ class HomeViewModel @Inject constructor(
         updateStateAndPersist(_uiState.value.copy(selectedDate = selectedDate))
         recalculateAllDietPrices()
         validateForm()
-    }
-
-    // Formateo de los minutos
-    private fun formatTotalTime(totalMinutes: Long): String {
-        return if (totalMinutes > 0) {
-            val hours = totalMinutes / 60
-            val minutes = totalMinutes % 60
-            String.format(Locale.ROOT, "%02d:%02d", hours, minutes)
-        } else {
-            hoursZeroText
-        }
     }
 
     // Actualiza el estado de la hora de inicio
@@ -128,50 +118,10 @@ class HomeViewModel @Inject constructor(
         validateForm()
     }
 
-    //Función para calcular el tiempo de trabajo formateado
-    private fun calcularTotalTime(startTime: TimeSelected?, endTime: TimeSelected?): Long {
-        return horasCalculator.getTotalMinutesAsLong(
-            horaInicio = startTime?.hour,
-            minutoInicio = startTime?.minute,
-            horaFin = endTime?.hour,
-            minutoFin = endTime?.minute,
-        )
-    }
-
-    // --- Función para solicitar mostrar un SnackBar ---
-    fun requestShowSnackBar(
-        message: String,
-        duration: SnackbarDuration = SnackbarDuration.Short
-    ) {
-        viewModelScope.launch {
-            _eventChannel.send(HomeViewEvent.ShowSnackbar(message, duration))
-        }
-    }
-
-    private var lastBackPressTime = 0L
-    private val doubleBackPressExitDelay = 2000L // 2 segundos
-
-    // Función pàra controlar si se pulsa dos veces el botón "Atrás" para salir de la app
-    fun onNavigateBackAttempt() {
-        val currentTime = System.currentTimeMillis()
-        if (currentTime - lastBackPressTime < doubleBackPressExitDelay) {
-            viewModelScope.launch {
-                _eventChannel.send(HomeViewEvent.ExitApp)
-            }
-            lastBackPressTime = 0L
-        } else {
-            lastBackPressTime = currentTime
-            requestShowSnackBar(application.getString(R.string.home_view_model_press_again_to_exit))
-        }
-    }
-
     // Función para guardar los datos del form
     fun onSaveForm() {
-
         // Evento para después de guardar
-        viewModelScope.launch {
-            onCleanForm()
-        }
+        viewModelScope.launch { onCleanForm() }
     }
 
     // Función para limpiar el formulario
@@ -185,6 +135,7 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    // --- Eventos del DatePicker ---
     // Función para seleccionar la fecha de Hoy SUGERENCIA --> onTodaySelected()
     fun onTodaySelected() {
         val today = Calendar.getInstance()
@@ -207,32 +158,10 @@ class HomeViewModel @Inject constructor(
         validateForm()
     }
 
-    private fun loadDietsDetallesToShow() {
-        // La lista de dietas depende del estado del ADR
-        val dietsToShow = listOf(
-            EnumDietaDetalle.DESAYUNO,
-            EnumDietaDetalle.COMIDA,
-            EnumDietaDetalle.CENA,
-            EnumDietaDetalle.DORMIR
-        )
-        updateStateAndPersist(_uiState.value.copy(dietsDetallesToShow = dietsToShow))
-    }
-
+    // --- Eventos de las Dietas ---
     fun setDietTypeToUpdate(dietType: EnumDietaDetalle) {
         dietTypeToUpdate = dietType
     }
-
-    private fun validateForm() {
-        val currentState = _uiState.value
-
-        val isFormNowValid = currentState.selectedDate != "" &&
-                currentState.startTime != null &&
-                currentState.endTime != null
-
-        updateStateAndPersist(currentState.copy(isEnabledButton = isFormNowValid))
-
-    }
-
 
     fun onDietResultReturned(selectedDietName: String) {
         val currentState = uiState.value
@@ -264,6 +193,84 @@ class HomeViewModel @Inject constructor(
         updateDiets[dietType] = selectedInfo
         updateStateAndPersist(_uiState.value.copy(selectedDiets = updateDiets))
         dietTypeToUpdate = null
+    }
+
+    // --- Eventos de Navegación y Sistema ---
+    // Función pàra controlar si se pulsa dos veces el botón "Atrás" para salir de la app
+    fun onNavigateBackAttempt() {
+        val currentTime = System.currentTimeMillis()
+        if (currentTime - lastBackPressTime < doubleBackPressExitDelay) {
+            viewModelScope.launch {
+                _eventChannel.send(HomeViewEvent.ExitApp)
+            }
+            lastBackPressTime = 0L
+        } else {
+            lastBackPressTime = currentTime
+            requestShowSnackBar(application.getString(R.string.home_view_model_press_again_to_exit))
+        }
+    }
+
+    // --- Función para solicitar mostrar un SnackBar ---
+    fun requestShowSnackBar(
+        message: String,
+        duration: SnackbarDuration = SnackbarDuration.Short
+    ) {
+        viewModelScope.launch {
+            _eventChannel.send(HomeViewEvent.ShowSnackbar(message, duration))
+        }
+    }
+
+    // =================================================================
+    // LÓGICA INTERNA (Funciones Privadas)
+    // =================================================================
+
+    // Cada vez que el estado cambie, lo guardamos en el DataStore
+    private fun updateStateAndPersist(newState: HomeUiState) {
+        _uiState.value = newState
+        viewModelScope.launch { userPreferencesRepository.saveHomeUiState(newState) }
+    }
+
+    private fun validateForm() {
+        val currentState = _uiState.value
+
+        val isFormNowValid = currentState.selectedDate != "" &&
+                currentState.startTime != null &&
+                currentState.endTime != null
+
+        updateStateAndPersist(currentState.copy(isEnabledButton = isFormNowValid))
+
+    }
+
+    // Formateo de los minutos
+    private fun formatTotalTime(totalMinutes: Long): String {
+        return if (totalMinutes > 0) {
+            val hours = totalMinutes / 60
+            val minutes = totalMinutes % 60
+            String.format(Locale.ROOT, "%02d:%02d", hours, minutes)
+        } else {
+            hoursZeroText
+        }
+    }
+
+    //Función para calcular el tiempo de trabajo formateado
+    private fun calcularTotalTime(startTime: TimeSelected?, endTime: TimeSelected?): Long {
+        return horasCalculator.getTotalMinutesAsLong(
+            horaInicio = startTime?.hour,
+            minutoInicio = startTime?.minute,
+            horaFin = endTime?.hour,
+            minutoFin = endTime?.minute,
+        )
+    }
+
+    private fun loadDietsDetallesToShow() {
+        // La lista de dietas depende del estado del ADR
+        val dietsToShow = listOf(
+            EnumDietaDetalle.DESAYUNO,
+            EnumDietaDetalle.COMIDA,
+            EnumDietaDetalle.CENA,
+            EnumDietaDetalle.DORMIR
+        )
+        updateStateAndPersist(_uiState.value.copy(dietsDetallesToShow = dietsToShow))
     }
 
     private fun recalculateAllDietPrices() {
