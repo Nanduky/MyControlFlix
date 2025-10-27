@@ -9,6 +9,7 @@ import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.data.repository.UserPreferencesRepository
 import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.domain.repository.DietsRepository
+import com.nanduky.mycontrolflix.domain.usecase.UseCaseCalculateDietPrice
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseHorasCalculator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
@@ -37,7 +38,8 @@ class HomeViewModel @Inject constructor(
     private val application: Application,
     private val horasCalculator: UseCaseHorasCalculator,
     private val dietsRepository: DietsRepository,
-    private val userPreferencesRepository: UserPreferencesRepository
+    private val userPreferencesRepository: UserPreferencesRepository,
+    private val useCaseCalculateDietPrice: UseCaseCalculateDietPrice,
 ) : ViewModel() {
 
     // Obtener el string una vez
@@ -239,7 +241,7 @@ class HomeViewModel @Inject constructor(
         // Obtener el año
         val yearToUse = getYearForCalculation(currentState.selectedDate)
 
-        val price = findPriceForDiet(
+        val price = useCaseCalculateDietPrice(
             dietName = selectedDietName,
             dietType = dietType,
             year = yearToUse,
@@ -276,7 +278,7 @@ class HomeViewModel @Inject constructor(
         // Recorremos las dietas seleccionadas
         for ((dietType, dietInfo) in currentState.selectedDiets) {
             if (dietInfo != null) {
-                val newPrice = findPriceForDiet(
+                val newPrice = useCaseCalculateDietPrice(
                     dietName = dietInfo.name,
                     dietType = dietType,
                     year = yearToUse,
@@ -309,83 +311,6 @@ class HomeViewModel @Inject constructor(
             availableYears.maxOrNull() ?: currentCalendarYear
         }
     }
-
-
-    /**
-     * Busca el precio de una dieta específica para un año y tipo de dieta determinados.
-     */
-
-    // Todo sacar esto de aquí, me duelen los ojos
-    private fun findPriceForDiet(
-        dietName: String,
-        dietType: EnumDietaDetalle,
-        year: Int,
-        adr: String
-    ): Double {
-        val pricesForYear = dietsRepository.getDefaultDietsPricesByYearMap()[year] ?: return 0.0
-
-        val nacionalName = application.getString(R.string.selected_diets_viewmodel_diet_nacional)
-        val plazaName = application.getString(R.string.selected_diets_viewmodel_diet_place)
-        val adrName = application.getString(R.string.selected_diets_viewmodel_diet_adr)
-        val tirName = application.getString(R.string.selected_diets_viewmodel_diet_tir)
-        val italiaName = application.getString(R.string.selected_diets_viewmodel_diet_italia)
-        val alemaniaName = application.getString(R.string.selected_diets_viewmodel_diet_alemania)
-        val deleteName = application.getString(R.string.selected_diets_viewmodel_delete_diet)
-
-        // Si el usuario selecciona "Borrar dieta", el precio es 0.
-        if (dietName == deleteName) return 0.0
-
-        return when (dietName) {
-            nacionalName -> when (dietType) {
-                EnumDietaDetalle.COMIDA -> pricesForYear.nacCom
-                EnumDietaDetalle.CENA -> pricesForYear.nacCen
-                EnumDietaDetalle.DORMIR -> pricesForYear.nacDor
-                EnumDietaDetalle.DESAYUNO -> pricesForYear.nacDes
-                else -> 0.0
-            }
-
-            adrName -> when (dietType) {
-                EnumDietaDetalle.COMIDA -> pricesForYear.adrCom
-                EnumDietaDetalle.CENA -> pricesForYear.adrCen
-                EnumDietaDetalle.DORMIR -> pricesForYear.adrDor
-                EnumDietaDetalle.DESAYUNO -> pricesForYear.adrDes
-                else -> 0.0
-            }
-
-            plazaName -> when (adr) {
-                "SI" -> pricesForYear.plaAdr
-                "NO" -> pricesForYear.plaNor
-                else -> 0.0
-            }
-
-            tirName -> when (dietType) {
-                EnumDietaDetalle.COMIDA -> pricesForYear.tirCom
-                EnumDietaDetalle.CENA -> pricesForYear.tirCen
-                EnumDietaDetalle.DORMIR -> pricesForYear.tirDor
-                EnumDietaDetalle.DESAYUNO -> pricesForYear.tirDes
-                else -> 0.0
-            }
-
-            italiaName -> when (dietType) {
-                EnumDietaDetalle.COMIDA -> pricesForYear.itaCom
-                EnumDietaDetalle.CENA -> pricesForYear.itaCen
-                EnumDietaDetalle.DORMIR -> pricesForYear.itaDor
-                EnumDietaDetalle.DESAYUNO -> pricesForYear.itaDes
-                else -> 0.0
-            }
-
-            alemaniaName -> when (dietType) {
-                EnumDietaDetalle.COMIDA -> pricesForYear.aleCom
-                EnumDietaDetalle.CENA -> pricesForYear.aleCen
-                EnumDietaDetalle.DORMIR -> pricesForYear.aleDor
-                EnumDietaDetalle.DESAYUNO -> pricesForYear.aleDes
-                else -> 0.0
-            }
-
-            else -> 0.0
-        }
-    }
-
 }
 
 // Valores de estado de home
@@ -400,8 +325,7 @@ data class HomeUiState(
     val dietsDetallesToShow: List<EnumDietaDetalle> = emptyList(),
     val selectedDiets: Map<EnumDietaDetalle, SelectedDietInfo?> = emptyMap(),
     val isEnabledButton: Boolean = false,
-
-    )
+)
 
 // Valor de hora seleccionada
 @Serializable
