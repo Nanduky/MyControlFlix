@@ -6,7 +6,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import com.nanduky.mycontrolflix.ui.theme.Dimens
 
 
 /*
@@ -24,6 +26,7 @@ import androidx.compose.ui.unit.dp
 fun MyAppStyleButton(
     text: String,
     textColor: Color = MaterialTheme.colorScheme.onPrimary,
+    fontSize: TextUnit = Dimens.FontSizeMedium,
     backgroundColor: Color = MaterialTheme.colorScheme.primary
 ) {
     MyAppStyleButtonBase(
@@ -33,6 +36,7 @@ fun MyAppStyleButton(
             .height(40.dp),
         backgroundColor = backgroundColor,
         textColor = textColor,
+        fontSize = fontSize
     )
 }
 

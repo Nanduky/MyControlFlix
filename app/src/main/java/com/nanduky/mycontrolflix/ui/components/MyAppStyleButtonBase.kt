@@ -8,8 +8,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.nanduky.mycontrolflix.ui.theme.Dimens
 
 
 /*
@@ -26,7 +27,8 @@ fun MyAppStyleButtonBase(
     text: String,
     modifier: Modifier, // El tamaño y otras cosas vendrán por aquí
     backgroundColor: Color,
-    textColor: Color
+    textColor: Color,
+    fontSize: TextUnit = Dimens.FontSizeMedium,
 ) {
     MyAppText(
         text = text,
@@ -38,7 +40,7 @@ fun MyAppStyleButtonBase(
                 shape = MaterialTheme.shapes.small,
                 brush = MyDynamicBrush()
             ),
-        fontSize = 20.sp,
+        fontSize = fontSize,
         color = textColor,
         textAlign = TextAlign.Center
     )

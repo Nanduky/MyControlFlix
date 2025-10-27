@@ -14,6 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.nanduky.mycontrolflix.R
@@ -210,13 +211,23 @@ fun TipoDieta(
             Modifier
                 .weight(2f)
                 .clickable { navigateToSelectedDiet() }
-        ) { MyAppStyleButton(btnSelectedText) }
+        ) {
+            val isSelected = btnSelectedText != stringResource(R.string.my_homescreen_button_select)
+            val textColor = if (isSelected) Color.Green else MaterialTheme.colorScheme.onPrimary
+            val fontSize = if (isSelected) {
+                Dimens.FontSizeExtraSmall
+            } else {
+                Dimens.FontSizeMedium
+            }
+
+            MyAppStyleButton(text = btnSelectedText, textColor = textColor, fontSize = fontSize)
+        }
         Spacer(modifier = Modifier.width(Dimens.SpacingMedium))
         // Etiqueta con el precio
         Box(Modifier.weight(1f)) {
-            val priceText = if(price != null && price > 0){
+            val priceText = if (price != null && price > 0) {
                 String.format(Locale.getDefault(), "%.2f", price)
-            } else{
+            } else {
                 stringResource(R.string.my_homescreen_label_diets_zero)
             }
             MyAppLabelFilled(priceText)

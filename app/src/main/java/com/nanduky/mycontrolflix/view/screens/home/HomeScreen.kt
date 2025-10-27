@@ -278,7 +278,7 @@ fun HomeScreen(
                         dieta,
                         uiState.selectedADR.name
                     )
-                } // Mi tipo de dieta es ligeramente diferente al tuyo
+                }
                 Spacer(Modifier.height(5.dp))
             }
 
