@@ -263,10 +263,17 @@ fun HomeScreen(
 
             // Tipos de dieta, botones y precios
             items(uiState.dietsDetallesToShow) { dieta ->
+
+                val selectedDietInfo = uiState.selectedDiets[dieta]
+
+                val buttonText = selectedDietInfo?.name ?: stringResource(R.string.my_homescreen_button_select)
+
                 TipoDieta(
                     tipo = stringResource(dieta.stringResId),
-                    price = uiState.selectedDiets[dieta]?.price
+                    price = uiState.selectedDiets[dieta]?.price,
+                    btnSelectedText = buttonText
                 ) {
+
                     navigateToSelectedDiet(
                         dieta,
                         uiState.selectedADR.name

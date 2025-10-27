@@ -80,7 +80,7 @@ class HomeViewModel @Inject constructor(
     // Actualiza el estado del ADR
     fun onADRChange(selectedADR: EnumADRStatus) {
         updateStateAndPersist(_uiState.value.copy(selectedADR = selectedADR))
-    } // no se usa
+    }
 
     // Actualiza el estado de la fecha
     fun onDateChange(selectedDate: String) {

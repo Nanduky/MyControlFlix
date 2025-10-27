@@ -193,6 +193,7 @@ fun LabelTotalHoras(totalTimeFormatted: String) {
 fun TipoDieta(
     tipo: String,
     price: Double?,
+    btnSelectedText: String,
     navigateToSelectedDiet: () -> Unit
 ) {
     Row(
@@ -209,7 +210,7 @@ fun TipoDieta(
             Modifier
                 .weight(2f)
                 .clickable { navigateToSelectedDiet() }
-        ) { MyAppStyleButton(stringResource(R.string.my_homescreen_button_select)) }
+        ) { MyAppStyleButton(btnSelectedText) }
         Spacer(modifier = Modifier.width(Dimens.SpacingMedium))
         // Etiqueta con el precio
         Box(Modifier.weight(1f)) {
