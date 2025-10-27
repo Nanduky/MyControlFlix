@@ -9,9 +9,13 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
+// ---------------------------------------------------------------------------------
+// Paletas de colores estándar de Material Design (esto ya lo tenías bien)
+// ---------------------------------------------------------------------------------
 private val DarkColorScheme = darkColorScheme(
     primary = MyBlue20,
     onPrimary = Color.White,
@@ -39,9 +43,38 @@ private val LightColorScheme = lightColorScheme(
     onSurface = Color.Black
     )
 
+// ---------------------------------------------------------------------------------
+// Definición de nuestros colores personalizados (ESTO ES LO QUE FALTABA)
+// ---------------------------------------------------------------------------------
+
+
+// Primero, creamos una clase para agrupar nuestros colores.
+data class CustomColors(
+    val success: Color
+    // Aquí podrías añadir más colores en el futuro, como `error`, `warning`, etc.
+)
+
+// Segundo, definimos los valores para el tema CLARO.
+val lightCustomColors = CustomColors(
+    success = Color(0xFF4CAF50) // Un verde estándar y visible para fondos claros.
+)
+
+// Tercero, definimos los valores para el tema OSCURO.
+val darkCustomColors = CustomColors(
+    success = Color(0xFF06F00C) // Un verde más brillante para que destaque en fondos oscuros.
+)
+
+// Cuarto, creamos el "transportador" (CompositionLocal) que llevará los colores por la app.
+// Le damos `lightCustomColors` como valor por defecto.
+val LocalCustomColors = staticCompositionLocalOf { lightCustomColors }
+
+
+// ---------------------------------------------------------------------------------
+// El `Composable` del tema principal
+// -------------------------------------------------------------------------------
 @Composable
 fun MyControlFlixTheme(
-    darkTheme: Boolean = true, // Bloqueado temporalmete a tema oscura
+    darkTheme: Boolean = true, // Todo Bloqueado temporalmente a tema oscura
     //darkTheme: Boolean = isSystemInDarkTheme(),
     // Dynamic color is available on Android 12+
     dynamicColor: Boolean = false,
@@ -52,7 +85,6 @@ fun MyControlFlixTheme(
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-
         darkTheme -> DarkColorScheme
         else -> LightColorScheme
     }
@@ -70,18 +102,26 @@ fun MyControlFlixTheme(
 
 }
 
-
+// ---------------------------------------------------------------------------------
+// Nuestro objeto de acceso rápido
+// ---------------------------------------------------------------------------------
 object MyTheme {
-
+    // Atajo para los colores estándar del tema actual
     val colors: ColorScheme
         @Composable
         get() = MaterialTheme.colorScheme
+
+    // Atajo para nuestros colores personalizados del tema actual
     val customColors: CustomColors
         @Composable
         get() = LocalCustomColors.current
+
+    // Atajo extra solo para el color 'success' (opcional, pero cómodo)
     val success: Color
     @Composable
     get() = LocalCustomColors.current.success
+
+
 }
 
 

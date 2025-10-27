@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -29,6 +30,7 @@ fun MyAppStyleButtonBase(
     backgroundColor: Color,
     textColor: Color,
     fontSize: TextUnit = Dimens.FontSizeMedium,
+    fontWeight: FontWeight = FontWeight.Normal,
 ) {
     MyAppText(
         text = text,
@@ -42,7 +44,8 @@ fun MyAppStyleButtonBase(
             ),
         fontSize = fontSize,
         color = textColor,
-        textAlign = TextAlign.Center
+        textAlign = TextAlign.Center,
+        fontWeight = fontWeight
     )
 }
 

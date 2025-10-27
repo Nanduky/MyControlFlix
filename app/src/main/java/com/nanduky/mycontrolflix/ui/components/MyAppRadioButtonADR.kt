@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.nanduky.mycontrolflix.ui.theme.Dimens
+import com.nanduky.mycontrolflix.ui.theme.MyTheme
 
 
 /*
@@ -48,7 +49,8 @@ fun MyAppRadioButtonADR(name: String, selected: Boolean, onItemSelected: () -> U
         RadioButton(
             selected = selected,
             colors = RadioButtonDefaults.colors(
-                selectedColor = Color.Green,
+                selectedColor = MyTheme.customColors.success,
+//                selectedColor = Color.Green,
                 unselectedColor = Color.Unspecified
             ),
             onClick = { onItemSelected() }

@@ -14,7 +14,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.nanduky.mycontrolflix.R
@@ -25,6 +24,7 @@ import com.nanduky.mycontrolflix.ui.components.MyAppStyleButton
 import com.nanduky.mycontrolflix.ui.components.MyAppStyleButtonLarge
 import com.nanduky.mycontrolflix.ui.components.MyAppText
 import com.nanduky.mycontrolflix.ui.theme.Dimens
+import com.nanduky.mycontrolflix.ui.theme.MyTheme
 import com.nanduky.mycontrolflix.ui.theme.shapeLabelEnd
 import com.nanduky.mycontrolflix.ui.theme.shapeLabelStart
 import java.util.Locale
@@ -213,14 +213,18 @@ fun TipoDieta(
                 .clickable { navigateToSelectedDiet() }
         ) {
             val isSelected = btnSelectedText != stringResource(R.string.my_homescreen_button_select)
-            val textColor = if (isSelected) Color.Green else MaterialTheme.colorScheme.onPrimary
-            val fontSize = if (isSelected) {
-                Dimens.FontSizeExtraSmall
-            } else {
-                Dimens.FontSizeMedium
-            }
+            val textColor =
+                if (isSelected) MyTheme.customColors.success else MyTheme.colors.onPrimary
+            val fontSize = if (isSelected) Dimens.FontSizeExtraSmall else Dimens.FontSizeMedium
+            val fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
 
-            MyAppStyleButton(text = btnSelectedText, textColor = textColor, fontSize = fontSize)
+
+            MyAppStyleButton(
+                text = btnSelectedText,
+                textColor = textColor,
+                fontSize = fontSize,
+                fontWeight = fontWeight
+            )
         }
         Spacer(modifier = Modifier.width(Dimens.SpacingMedium))
         // Etiqueta con el precio
