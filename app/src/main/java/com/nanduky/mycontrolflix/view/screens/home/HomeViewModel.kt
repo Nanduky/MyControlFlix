@@ -86,6 +86,7 @@ class HomeViewModel @Inject constructor(
     fun onDateChange(selectedDate: String) {
         updateStateAndPersist(_uiState.value.copy(selectedDate = selectedDate))
         recalculateAllDietPrices()
+        validateForm()
     }
 
     // Formateo de los minutos
@@ -109,6 +110,7 @@ class HomeViewModel @Inject constructor(
                 totalTimeFormatted = formatTotalTime(newTotalTime)
             )
         )
+        validateForm()
     }
 
     // Actualiza el estado de la hora de finalización
@@ -121,6 +123,7 @@ class HomeViewModel @Inject constructor(
                 totalTimeFormatted = formatTotalTime(newTotalTime)
             )
         )
+        validateForm()
     }
 
     //Función para calcular el tiempo de trabajo formateado
@@ -174,6 +177,7 @@ class HomeViewModel @Inject constructor(
         val initialState = HomeUiState(totalTimeFormatted = hoursZeroText)
         updateStateAndPersist(initialState)
         loadDietsDetallesToShow()
+        validateForm()
         viewModelScope.launch {
             _eventChannel.send(HomeViewEvent.ScrollToTop)
         }
@@ -189,6 +193,7 @@ class HomeViewModel @Inject constructor(
             Locale.ROOT, "%02d/%02d/%d", day, month, year
         )
         onDateChange(formattedDate)
+        validateForm()
     }
 
     // Función para seleccionar otra ficha SUGERENCIA --> onOtherDaySelected()
@@ -197,6 +202,7 @@ class HomeViewModel @Inject constructor(
             Locale.ROOT, "%02d/%02d/%d", day, month, year
         )
         onDateChange(formattedDate)
+        validateForm()
     }
 
     private fun loadDietsDetallesToShow() {
@@ -214,6 +220,18 @@ class HomeViewModel @Inject constructor(
         dietTypeToUpdate = dietType
     }
 
+    private fun validateForm() {
+        val currentState = _uiState.value
+
+        val isFormNowValid = currentState.selectedDate != "" &&
+                currentState.startTime != null &&
+                currentState.endTime != null
+
+        updateStateAndPersist(currentState.copy(isEnabledButton = isFormNowValid))
+
+    }
+
+
     fun onDietResultReturned(selectedDietName: String) {
         val currentState = uiState.value
         val dietType = dietTypeToUpdate ?: return
@@ -227,6 +245,7 @@ class HomeViewModel @Inject constructor(
             year = yearToUse,
             adr = adr
         )
+
 
         // Crea el objeto con toda la información
         val selectedInfo =
@@ -379,9 +398,10 @@ data class HomeUiState(
     val totalMinutes: Long = 0L,
     val totalTimeFormatted: String = "",
     val dietsDetallesToShow: List<EnumDietaDetalle> = emptyList(),
-    val selectedDiets: Map<EnumDietaDetalle, SelectedDietInfo?> = emptyMap()
+    val selectedDiets: Map<EnumDietaDetalle, SelectedDietInfo?> = emptyMap(),
+    val isEnabledButton: Boolean = false,
 
-)
+    )
 
 // Valor de hora seleccionada
 @Serializable

@@ -2,10 +2,10 @@ package com.nanduky.mycontrolflix.ui.components
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.nanduky.mycontrolflix.ui.theme.MyTheme
 
 
 /*
@@ -20,15 +20,21 @@ import androidx.compose.ui.unit.dp
 
 // Estilo Box botones grandes
 @Composable
-fun MyAppStyleButtonLarge(text: String) {
+fun MyAppStyleButtonLarge(text: String, enabled: Boolean = true) {
+
+    val backgroundColor =
+        if (enabled) MyTheme.colors.primary else MyTheme.colors.onSurface.copy(alpha = 0.12f)
+    val textColor =
+        if (enabled) MyTheme.colors.onPrimary else MyTheme.colors.onSurface.copy(alpha = 0.38f)
 
     MyAppStyleButtonBase(
         text = text,
         modifier = Modifier
             .fillMaxWidth()
             .height(60.dp),
-        backgroundColor = (MaterialTheme.colorScheme.primary),
-        textColor = MaterialTheme.colorScheme.onPrimary,
+        backgroundColor = backgroundColor,
+        textColor = textColor,
+        enabled = enabled
     )
 }
 

@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
@@ -31,16 +32,18 @@ fun MyAppStyleButtonBase(
     textColor: Color,
     fontSize: TextUnit = Dimens.FontSizeMedium,
     fontWeight: FontWeight = FontWeight.Normal,
+    enabled: Boolean = true,
 ) {
+
     MyAppText(
         text = text,
         modifier = modifier
+            .clip(shape = MaterialTheme.shapes.small)
             .background(backgroundColor)
-            .clip(MaterialTheme.shapes.small)
             .border(
                 width = 1.dp,
                 shape = MaterialTheme.shapes.small,
-                brush = MyDynamicBrush()
+                brush = if (enabled) MyDynamicBrush() else SolidColor(Color.Transparent)
             ),
         fontSize = fontSize,
         color = textColor,

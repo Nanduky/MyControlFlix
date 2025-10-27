@@ -297,6 +297,7 @@ fun HomeScreen(
             // Botones Guardar y Limpiar
             item {
                 ButtonsSaveAndClean(
+                    isSaveEnabled = uiState.isEnabledButton,
                     onSaveClick = homeViewModel::onSaveForm,
                     onCleanClick = homeViewModel::onCleanForm
                 )

@@ -274,6 +274,7 @@ fun LabelsTotalDiets(totalPrice: Double) {
 // Botones de guardar y limpiar
 @Composable
 fun ButtonsSaveAndClean(
+    isSaveEnabled: Boolean,
     onSaveClick: () -> Unit,
     onCleanClick: () -> Unit
 ) {
@@ -290,10 +291,14 @@ fun ButtonsSaveAndClean(
             Modifier
                 .weight(1f)
                 .clickable(
+                    enabled = isSaveEnabled,
                     onClick = onSaveClick
                 )
         ) {
-            MyAppStyleButtonLarge(stringResource(R.string.my_homescreen_button_save))
+            MyAppStyleButtonLarge(
+                text =  stringResource(R.string.my_homescreen_button_save),
+                enabled = isSaveEnabled
+            )
         }
         Spacer(modifier = Modifier.width(Dimens.SpacingNormal))
         // Botón Limpiar
