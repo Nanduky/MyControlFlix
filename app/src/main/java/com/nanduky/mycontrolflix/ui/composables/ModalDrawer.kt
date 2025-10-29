@@ -88,7 +88,7 @@ private fun DrawerHeader() {
             // Subtitulo del menú lateral
             MyAppText(
                 text = stringResource(R.string.modal_drawer_trabajadores_flix),
-                color =  MyTheme.colors.onTertiary,
+                color = MyTheme.colors.onTertiary,
                 fontWeight = FontWeight.Normal,
                 fontSize = Dimens.FontSizeExtraSmall
             )
@@ -113,7 +113,7 @@ private fun DrawerContent(selectedIndex: Int, onItemSelected: (DrawerItem) -> Un
             NavigationDrawerItem(
                 label = {
                     MyAppText(
-                        text = stringResource(drawerItem.title) ,
+                        text = stringResource(drawerItem.title),
                         fontWeight = FontWeight.Normal
                     )
                 }, // Muestra el título del elemento
@@ -159,7 +159,7 @@ fun BoxScope.DrawerFAB(drawerState: DrawerState) {
 @Composable
 fun MyModalDrawer(
     drawerState: DrawerState,
-    onNavigate:(route: RutasDeNavigation) -> Unit,
+    onNavigate: (route: RutasDeNavigation) -> Unit,
     content: @Composable (() -> Unit)
 ) {
     // Índice del elemento seleccionado actualmente
@@ -199,9 +199,15 @@ fun MyModalDrawer(
                         DrawerContent(selectedIndex) { selectedItem ->
                             selectedIndex = DefaultDrawerItems.mainMenuItems.indexOf(selectedItem)
                             scope.launch { drawerState.close() }
-                            val routeObject = when (selectedItem.route){
+                            val routeObject = when (selectedItem.route) {
                                 DefaultDrawerItems.ROUTE_HOME -> RutasDeNavigation.Home
-                                DefaultDrawerItems.ROUTE_DOCUMENT -> RutasDeNavigation.DrawerDocument(date = msgNoFound)
+                                DefaultDrawerItems.ROUTE_DOCUMENT -> RutasDeNavigation.DrawerDocument(
+                                    date = msgNoFound,
+                                    adr = "",
+                                    startHour = -1,
+                                    startMinute = -1
+                                )
+
                                 DefaultDrawerItems.ROUTE_ARCHIVE -> RutasDeNavigation.DrawerArchive
                                 DefaultDrawerItems.ROUTE_DIETS -> RutasDeNavigation.DrawerDietsAnios
                                 else -> null// Ruta desconocida

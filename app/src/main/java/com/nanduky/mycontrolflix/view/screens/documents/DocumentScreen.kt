@@ -8,7 +8,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.ui.components.MyAppText
+import com.nanduky.mycontrolflix.view.screens.home.TimeSelected
+import java.util.Locale
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -20,28 +24,49 @@ import com.nanduky.mycontrolflix.ui.components.MyAppText
 @Composable
 fun DocumentScreen(
     date: String,
-    /*    adr: String,
-        horaInicio: String,
-        horaFin: String,
-        totalHoras: String,
-        desayuno: Double,
-        comida: Double,
-        cena: Double,
-        dormir: Double,
-        totalDietas: Double,
-        navController: NavController*/
+        adr: String,
+       startHour:Int,
+       startMinute:Int,
+    /*   horaFin: String,
+       totalHoras: String,
+       desayuno: Double,
+       comida: Double,
+       cena: Double,
+       dormir: Double,
+       totalDietas: Double,
+       navController: NavController*/
 ) {
+
+    val horaInicio: TimeSelected? = if (startHour != -1) {
+        TimeSelected(startHour, startMinute)
+    } else {
+        null
+    }
+
+    val horaInicioFormateada = if (horaInicio != null) {
+        String.format(Locale.ROOT, "%02d:%02d", horaInicio.hour, horaInicio.minute)
+    } else {
+        "No establecida"
+    }
+
+    val msg = if(date != stringResource(R.string.no_data_found_placeholder)) {
+        "Document Screen: Fecha: $date,\nADR:  $adr,\nHora inicio: $horaInicioFormateada., " /*+
+                "$horaFin, $totalHoras, $desayuno, $comida, $cena, $dormir," +
+                " $totalDietas "*/
+    } else { date}
+
+
     Box(
         Modifier
             .fillMaxSize()
             .background(Color.Green)
     ) {
         MyAppText(
-            text = "Document Screen: $date, "/*$adr, $horaInicio, " +
-                "$horaFin, $totalHoras, $desayuno, $comida, $cena, $dormir," +
-                " $totalDietas "*/,
+            text = msg,
             modifier = Modifier.fillMaxWidth()
         )
         Log.i("fer", "DocumentScreen: ")
     }
 }
+
+

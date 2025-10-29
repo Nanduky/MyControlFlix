@@ -41,7 +41,10 @@ sealed interface HomeViewEvent {
     object ScrollToTop : HomeViewEvent
 
     data class GoToDocuments(
-        val date : String
+        val date : String,
+        val adr : String,
+        val startHour: Int,
+        val startMinute: Int,
     ) : HomeViewEvent
 
 

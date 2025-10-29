@@ -64,8 +64,8 @@ fun NavigationWrapper(navController: NavHostController) {
 
             HomeScreen(
                 homeViewModel = homeViewModel,
-                navigateToDocuments = { date ->
-                    navController.navigate(DrawerDocument(date))
+                navigateToDocuments = { date,adr, startHour, startMinute ->
+                    navController.navigate(DrawerDocument(date,adr, startHour , startMinute))
                 },
                 navigateToOtherActivity = { navController.navigate(OtherActivity) },
                 navigateToSelectedDiet = { enumDieta, adrValue ->
@@ -91,7 +91,7 @@ fun NavigationWrapper(navController: NavHostController) {
          */
         composable<DrawerDocument> { navBackStackEntry ->
             val ruta = navBackStackEntry.toRoute<DrawerDocument>()
-            DocumentScreen(date = ruta.date)
+            DocumentScreen(date = ruta.date, adr = ruta.adr, startHour = ruta.startHour, startMinute = ruta.startMinute )
         }
 
       /**

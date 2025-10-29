@@ -27,7 +27,12 @@ sealed interface RutasDeNavigation {
     data object OtherActivity : RutasDeNavigation
 
     @Serializable
-    data class DrawerDocument(val date: String) : RutasDeNavigation
+    data class DrawerDocument(
+        val date: String,
+        val adr: String,
+        val startHour: Int,
+        val startMinute: Int,
+    ) : RutasDeNavigation
 
     /*(
         val date: String, // Fecha en formato "dd/MM/yyyy" ¿Date?

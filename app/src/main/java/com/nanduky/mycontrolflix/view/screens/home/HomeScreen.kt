@@ -55,7 +55,7 @@ fun HomeScreen(
     homeViewModel: HomeViewModel = hiltViewModel(),
     navigateToOtherActivity: () -> Unit,
     navigateToSelectedDiet: (EnumDietaDetalle, adr: String) -> Unit,
-    navigateToDocuments: (String) -> Unit,
+    navigateToDocuments: (date: String, adr: String, startHour: Int, startMinute: Int ) -> Unit,
 ) {
 
     // Recoge el estado del ViewModel como un estado de Compose
@@ -89,7 +89,7 @@ fun HomeScreen(
                 is HomeViewEvent.ScrollToTop -> listState.animateScrollToItem(0)
                 is HomeViewEvent.GoToDocuments -> {
                     // todo Navega a la pantalla de documentos, comentar o eliminar al añadir la BBDD
-                    navigateToDocuments(event.date)
+                    navigateToDocuments(event.date, event.adr, event.startHour, event.startMinute)
                 }
             }
         }
@@ -271,7 +271,8 @@ fun HomeScreen(
 
                 val selectedDietInfo = uiState.selectedDiets[dieta]
 
-                val buttonText = selectedDietInfo?.name ?: stringResource(R.string.my_homescreen_button_select)
+                val buttonText =
+                    selectedDietInfo?.name ?: stringResource(R.string.my_homescreen_button_select)
 
                 TipoDieta(
                     tipo = stringResource(dieta.stringResId),
@@ -303,7 +304,14 @@ fun HomeScreen(
             item {
                 ButtonsSaveAndClean(
                     isSaveEnabled = uiState.isEnabledButton,
-                    onSaveClick = { homeViewModel.onSaveForm(uiState.selectedDate) },
+                    onSaveClick = {
+                        homeViewModel.onSaveForm(
+                            date = uiState.selectedDate,
+                            adr = uiState.selectedADR.name,
+                            startHour = uiState.startTime?.hour ?:-1,
+                            startMinute = uiState.startTime?.minute ?: -1
+                        )
+                    },
                     onCleanClick = homeViewModel::onCleanForm
                 )
             }
