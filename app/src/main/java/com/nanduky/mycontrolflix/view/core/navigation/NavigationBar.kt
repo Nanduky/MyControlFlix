@@ -17,14 +17,8 @@ import androidx.navigation.toRoute
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.domain.model.NavItem
 import com.nanduky.mycontrolflix.ui.components.MyAppText
-import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.Diets
-import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.DrawerArchive
 import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.DrawerDietsAnios
-import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.DrawerDocument
 import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.Home
-import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.OtherActivity
-import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.SelectedDiets
-import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.SettingsObj
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -90,7 +84,7 @@ fun MyNavigationBarDietas(navController: NavController) {
 
     MyNavigationBarDietas_UI(
         items = itemsList,
-        currentRoute = currentRoute, //...?.toString() redundante
+        currentRoute = currentRoute,
         onItemClick = { clickedItem ->
             // Si se pulsa Home
             when (clickedItem.route) {
@@ -109,12 +103,17 @@ fun MyNavigationBarDietas(navController: NavController) {
                     navController.popBackStack()
                 }
 
-                DrawerArchive -> TODO()
-                DrawerDocument -> TODO()
-                OtherActivity -> TODO()
-                is SelectedDiets -> TODO()
-                SettingsObj -> TODO()
-                is Diets -> TODO()
+                else -> {
+                    /*
+                    DrawerArchive -> Sin uso
+                    OtherActivity -> Sin uso
+                    is SelectedDiets -> TSin uso
+                    SettingsObj -> Sin uso
+                    is Diets -> Sin uso
+                    is DrawerDocument -> Sin uso
+                    */
+                }
+
             }
         }
     )

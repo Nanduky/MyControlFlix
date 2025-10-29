@@ -8,24 +8,40 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.navigation.NavController
 import com.nanduky.mycontrolflix.ui.components.MyAppText
 
 /*
  * Autor: Fernando Piñón (nanduky)
- * Archivo: DocumentScreen
+ * Archivo: DocumentScreen.kt
  * Fecha de creación: 27/07/2025 a las 7:56
  * Archivo que contiene la pantalla de Hoja Mensual
  */
 
 @Composable
-fun DocumentScreen(modifier: Modifier = Modifier, navController: NavController) {
+fun DocumentScreen(
+    date: String,
+    /*    adr: String,
+        horaInicio: String,
+        horaFin: String,
+        totalHoras: String,
+        desayuno: Double,
+        comida: Double,
+        cena: Double,
+        dormir: Double,
+        totalDietas: Double,
+        navController: NavController*/
+) {
     Box(
-        modifier
+        Modifier
             .fillMaxSize()
             .background(Color.Green)
     ) {
-        MyAppText("Document Screen", modifier = modifier.fillMaxWidth())
+        MyAppText(
+            text = "Document Screen: $date, "/*$adr, $horaInicio, " +
+                "$horaFin, $totalHoras, $desayuno, $comida, $cena, $dormir," +
+                " $totalDietas "*/,
+            modifier = Modifier.fillMaxWidth()
+        )
         Log.i("fer", "DocumentScreen: ")
     }
 }

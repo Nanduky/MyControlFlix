@@ -27,7 +27,22 @@ sealed interface RutasDeNavigation {
     data object OtherActivity : RutasDeNavigation
 
     @Serializable
-    data object DrawerDocument : RutasDeNavigation
+    data class DrawerDocument(val date: String) : RutasDeNavigation
+
+    /*(
+        val date: String, // Fecha en formato "dd/MM/yyyy" ¿Date?
+        val adr: String, // ADR (Sí/No) podría ser un Boolean
+        val horaInicio: String, // Hora de inicio en formato "HH:mm" ¿Float o Double? con los ":" me crea un conflicto
+        val horaFin: String, // Hora de fin en formato "HH:mm"
+        val totalHoras: String, // Total de horas en formato "HH:mm"
+        // podría se para las dietas -> val dietas: Map<EnumDietaDetalle, Double>, // Mapa con el precio de cada dieta
+        val desayuno: Double, // Precio del desayuno
+        val comida: Double, // Precio de la comida
+        val cena: Double, // Precio de la cena
+        val dormir: Double, // Precio del dormir
+        val totalDietas: Double, // Total de las dietas
+
+    )*/
 
     @Serializable
     data object DrawerArchive : RutasDeNavigation
@@ -43,7 +58,7 @@ sealed interface RutasDeNavigation {
      * @property anio El año del que se quieren mostrar las dietas.
      */
     @Serializable
-    data class Diets(val anio: Int): RutasDeNavigation
+    data class Diets(val anio: Int) : RutasDeNavigation
 
 
     /**

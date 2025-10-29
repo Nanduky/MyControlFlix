@@ -54,7 +54,8 @@ import kotlinx.coroutines.flow.collectLatest
 fun HomeScreen(
     homeViewModel: HomeViewModel = hiltViewModel(),
     navigateToOtherActivity: () -> Unit,
-    navigateToSelectedDiet: (EnumDietaDetalle, adr: String) -> Unit
+    navigateToSelectedDiet: (EnumDietaDetalle, adr: String) -> Unit,
+    navigateToDocuments: (String) -> Unit,
 ) {
 
     // Recoge el estado del ViewModel como un estado de Compose
@@ -86,6 +87,10 @@ fun HomeScreen(
 
                 is HomeViewEvent.ExitApp -> (context as? MainActivity)?.finishAffinity()
                 is HomeViewEvent.ScrollToTop -> listState.animateScrollToItem(0)
+                is HomeViewEvent.GoToDocuments -> {
+                    // Navega a la pantalla de documentos, comentar o eliminar al añadir la BBDD
+                    navigateToDocuments(event.date)
+                }
             }
         }
     }
@@ -298,7 +303,7 @@ fun HomeScreen(
             item {
                 ButtonsSaveAndClean(
                     isSaveEnabled = uiState.isEnabledButton,
-                    onSaveClick = homeViewModel::onSaveForm,
+                    onSaveClick = { homeViewModel.onSaveForm(uiState.selectedDate) },
                     onCleanClick = homeViewModel::onCleanForm
                 )
             }

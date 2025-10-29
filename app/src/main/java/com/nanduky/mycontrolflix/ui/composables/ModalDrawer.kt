@@ -195,12 +195,13 @@ fun MyModalDrawer(
                             .fillMaxWidth()
                             .background(myColors.secondary)
                     ) {
+                        val msgNoFound = stringResource(R.string.no_data_found_placeholder)
                         DrawerContent(selectedIndex) { selectedItem ->
                             selectedIndex = DefaultDrawerItems.mainMenuItems.indexOf(selectedItem)
                             scope.launch { drawerState.close() }
                             val routeObject = when (selectedItem.route){
                                 DefaultDrawerItems.ROUTE_HOME -> RutasDeNavigation.Home
-                                DefaultDrawerItems.ROUTE_DOCUMENT -> RutasDeNavigation.DrawerDocument
+                                DefaultDrawerItems.ROUTE_DOCUMENT -> RutasDeNavigation.DrawerDocument(date = msgNoFound)
                                 DefaultDrawerItems.ROUTE_ARCHIVE -> RutasDeNavigation.DrawerArchive
                                 DefaultDrawerItems.ROUTE_DIETS -> RutasDeNavigation.DrawerDietsAnios
                                 else -> null// Ruta desconocida
