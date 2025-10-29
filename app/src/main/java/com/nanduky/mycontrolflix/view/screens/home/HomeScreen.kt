@@ -88,7 +88,7 @@ fun HomeScreen(
                 is HomeViewEvent.ExitApp -> (context as? MainActivity)?.finishAffinity()
                 is HomeViewEvent.ScrollToTop -> listState.animateScrollToItem(0)
                 is HomeViewEvent.GoToDocuments -> {
-                    // Navega a la pantalla de documentos, comentar o eliminar al añadir la BBDD
+                    // todo Navega a la pantalla de documentos, comentar o eliminar al añadir la BBDD
                     navigateToDocuments(event.date)
                 }
             }
