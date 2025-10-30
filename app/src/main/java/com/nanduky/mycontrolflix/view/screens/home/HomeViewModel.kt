@@ -119,7 +119,14 @@ class HomeViewModel @Inject constructor(
     }
 
     // Función para guardar los datos del form
-    fun onSaveForm(date: String, adr: String, startHour: Int, startMinute: Int) {
+    fun onSaveForm(
+        date: String,
+        adr: String,
+        startHour: Int,
+        startMinute: Int,
+        endHour: Int,
+        endMinute: Int
+    ) {
         // Evento para enviar los datos a DocumentsScreen
         viewModelScope.launch {
             _eventChannel.send(
@@ -127,7 +134,9 @@ class HomeViewModel @Inject constructor(
                     date = date,
                     adr = adr,
                     startHour = startHour,
-                    startMinute
+                    startMinute = startMinute,
+                    endHour = endHour,
+                    endMinute = endMinute
                 )
             )
         }

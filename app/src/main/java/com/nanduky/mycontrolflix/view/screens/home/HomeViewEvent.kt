@@ -45,6 +45,8 @@ sealed interface HomeViewEvent {
         val adr : String,
         val startHour: Int,
         val startMinute: Int,
+        val endHour: Int,
+        val endMinute: Int,
     ) : HomeViewEvent
 
 

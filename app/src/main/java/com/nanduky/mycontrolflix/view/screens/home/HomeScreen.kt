@@ -55,7 +55,7 @@ fun HomeScreen(
     homeViewModel: HomeViewModel = hiltViewModel(),
     navigateToOtherActivity: () -> Unit,
     navigateToSelectedDiet: (EnumDietaDetalle, adr: String) -> Unit,
-    navigateToDocuments: (date: String, adr: String, startHour: Int, startMinute: Int ) -> Unit,
+    navigateToDocuments: (date: String, adr: String, startHour: Int, startMinute: Int, endHour: Int, endMinute: Int) -> Unit,
 ) {
 
     // Recoge el estado del ViewModel como un estado de Compose
@@ -89,7 +89,14 @@ fun HomeScreen(
                 is HomeViewEvent.ScrollToTop -> listState.animateScrollToItem(0)
                 is HomeViewEvent.GoToDocuments -> {
                     // todo Navega a la pantalla de documentos, comentar o eliminar al añadir la BBDD
-                    navigateToDocuments(event.date, event.adr, event.startHour, event.startMinute)
+                    navigateToDocuments(
+                        event.date,
+                        event.adr,
+                        event.startHour,
+                        event.startMinute,
+                        event.endHour,
+                        event.endMinute
+                    )
                 }
             }
         }
@@ -308,8 +315,10 @@ fun HomeScreen(
                         homeViewModel.onSaveForm(
                             date = uiState.selectedDate,
                             adr = uiState.selectedADR.name,
-                            startHour = uiState.startTime?.hour ?:-1,
-                            startMinute = uiState.startTime?.minute ?: -1
+                            startHour = uiState.startTime?.hour ?: -1,
+                            startMinute = uiState.startTime?.minute ?: -1,
+                            endHour = uiState.endTime?.hour ?: -1,
+                            endMinute = uiState.endTime?.minute ?: -1
                         )
                     },
                     onCleanClick = homeViewModel::onCleanForm

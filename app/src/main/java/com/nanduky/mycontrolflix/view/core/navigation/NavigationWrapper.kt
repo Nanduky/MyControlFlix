@@ -46,7 +46,7 @@ fun NavigationWrapper(navController: NavHostController) {
     // Crea el NavHost que contendrá todas las vistas. Al abrir la app se mostrará la pantalla Home
     NavHost(navController = navController, startDestination = Home) {
 
-        composable<Home> {navBackStackEntry ->
+        composable<Home> { navBackStackEntry ->
             val homeViewModel: HomeViewModel = hiltViewModel()
 
             // Escuchar si llega un resultado
@@ -64,8 +64,8 @@ fun NavigationWrapper(navController: NavHostController) {
 
             HomeScreen(
                 homeViewModel = homeViewModel,
-                navigateToDocuments = { date,adr, startHour, startMinute ->
-                    navController.navigate(DrawerDocument(date,adr, startHour , startMinute))
+                navigateToDocuments = { date, adr, startHour, startMinute, endHour, endMinute ->
+                    navController.navigate(DrawerDocument(date, adr, startHour, startMinute, endHour, endMinute))
                 },
                 navigateToOtherActivity = { navController.navigate(OtherActivity) },
                 navigateToSelectedDiet = { enumDieta, adrValue ->
@@ -91,56 +91,63 @@ fun NavigationWrapper(navController: NavHostController) {
          */
         composable<DrawerDocument> { navBackStackEntry ->
             val ruta = navBackStackEntry.toRoute<DrawerDocument>()
-            DocumentScreen(date = ruta.date, adr = ruta.adr, startHour = ruta.startHour, startMinute = ruta.startMinute )
+            DocumentScreen(
+                date = ruta.date,
+                adr = ruta.adr,
+                startHour = ruta.startHour,
+                startMinute = ruta.startMinute,
+                endHour = ruta.endHour,
+                endMinute = ruta.endMinute
+            )
         }
 
-      /**
-       * Ruta para la pantalla de archivo.
-       */
-      composable<DrawerArchive> {
-          ArchiveScreen(navController = navController)
-      }
+        /**
+         * Ruta para la pantalla de archivo.
+         */
+        composable<DrawerArchive> {
+            ArchiveScreen(navController = navController)
+        }
 
-      /**
-       * Ruta para la pantalla de "Ajustes".
-       */
-      composable<SettingsObj> {
-          MySettingScreen()
-      }
+        /**
+         * Ruta para la pantalla de "Ajustes".
+         */
+        composable<SettingsObj> {
+            MySettingScreen()
+        }
 
-      /**
-       * Ruta que muestra la lista de años en los que hay dietas registradas.
-       */
-      composable<DrawerDietsAnios> {
-          // Se utiliza un ViewModelFactory para poder instanciar el ViewModel sin parámetros.
-          val aniosViewModel: DietsAniosViewModel = hiltViewModel()
-          DietasAniosList(
-              dietsAniosViewModel = aniosViewModel,
-              navController = navController,
-              onClickAnio = { anio ->
-                  // Navega a la pantalla que muestra las dietas para el año seleccionado.
-                  navController.navigate(Diets(anio))
-              }
-          )
-      }
+        /**
+         * Ruta que muestra la lista de años en los que hay dietas registradas.
+         */
+        composable<DrawerDietsAnios> {
+            // Se utiliza un ViewModelFactory para poder instanciar el ViewModel sin parámetros.
+            val aniosViewModel: DietsAniosViewModel = hiltViewModel()
+            DietasAniosList(
+                dietsAniosViewModel = aniosViewModel,
+                navController = navController,
+                onClickAnio = { anio ->
+                    // Navega a la pantalla que muestra las dietas para el año seleccionado.
+                    navController.navigate(Diets(anio))
+                }
+            )
+        }
 
-      /**
-       * Ruta para la pantalla que muestra las dietas de un año concreto.
-       * Recibe el año como argumento a través de la ruta [Diets].
-       */
-      composable<Diets> { navBackStackEntry ->
-          DietsScreen(navController = navController)
-      }
+        /**
+         * Ruta para la pantalla que muestra las dietas de un año concreto.
+         * Recibe el año como argumento a través de la ruta [Diets].
+         */
+        composable<Diets> { navBackStackEntry ->
+            DietsScreen(navController = navController)
+        }
 
-      /**
-       * Ruta para la pantalla de selección de una dieta específica.
-       * Recibe el tipo de dieta y el valor de ADR como argumentos a través de [SelectedDiets].
-       */
-      composable<SelectedDiets>
-      { navBackStackEntry ->
-          SelectedDietScreen(navController = navController)
-      }
-  }
+        /**
+         * Ruta para la pantalla de selección de una dieta específica.
+         * Recibe el tipo de dieta y el valor de ADR como argumentos a través de [SelectedDiets].
+         */
+        composable<SelectedDiets>
+        { navBackStackEntry ->
+            SelectedDietScreen(navController = navController)
+        }
+    }
 }
 
 

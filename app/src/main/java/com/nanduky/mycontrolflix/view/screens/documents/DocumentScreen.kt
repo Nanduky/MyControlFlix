@@ -24,9 +24,11 @@ import java.util.Locale
 @Composable
 fun DocumentScreen(
     date: String,
-        adr: String,
+        adr: String = "NO",
        startHour:Int,
        startMinute:Int,
+       endHour:Int,
+       endMinute:Int,
     /*   horaFin: String,
        totalHoras: String,
        desayuno: Double,
@@ -39,19 +41,25 @@ fun DocumentScreen(
 
     val horaInicio: TimeSelected? = if (startHour != -1) {
         TimeSelected(startHour, startMinute)
-    } else {
-        null
-    }
+    } else null
+
+    val horaFin: TimeSelected? = if (endHour != -1) {
+        TimeSelected(endHour, endMinute)
+    } else null
+
 
     val horaInicioFormateada = if (horaInicio != null) {
         String.format(Locale.ROOT, "%02d:%02d", horaInicio.hour, horaInicio.minute)
-    } else {
-        "No establecida"
-    }
+    } else "No establecida"
+    val horaFinFormateada = if(horaFin != null) {
+        String.format(Locale.ROOT, "%02d:%02d", horaFin.hour, horaFin.minute)
+    } else "No establecida"
 
     val msg = if(date != stringResource(R.string.no_data_found_placeholder)) {
-        "Document Screen: Fecha: $date,\nADR:  $adr,\nHora inicio: $horaInicioFormateada., " /*+
-                "$horaFin, $totalHoras, $desayuno, $comida, $cena, $dormir," +
+        "Document Screen: Fecha: $date,\nADR:  $adr,\nHora inicio: $horaInicioFormateada., " +
+                "\nHora final: $horaFinFormateada"
+
+        /*, $totalHoras, $desayuno, $comida, $cena, $dormir," +
                 " $totalDietas "*/
     } else { date}
 
@@ -59,7 +67,7 @@ fun DocumentScreen(
     Box(
         Modifier
             .fillMaxSize()
-            .background(Color.Green)
+            .background(Color.Black)
     ) {
         MyAppText(
             text = msg,

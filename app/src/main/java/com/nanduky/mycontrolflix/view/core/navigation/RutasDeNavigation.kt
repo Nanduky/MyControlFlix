@@ -32,13 +32,12 @@ sealed interface RutasDeNavigation {
         val adr: String,
         val startHour: Int,
         val startMinute: Int,
+        val endHour: Int,
+        val endMinute: Int,
+
     ) : RutasDeNavigation
 
     /*(
-        val date: String, // Fecha en formato "dd/MM/yyyy" ¿Date?
-        val adr: String, // ADR (Sí/No) podría ser un Boolean
-        val horaInicio: String, // Hora de inicio en formato "HH:mm" ¿Float o Double? con los ":" me crea un conflicto
-        val horaFin: String, // Hora de fin en formato "HH:mm"
         val totalHoras: String, // Total de horas en formato "HH:mm"
         // podría se para las dietas -> val dietas: Map<EnumDietaDetalle, Double>, // Mapa con el precio de cada dieta
         val desayuno: Double, // Precio del desayuno
