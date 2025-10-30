@@ -329,10 +329,10 @@ fun HomeScreen(
                             endHour = uiState.endTime?.hour ?: -1,
                             endMinute = uiState.endTime?.minute ?: -1,
                             totalMinutes = uiState.totalMinutes,
-                            desayuno = uiState.selectedDiets[EnumDietaDetalle.DESAYUNO]?.price ?: -1.0,
-                            comida = uiState.selectedDiets[EnumDietaDetalle.COMIDA]?.price ?: -1.0,
-                            cena = uiState.selectedDiets[EnumDietaDetalle.CENA]?.price ?: -1.0,
-                            dormir = uiState.selectedDiets[EnumDietaDetalle.DORMIR]?.price ?: -1.0,
+                            desayuno = uiState.selectedDiets[EnumDietaDetalle.DESAYUNO]?.price ?: 0.0,
+                            comida = uiState.selectedDiets[EnumDietaDetalle.COMIDA]?.price ?: 0.0,
+                            cena = uiState.selectedDiets[EnumDietaDetalle.CENA]?.price ?: 0.0,
+                            dormir = uiState.selectedDiets[EnumDietaDetalle.DORMIR]?.price ?: 0.0,
                             totalDietas = uiState.selectedDiets.values.filterNotNull().sumOf { it.price }
 
                         )

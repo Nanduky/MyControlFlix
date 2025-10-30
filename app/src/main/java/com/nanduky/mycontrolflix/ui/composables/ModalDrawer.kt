@@ -209,11 +209,11 @@ fun MyModalDrawer(
                                     endHour = -1,
                                     endMinute = -1,
                                     totalMinutes= -1,
-                                    desayuno =  -1.0,
-                                    comida =  -1.0,
-                                    cena =  -1.0,
-                                    dormir =  -1.0,
-                                    totalDietas =  -1.0
+                                    desayuno =  0.0,
+                                    comida =  0.0,
+                                    cena =  0.0,
+                                    dormir =  0.0,
+                                    totalDietas =  0.0
                                 )
 
                                 DefaultDrawerItems.ROUTE_ARCHIVE -> RutasDeNavigation.DrawerArchive
