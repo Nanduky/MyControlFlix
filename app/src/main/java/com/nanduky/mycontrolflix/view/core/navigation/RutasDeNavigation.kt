@@ -35,19 +35,13 @@ sealed interface RutasDeNavigation {
         val endHour: Int,
         val endMinute: Int,
         val totalMinutes: Long,
+        val desayuno: Double,
+        val comida: Double,
+        val cena: Double,
+        val dormir: Double,
+        val totalDietas: Double,
 
     ) : RutasDeNavigation
-
-    /*(
-        val totalHoras: String, // Total de horas en formato "HH:mm"
-        // podría se para las dietas -> val dietas: Map<EnumDietaDetalle, Double>, // Mapa con el precio de cada dieta
-        val desayuno: Double, // Precio del desayuno
-        val comida: Double, // Precio de la comida
-        val cena: Double, // Precio de la cena
-        val dormir: Double, // Precio del dormir
-        val totalDietas: Double, // Total de las dietas
-
-    )*/
 
     @Serializable
     data object DrawerArchive : RutasDeNavigation

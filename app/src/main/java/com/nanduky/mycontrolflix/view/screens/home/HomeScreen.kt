@@ -55,7 +55,10 @@ fun HomeScreen(
     homeViewModel: HomeViewModel = hiltViewModel(),
     navigateToOtherActivity: () -> Unit,
     navigateToSelectedDiet: (EnumDietaDetalle, adr: String) -> Unit,
-    navigateToDocuments: (date: String, adr: String, startHour: Int, startMinute: Int, endHour: Int, endMinute: Int, totalMinutes: Long) -> Unit,
+    navigateToDocuments: (
+        date: String, adr: String,
+        startHour: Int, startMinute: Int, endHour: Int, endMinute: Int, totalMinutes: Long,
+        desayuno: Double, comida: Double, cena: Double, dormir: Double, totalDietas: Double) -> Unit,
 ) {
 
     // Recoge el estado del ViewModel como un estado de Compose
@@ -97,6 +100,11 @@ fun HomeScreen(
                         event.endHour,
                         event.endMinute,
                         event.totalMinutes,
+                        event.desayuno,
+                        event.comida,
+                        event.cena,
+                        event.dormir,
+                        event.totalDietas
                     )
                 }
             }
@@ -320,7 +328,13 @@ fun HomeScreen(
                             startMinute = uiState.startTime?.minute ?: -1,
                             endHour = uiState.endTime?.hour ?: -1,
                             endMinute = uiState.endTime?.minute ?: -1,
-                            totalMinutes = uiState.totalMinutes
+                            totalMinutes = uiState.totalMinutes,
+                            desayuno = uiState.selectedDiets[EnumDietaDetalle.DESAYUNO]?.price ?: -1.0,
+                            comida = uiState.selectedDiets[EnumDietaDetalle.COMIDA]?.price ?: -1.0,
+                            cena = uiState.selectedDiets[EnumDietaDetalle.CENA]?.price ?: -1.0,
+                            dormir = uiState.selectedDiets[EnumDietaDetalle.DORMIR]?.price ?: -1.0,
+                            totalDietas = uiState.selectedDiets.values.filterNotNull().sumOf { it.price }
+
                         )
                     },
                     onCleanClick = homeViewModel::onCleanForm

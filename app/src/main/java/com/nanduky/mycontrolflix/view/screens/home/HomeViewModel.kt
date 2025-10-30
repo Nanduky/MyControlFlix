@@ -126,6 +126,11 @@ class HomeViewModel @Inject constructor(
         endHour: Int,
         endMinute: Int,
         totalMinutes: Long,
+        desayuno: Double,
+        comida: Double,
+        cena: Double,
+        dormir: Double,
+        totalDietas: Double
     ) {
         // Evento para enviar los datos a DocumentsScreen
         viewModelScope.launch {
@@ -137,7 +142,12 @@ class HomeViewModel @Inject constructor(
                     startMinute = startMinute,
                     endHour = endHour,
                     endMinute = endMinute,
-                    totalMinutes = totalMinutes
+                    totalMinutes = totalMinutes,
+                    desayuno = desayuno,
+                    comida = comida,
+                    cena = cena,
+                    dormir = dormir,
+                    totalDietas = totalDietas
                 )
             )
         }

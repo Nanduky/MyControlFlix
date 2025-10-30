@@ -31,13 +31,18 @@ fun DocumentScreen(
     endHour: Int,
     endMinute: Int,
     totalMinutes: Long,
+    desayuno: Double,
+    comida: Double,
+    cena: Double,
+    dormir: Double,
+    totalDietas: Double,
 
     /*
-       desayuno: Double,
-       comida: Double,
-       cena: Double,
-       dormir: Double,
-       totalDietas: Double,
+
+
+
+
+
        navController: NavController*/
 ) {
 
@@ -63,10 +68,10 @@ fun DocumentScreen(
 
     val msg = if (date != stringResource(R.string.no_data_found_placeholder)) {
         "Document Screen: Fecha: $date \nADR:  $adr \nHora inicio: $horaInicioFormateada  " +
-                "\nHora final: $horaFinFormateada \nTotal Horas: $resul"
+                "\nHora final: $horaFinFormateada \nTotal Horas: $resul \nDesayuno: $desayuno \n" +
+                "Comida: $comida \nCena: $cena \nDormir: $dormir \nTotal Dietas: $totalDietas"
 
-        /*$desayuno, $comida, $cena, $dormir," +
-                " $totalDietas "*/
+
     } else {
         date
     }

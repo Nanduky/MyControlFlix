@@ -47,7 +47,12 @@ sealed interface HomeViewEvent {
         val startMinute: Int,
         val endHour: Int,
         val endMinute: Int,
-        val totalMinutes: Long
+        val totalMinutes: Long,
+        val desayuno: Double,
+        val comida: Double,
+        val cena: Double,
+        val dormir: Double,
+        val totalDietas: Double,
     ) : HomeViewEvent
 
 
