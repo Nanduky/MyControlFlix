@@ -47,6 +47,7 @@ sealed interface HomeViewEvent {
         val startMinute: Int,
         val endHour: Int,
         val endMinute: Int,
+        val totalMinutes: Long
     ) : HomeViewEvent
 
 

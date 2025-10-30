@@ -33,4 +33,18 @@ fun formatTime(time: TimeSelected?, defaultString: String): String {
 }
 
 
-
+/**
+ * Formatea un total de minutos (Long) a un String con formato "HH:mm".
+ *
+ * @param totalMinutes Los minutos totales a formatear.
+ * @return El tiempo formateado como "HH:mm". Devuelve "00:00" si los minutos son 0 o menos.
+ */
+fun formatTotalMinutes(totalMinutes: Long): String {
+    return if (totalMinutes > 0) {
+        val hours = totalMinutes / 60
+        val minutes = totalMinutes % 60
+        String.format(Locale.ROOT, "%02d:%02d", hours, minutes)
+    } else {
+        "00:00" // Devuelve un valor por defecto consistente
+    }
+}

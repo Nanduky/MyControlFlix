@@ -64,8 +64,8 @@ fun NavigationWrapper(navController: NavHostController) {
 
             HomeScreen(
                 homeViewModel = homeViewModel,
-                navigateToDocuments = { date, adr, startHour, startMinute, endHour, endMinute ->
-                    navController.navigate(DrawerDocument(date, adr, startHour, startMinute, endHour, endMinute))
+                navigateToDocuments = { date, adr, startHour, startMinute, endHour, endMinute, totalMinutes ->
+                    navController.navigate(DrawerDocument(date, adr, startHour, startMinute, endHour, endMinute, totalMinutes))
                 },
                 navigateToOtherActivity = { navController.navigate(OtherActivity) },
                 navigateToSelectedDiet = { enumDieta, adrValue ->
@@ -97,7 +97,8 @@ fun NavigationWrapper(navController: NavHostController) {
                 startHour = ruta.startHour,
                 startMinute = ruta.startMinute,
                 endHour = ruta.endHour,
-                endMinute = ruta.endMinute
+                endMinute = ruta.endMinute,
+                totalMinutes = ruta.totalMinutes,
             )
         }
 

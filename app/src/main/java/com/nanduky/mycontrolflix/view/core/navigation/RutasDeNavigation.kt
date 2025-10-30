@@ -34,6 +34,7 @@ sealed interface RutasDeNavigation {
         val startMinute: Int,
         val endHour: Int,
         val endMinute: Int,
+        val totalMinutes: Long,
 
     ) : RutasDeNavigation
 

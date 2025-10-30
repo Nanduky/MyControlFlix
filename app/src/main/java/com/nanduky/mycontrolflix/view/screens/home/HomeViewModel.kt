@@ -11,6 +11,7 @@ import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.domain.repository.DietsRepository
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseCalculateDietPrice
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseHorasCalculator
+import com.nanduky.mycontrolflix.utils.formatTotalMinutes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,8 +45,6 @@ class HomeViewModel @Inject constructor(
 ) : ViewModel() {
 
     // PROPIEDADES PRIVADAS (helpers, constantes, etc.)
-    // Obtener el string una vez
-    private val hoursZeroText: String by lazy { application.getString(R.string.my_homescreen_label_hours_zero) }
 
     //  Variable temporal para saber qué dieta estamos actualizando
     private var dietTypeToUpdate: EnumDietaDetalle? = null
@@ -99,7 +98,7 @@ class HomeViewModel @Inject constructor(
             _uiState.value.copy(
                 startTime = startTime,
                 totalMinutes = newTotalTime,
-                totalTimeFormatted = formatTotalTime(newTotalTime)
+                totalTimeFormatted = formatTotalMinutes(newTotalTime)
             )
         )
         validateForm()
@@ -112,7 +111,7 @@ class HomeViewModel @Inject constructor(
             _uiState.value.copy(
                 endTime = endTime,
                 totalMinutes = newTotalTime,
-                totalTimeFormatted = formatTotalTime(newTotalTime)
+                totalTimeFormatted = formatTotalMinutes(newTotalTime)
             )
         )
         validateForm()
@@ -125,7 +124,8 @@ class HomeViewModel @Inject constructor(
         startHour: Int,
         startMinute: Int,
         endHour: Int,
-        endMinute: Int
+        endMinute: Int,
+        totalMinutes: Long,
     ) {
         // Evento para enviar los datos a DocumentsScreen
         viewModelScope.launch {
@@ -136,7 +136,8 @@ class HomeViewModel @Inject constructor(
                     startHour = startHour,
                     startMinute = startMinute,
                     endHour = endHour,
-                    endMinute = endMinute
+                    endMinute = endMinute,
+                    totalMinutes = totalMinutes
                 )
             )
         }
@@ -147,7 +148,7 @@ class HomeViewModel @Inject constructor(
 
     // Función para limpiar el formulario
     fun onCleanForm() {
-        val initialState = HomeUiState(totalTimeFormatted = hoursZeroText)
+        val initialState = HomeUiState(totalTimeFormatted = "00:00")
         updateStateAndPersist(initialState)
         loadDietsDetallesToShow()
         validateForm()
@@ -260,17 +261,6 @@ class HomeViewModel @Inject constructor(
 
         updateStateAndPersist(currentState.copy(isEnabledButton = isFormNowValid))
 
-    }
-
-    // Formateo de los minutos
-    private fun formatTotalTime(totalMinutes: Long): String {
-        return if (totalMinutes > 0) {
-            val hours = totalMinutes / 60
-            val minutes = totalMinutes % 60
-            String.format(Locale.ROOT, "%02d:%02d", hours, minutes)
-        } else {
-            hoursZeroText
-        }
     }
 
     //Función para calcular el tiempo de trabajo formateado

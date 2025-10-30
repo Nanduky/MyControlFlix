@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.ui.components.MyAppText
+import com.nanduky.mycontrolflix.utils.formatTotalMinutes
 import com.nanduky.mycontrolflix.view.screens.home.TimeSelected
 import java.util.Locale
 
@@ -24,13 +25,14 @@ import java.util.Locale
 @Composable
 fun DocumentScreen(
     date: String,
-        adr: String = "NO",
-       startHour:Int,
-       startMinute:Int,
-       endHour:Int,
-       endMinute:Int,
-    /*   horaFin: String,
-       totalHoras: String,
+    adr: String = "NO",
+    startHour: Int,
+    startMinute: Int,
+    endHour: Int,
+    endMinute: Int,
+    totalMinutes: Long,
+
+    /*
        desayuno: Double,
        comida: Double,
        cena: Double,
@@ -51,17 +53,23 @@ fun DocumentScreen(
     val horaInicioFormateada = if (horaInicio != null) {
         String.format(Locale.ROOT, "%02d:%02d", horaInicio.hour, horaInicio.minute)
     } else "No establecida"
-    val horaFinFormateada = if(horaFin != null) {
+    val horaFinFormateada = if (horaFin != null) {
         String.format(Locale.ROOT, "%02d:%02d", horaFin.hour, horaFin.minute)
     } else "No establecida"
 
-    val msg = if(date != stringResource(R.string.no_data_found_placeholder)) {
-        "Document Screen: Fecha: $date,\nADR:  $adr,\nHora inicio: $horaInicioFormateada., " +
-                "\nHora final: $horaFinFormateada"
 
-        /*, $totalHoras, $desayuno, $comida, $cena, $dormir," +
+    val resul = formatTotalMinutes(totalMinutes)
+
+
+    val msg = if (date != stringResource(R.string.no_data_found_placeholder)) {
+        "Document Screen: Fecha: $date \nADR:  $adr \nHora inicio: $horaInicioFormateada  " +
+                "\nHora final: $horaFinFormateada \nTotal Horas: $resul"
+
+        /*$desayuno, $comida, $cena, $dormir," +
                 " $totalDietas "*/
-    } else { date}
+    } else {
+        date
+    }
 
 
     Box(

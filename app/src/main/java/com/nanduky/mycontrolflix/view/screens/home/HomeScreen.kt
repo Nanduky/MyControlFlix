@@ -55,7 +55,7 @@ fun HomeScreen(
     homeViewModel: HomeViewModel = hiltViewModel(),
     navigateToOtherActivity: () -> Unit,
     navigateToSelectedDiet: (EnumDietaDetalle, adr: String) -> Unit,
-    navigateToDocuments: (date: String, adr: String, startHour: Int, startMinute: Int, endHour: Int, endMinute: Int) -> Unit,
+    navigateToDocuments: (date: String, adr: String, startHour: Int, startMinute: Int, endHour: Int, endMinute: Int, totalMinutes: Long) -> Unit,
 ) {
 
     // Recoge el estado del ViewModel como un estado de Compose
@@ -95,7 +95,8 @@ fun HomeScreen(
                         event.startHour,
                         event.startMinute,
                         event.endHour,
-                        event.endMinute
+                        event.endMinute,
+                        event.totalMinutes,
                     )
                 }
             }
@@ -318,7 +319,8 @@ fun HomeScreen(
                             startHour = uiState.startTime?.hour ?: -1,
                             startMinute = uiState.startTime?.minute ?: -1,
                             endHour = uiState.endTime?.hour ?: -1,
-                            endMinute = uiState.endTime?.minute ?: -1
+                            endMinute = uiState.endTime?.minute ?: -1,
+                            totalMinutes = uiState.totalMinutes
                         )
                     },
                     onCleanClick = homeViewModel::onCleanForm

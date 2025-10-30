@@ -207,7 +207,8 @@ fun MyModalDrawer(
                                     startHour = -1,
                                     startMinute = -1,
                                     endHour = -1,
-                                    endMinute = -1
+                                    endMinute = -1,
+                                    totalMinutes= -1,
                                 )
 
                                 DefaultDrawerItems.ROUTE_ARCHIVE -> RutasDeNavigation.DrawerArchive
