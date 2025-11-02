@@ -4,6 +4,7 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import com.nanduky.mycontrolflix.data.local.dao.DiaDao
 import com.nanduky.mycontrolflix.data.local.model.DiaEntity
+import com.nanduky.mycontrolflix.data.local.model.DietEntity
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -17,7 +18,13 @@ import com.nanduky.mycontrolflix.data.local.model.DiaEntity
  *
  */
 
-@Database(entities = [DiaEntity::class], version = 1)
+@Database(
+    entities = [DiaEntity::class, DietEntity::class], version = 1, // version unica para todas las tablas???
+
+)
  abstract class AppDatabase: RoomDatabase() {
     abstract fun diaDao(): DiaDao
 }
+
+
+
