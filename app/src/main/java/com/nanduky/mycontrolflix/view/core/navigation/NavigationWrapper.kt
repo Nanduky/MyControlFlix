@@ -111,6 +111,7 @@ fun NavigationWrapper(navController: NavHostController) {
         composable<DrawerDocument> { navBackStackEntry ->
             val ruta = navBackStackEntry.toRoute<DrawerDocument>()
             DocumentScreen(
+                navController = navController,
                 date = ruta.date,
                 adr = ruta.adr,
                 startHour = ruta.startHour,
