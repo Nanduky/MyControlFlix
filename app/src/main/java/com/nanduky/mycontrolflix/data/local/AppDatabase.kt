@@ -7,7 +7,7 @@ import com.nanduky.mycontrolflix.data.local.model.DiaEntity
 
 /*
  * Autor: Fernando Piñón (nanduky)
- * Archivo: AppDAtaBase.kt
+ * Archivo: AppDatabase.kt
  * Fecha de creación: 02/11/2025 a las 15:29
  *
  */

@@ -1,0 +1,38 @@
+package com.nanduky.mycontrolflix.di
+
+import android.content.Context
+import androidx.room.Room
+import com.nanduky.mycontrolflix.data.local.AppDatabase
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+/*
+ * Autor: Fernando Piñón (nanduky)
+ * Archivo: DatabaseModule.kt
+ * Fecha de creación: 02/11/2025 a las 15:48
+ *
+ */
+
+@Module // Manual de instrucciones
+@InstallIn(SingletonComponent::class) // vive mientras viva la app
+object DatabaseModule {
+
+    // FABRICAR LA BASE DE DATOS
+    @Provides // Proveedor de algo
+    @Singleton // Se crea una sola vez y se re utiliza
+    fun provideAppDatabase(@ApplicationContext context: Context): AppDatabase {
+        return Room.databaseBuilder(
+            context.applicationContext,
+            AppDatabase::class.java,
+            "mycontrolflix_database" // Nombre del fichero de la base de datos
+        ).build()
+    }
+
+    // FABRICAR EL DiaDao
+    @Provides
+    fun provideDiaDao(appDatabase: AppDatabase) = appDatabase.diaDao()
+}
