@@ -9,7 +9,6 @@ import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.data.datastore.UserPreferencesRepository
 import com.nanduky.mycontrolflix.data.local.model.DiaEntity
 import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
-import com.nanduky.mycontrolflix.domain.repository.DietsRepository
 import com.nanduky.mycontrolflix.domain.repository.HomeRepository
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseCalculateDietPrice
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseHorasCalculator
@@ -41,7 +40,7 @@ class HomeViewModel @Inject constructor(
     // DEPENDENCIAS INYECTADAS
     private val application: Application,
     private val horasCalculator: UseCaseHorasCalculator,
-    private val dietsRepository: DietsRepository,
+//    private val dietsRepository: DietsRepository,
     private val userPreferencesRepository: UserPreferencesRepository,
     private val useCaseCalculateDietPrice: UseCaseCalculateDietPrice,
     private val homeRepository: HomeRepository,
@@ -357,7 +356,15 @@ class HomeViewModel @Inject constructor(
         val currentCalendarYear = Calendar.getInstance().get(Calendar.YEAR)
 
         // Comprobar si el año actual existe en la lista de años
-        val availableYears = dietsRepository.getDefaultDietsPricesByYearMap().keys
+
+
+
+        // ▼▼▼ LÍNEA CORREGIDA (TEMPORAL) ▼▼▼
+        // TODO: Reemplazar esto con una llamada al repositorio para obtener los años desde la BD
+        val availableYears = listOf(2023, 2024, 2025) // Usamos una lista fija por ahora
+
+
+
         return if (availableYears.contains(currentCalendarYear)) {
             currentCalendarYear
         } else {

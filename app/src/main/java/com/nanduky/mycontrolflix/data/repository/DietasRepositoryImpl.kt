@@ -1,6 +1,6 @@
 package com.nanduky.mycontrolflix.data.repository
 
-import com.nanduky.mycontrolflix.carpetabasuraparaborrar.datasource.DataSourceDietLocal
+import com.nanduky.mycontrolflix.data.local.dao.DiaDao
 import com.nanduky.mycontrolflix.data.mapper.dietasPorAnio
 import com.nanduky.mycontrolflix.domain.model.DietasDelAnio
 import com.nanduky.mycontrolflix.domain.model.EnumDietaGeneral
@@ -19,18 +19,22 @@ import javax.inject.Inject
  * desde la fuente de datos local y los mapea a objetos de dominio.
  */
 class DietasRepositoryImpl @Inject constructor(
-    private val localDataSource: DataSourceDietLocal
+    private val diaDao: DiaDao
 ) : DietasRepository {
-    override suspend fun getPreciosDietas (anio: Int): DietasDelAnio {
+    override suspend fun getPreciosDietas(anio: Int): DietasDelAnio {
+// TODO: Implementar la lógica para leer los precios de las plantillas de dietas
+        // desde una nueva tabla en la base de datos.
+        // Por ahora, se devuelven datos vacíos para permitir que la app compile
+        // y que el resto de funcionalidades no se rompan.
 
         // Obtener los precios crudos para es año especifico desde la DataSource
         val precioParaElAnio = mapOf(
-            EnumDietaGeneral.PLAZA to localDataSource.getRawPlazaPrices(anio),
-            EnumDietaGeneral.NACIONAL to localDataSource.getRawNacionalPrices(anio),
-            EnumDietaGeneral.ADR to localDataSource.getRawADRPrices(anio),
-            EnumDietaGeneral.TIR to localDataSource.getRawTIRPrices(anio),
-            EnumDietaGeneral.ITALIANA to localDataSource.getRawItalianaPrices(anio),
-            EnumDietaGeneral.ALEMANA to localDataSource.getRawAlemanaPrices(anio)
+            EnumDietaGeneral.PLAZA to emptyList<Double>(),
+            EnumDietaGeneral.NACIONAL to emptyList<Double>(),
+            EnumDietaGeneral.ADR to emptyList<Double>(),
+            EnumDietaGeneral.TIR to emptyList<Double>(),
+            EnumDietaGeneral.ITALIANA to emptyList<Double>(),
+            EnumDietaGeneral.ALEMANA to emptyList<Double>(),
         )
         return dietasPorAnio(
             anio = anio,

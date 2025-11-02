@@ -36,11 +36,11 @@ import dagger.hilt.components.SingletonComponent
 @InstallIn(SingletonComponent::class)
 abstract class DataModule {
 
-    @Binds
-    abstract fun bindsDietasRepository(dietasRepositoryImpl: DietasRepositoryImpl): DietasRepository
+        @Binds
+        abstract fun bindsDietasRepository(dietasRepositoryImpl: DietasRepositoryImpl): DietasRepository
 
-    @Binds
-    abstract fun bindsDietsRepository(dietRepositoryImpl: DietRepositoryImpl): DietsRepository
+        @Binds
+        abstract fun bindsDietsRepository(dietRepositoryImpl: DietRepositoryImpl): DietsRepository
 
     @Binds
     abstract fun bindsHomeRepository(homeRepositoryImpl: HomeRepositoryImpl): HomeRepository

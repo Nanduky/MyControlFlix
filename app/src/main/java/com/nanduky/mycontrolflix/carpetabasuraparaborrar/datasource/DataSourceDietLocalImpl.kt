@@ -1,3 +1,4 @@
+/*
 package com.nanduky.mycontrolflix.carpetabasuraparaborrar.datasource
 
 import android.app.Application
@@ -9,16 +10,13 @@ import com.nanduky.mycontrolflix.domain.model.EnumDietaGeneral
 import com.nanduky.mycontrolflix.domain.model.PlantillaDietas
 import javax.inject.Inject
 
-/*
+*
  * Autor: Fernando Piñón (nanduky)
  * Archivo: DataSourceDietLocalImp.kt
  * Fecha de creación: 28/09/2025 a las 0:50
  *
  * obtiene los datos de dietas desde datasets
- */
-/**
- * Implementación del DataSource local que obtiene los datos de dietas desde datasets estáticos.
- */
+*
 class DataSourceDietLocalImpl @Inject constructor(
     private val application: Application,
 ) : DataSourceDietLocal {
@@ -76,9 +74,8 @@ class DataSourceDietLocalImpl @Inject constructor(
         return application.getString(R.string.selected_diets_viewmodel_diet_place)
     }
 
-    /**
-     * Función de ayuda que busca en el mapa los precios para un año concreto.
-     */
+*
+
     private fun getPricesForYear(year: Int): DesgloseDetallesDietas {
         return defaultDietPricesByYearMap[year]?: DesgloseDetallesDietas(
             plaNor = 0.0, plaAdr = 0.0,
@@ -92,3 +89,4 @@ class DataSourceDietLocalImpl @Inject constructor(
 }
 
 
+*/

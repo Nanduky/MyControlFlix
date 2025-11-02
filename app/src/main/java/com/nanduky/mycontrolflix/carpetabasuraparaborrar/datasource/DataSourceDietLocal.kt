@@ -1,19 +1,21 @@
+/*import com.nanduky.mycontrolflix.domain.model.DesgloseDetallesDietas
+import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
+import com.nanduky.mycontrolflix.domain.model.EnumDietaGeneral
+
 package com.nanduky.mycontrolflix.carpetabasuraparaborrar.datasource
 
 import com.nanduky.mycontrolflix.domain.model.DesgloseDetallesDietas
 import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.domain.model.EnumDietaGeneral
 
-/*
+*
  * Autor: Fernando Piñón (nanduky)
  * Archivo: DataSourceDietLocal.kt
  * Fecha de creación: 28/09/2025 a las 0:46
  *
  * obtener datos de dietas desde una fuente de datos
- */
-/**
- * Contrato para obtener datos de dietas desde una fuente de datos local.
- */
+ *
+
 interface DataSourceDietLocal {
 
  fun getDefaultDietPricesByYearMap(): Map<Int, DesgloseDetallesDietas>
@@ -29,5 +31,5 @@ interface DataSourceDietLocal {
  fun getDietNamesForSelection(): List<String>
  fun getPlazaDietName(): String
 
-}
+}*/
 
