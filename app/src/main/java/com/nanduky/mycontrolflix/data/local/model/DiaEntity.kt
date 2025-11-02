@@ -15,9 +15,9 @@ data class DiaEntity(
     @PrimaryKey()
     val fecha: String, // "dd/MM/yyyy". No tiene valor por defecto porque es obligatoria.
     val diaSemana: String = "",
+    val adr: Boolean =  false,
     val horaInicio: String = "",
     val horaFinal: String = "",
-    val adr: Boolean =  false,
     val desayuno: Double = 0.0,
     val comida: Double = 0.0,
     val cena: Double = 0.0,

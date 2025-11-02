@@ -320,23 +320,7 @@ fun HomeScreen(
             item {
                 ButtonsSaveAndClean(
                     isSaveEnabled = uiState.isEnabledButton,
-                    onSaveClick = {
-                        homeViewModel.onSaveForm(
-                            date = uiState.selectedDate,
-                            adr = uiState.selectedADR.name,
-                            startHour = uiState.startTime?.hour ?: -1,
-                            startMinute = uiState.startTime?.minute ?: -1,
-                            endHour = uiState.endTime?.hour ?: -1,
-                            endMinute = uiState.endTime?.minute ?: -1,
-                            totalMinutes = uiState.totalMinutes,
-                            desayuno = uiState.selectedDiets[EnumDietaDetalle.DESAYUNO]?.price ?: 0.0,
-                            comida = uiState.selectedDiets[EnumDietaDetalle.COMIDA]?.price ?: 0.0,
-                            cena = uiState.selectedDiets[EnumDietaDetalle.CENA]?.price ?: 0.0,
-                            dormir = uiState.selectedDiets[EnumDietaDetalle.DORMIR]?.price ?: 0.0,
-                            totalDietas = uiState.selectedDiets.values.filterNotNull().sumOf { it.price }
-
-                        )
-                    },
+                    onSaveClick = { homeViewModel.onSaveForm() },
                     onCleanClick = homeViewModel::onCleanForm
                 )
             }

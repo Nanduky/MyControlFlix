@@ -118,36 +118,24 @@ class HomeViewModel @Inject constructor(
     }
 
     // Función para guardar los datos del form
-    fun onSaveForm(
-        date: String,
-        adr: String,
-        startHour: Int,
-        startMinute: Int,
-        endHour: Int,
-        endMinute: Int,
-        totalMinutes: Long,
-        desayuno: Double,
-        comida: Double,
-        cena: Double,
-        dormir: Double,
-        totalDietas: Double
-    ) {
+    fun onSaveForm() {
+        val currentState = _uiState.value
         // Evento para enviar los datos a DocumentsScreen
         viewModelScope.launch {
             _eventChannel.send(
                 HomeViewEvent.GoToDocuments(
-                    date = date,
-                    adr = adr,
-                    startHour = startHour,
-                    startMinute = startMinute,
-                    endHour = endHour,
-                    endMinute = endMinute,
-                    totalMinutes = totalMinutes,
-                    desayuno = desayuno,
-                    comida = comida,
-                    cena = cena,
-                    dormir = dormir,
-                    totalDietas = totalDietas
+                    date = currentState.selectedDate,
+                    adr = currentState.selectedADR.name,
+                    startHour = currentState.startTime?.hour ?: 0,
+                    startMinute = currentState.startTime?.minute ?: 0,
+                    endHour = currentState.endTime?.hour ?: 0,
+                    endMinute = currentState.endTime?.minute ?: 0,
+                    totalMinutes = currentState.totalMinutes,
+                    desayuno = currentState.desayuno,
+                    comida = currentState.comida,
+                    cena = currentState.cena,
+                    dormir = currentState.dormir,
+                    totalDietas = currentState.selectedDiets.values.filterNotNull().sumOf { it.price }
                 )
             )
         }
@@ -195,6 +183,7 @@ class HomeViewModel @Inject constructor(
         dietTypeToUpdate = dietType
     }
 
+
     fun onDietResultReturned(selectedDietName: String) {
         val currentState = uiState.value
         val dietType = dietTypeToUpdate ?: return
@@ -208,8 +197,6 @@ class HomeViewModel @Inject constructor(
             year = yearToUse,
             adr = adr
         )
-
-
         // Crea el objeto con toda la información
         val selectedInfo =
             if (selectedDietName == application.getString(
@@ -220,12 +207,26 @@ class HomeViewModel @Inject constructor(
             } else {
                 SelectedDietInfo(name = selectedDietName, price = price)
             }
-
         val updateDiets = _uiState.value.selectedDiets.toMutableMap()
         updateDiets[dietType] = selectedInfo
-        updateStateAndPersist(_uiState.value.copy(selectedDiets = updateDiets))
+        // Obtener los precios de las dietas seleccionadas
+        val desayunoPrice = updateDiets[EnumDietaDetalle.DESAYUNO]?.price ?: 0.0
+        val comidaPrice = updateDiets[EnumDietaDetalle.COMIDA]?.price ?: 0.0
+        val cenaPrice = updateDiets[EnumDietaDetalle.CENA]?.price ?: 0.0
+        val dormirPrice = updateDiets[EnumDietaDetalle.DORMIR]?.price ?: 0.0
+        // Actualizar el estado con los precios
+        updateStateAndPersist(
+            _uiState.value.copy(
+                selectedDiets = updateDiets,
+                desayuno = desayunoPrice,
+                comida = comidaPrice,
+                cena = cenaPrice,
+                dormir = dormirPrice
+            )
+        )
         dietTypeToUpdate = null
     }
+
 
     // --- Eventos de Navegación y Sistema ---
     // Función pàra controlar si se pulsa dos veces el botón "Atrás" para salir de la app
@@ -344,10 +345,20 @@ class HomeViewModel @Inject constructor(
 // Valores de estado de home
 @Serializable
 data class HomeUiState(
-    val selectedADR: EnumADRStatus = EnumADRStatus.NO,
+
+    // Campos para trabajar con la DB
     val selectedDate: String = "",
+    // val diaSemana: String = "",
+    val selectedADR: EnumADRStatus = EnumADRStatus.NO,
     val startTime: TimeSelected? = null,
     val endTime: TimeSelected? = null,
+    val desayuno: Double = 0.0,
+    val comida: Double = 0.0,
+    val cena: Double = 0.0,
+    val dormir: Double = 0.0,
+    val extras: Double = 0.0,
+
+    // Otros campos
     val totalMinutes: Long = 0L,
     val totalTimeFormatted: String = "",
     val dietsDetallesToShow: List<EnumDietaDetalle> = emptyList(),
