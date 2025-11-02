@@ -1,8 +1,8 @@
-package com.nanduky.mycontrolflix.data.datasource
+package com.nanduky.mycontrolflix.carpetabasuraparaborrar.datasource
 
 import android.app.Application
 import com.nanduky.mycontrolflix.R
-import com.nanduky.mycontrolflix.data.dataset.defaultDietPricesByYearMap
+import com.nanduky.mycontrolflix.carpetabasuraparaborrar.dataset.defaultDietPricesByYearMap
 import com.nanduky.mycontrolflix.domain.model.DesgloseDetallesDietas
 import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.domain.model.EnumDietaGeneral

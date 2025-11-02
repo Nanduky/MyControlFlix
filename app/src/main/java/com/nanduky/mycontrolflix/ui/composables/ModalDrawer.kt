@@ -32,7 +32,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.nanduky.mycontrolflix.R
-import com.nanduky.mycontrolflix.data.dataset.DefaultDrawerItems
+import com.nanduky.mycontrolflix.carpetabasuraparaborrar.dataset.DefaultDrawerItems
 import com.nanduky.mycontrolflix.domain.model.DrawerItem
 import com.nanduky.mycontrolflix.ui.components.MyAppFABDrawer
 import com.nanduky.mycontrolflix.ui.components.MyAppText

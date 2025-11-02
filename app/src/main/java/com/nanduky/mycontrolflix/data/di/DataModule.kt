@@ -1,7 +1,5 @@
 package com.nanduky.mycontrolflix.data.di
 
-import com.nanduky.mycontrolflix.data.datasource.DataSourceDietLocal
-import com.nanduky.mycontrolflix.data.datasource.DataSourceDietLocalImpl
 import com.nanduky.mycontrolflix.data.repository.DietRepositoryImpl
 import com.nanduky.mycontrolflix.data.repository.DietasRepositoryImpl
 import com.nanduky.mycontrolflix.domain.repository.DietasRepository
@@ -30,6 +28,7 @@ import dagger.hilt.components.SingletonComponent
  * las cuales Hilt ya sabe cómo crear gracias a la anotación `@Inject` en sus constructores.
  */
 
+// Estas funciones si que se usan aunque marque lo contrario
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -41,7 +40,8 @@ abstract class DataModule {
     @Binds
     abstract fun bindsDietsRepository(dietRepositoryImpl: DietRepositoryImpl): DietsRepository
 
-    @Binds
-    abstract fun bindsDataSourceDietLocal(dataSourceDietLocalImpl: DataSourceDietLocalImpl): DataSourceDietLocal
+    // TODO: para borrar cuando esté la DB 
+    /*    @Binds
+        abstract fun bindsDataSourceDietLocal(dataSourceDietLocalImpl: DataSourceDietLocalImpl): DataSourceDietLocal*/
 
 }

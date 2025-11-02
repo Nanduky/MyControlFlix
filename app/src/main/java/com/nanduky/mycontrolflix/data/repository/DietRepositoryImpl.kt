@@ -1,6 +1,6 @@
 package com.nanduky.mycontrolflix.data.repository
 
-import com.nanduky.mycontrolflix.data.datasource.DataSourceDietLocal
+import com.nanduky.mycontrolflix.carpetabasuraparaborrar.datasource.DataSourceDietLocal
 import com.nanduky.mycontrolflix.domain.model.DesgloseDetallesDietas
 import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.domain.model.EnumDietaGeneral

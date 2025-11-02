@@ -1,4 +1,4 @@
-package com.nanduky.mycontrolflix.data.repository
+package com.nanduky.mycontrolflix.data.datastore
 
 import android.content.Context
 import androidx.datastore.core.DataStore
