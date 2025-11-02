@@ -1,4 +1,4 @@
-package com.nanduky.mycontrolflix.carpetabasuraparaborrar.dataset
+package com.nanduky.mycontrolflix.data.dataset
 
 import com.nanduky.mycontrolflix.domain.model.DesgloseDetallesDietas
 
