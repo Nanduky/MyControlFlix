@@ -55,6 +55,7 @@ sealed interface HomeViewEvent {
         val totalDietas: Double,
     ) : HomeViewEvent
 
+    data class ShowToast(val message: String) : HomeViewEvent
 
 }
 

@@ -7,8 +7,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.data.datastore.UserPreferencesRepository
+import com.nanduky.mycontrolflix.data.local.model.DiaEntity
 import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.domain.repository.DietsRepository
+import com.nanduky.mycontrolflix.domain.repository.HomeRepository
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseCalculateDietPrice
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseHorasCalculator
 import com.nanduky.mycontrolflix.utils.formatTotalMinutes
@@ -42,6 +44,7 @@ class HomeViewModel @Inject constructor(
     private val dietsRepository: DietsRepository,
     private val userPreferencesRepository: UserPreferencesRepository,
     private val useCaseCalculateDietPrice: UseCaseCalculateDietPrice,
+    private val homeRepository: HomeRepository,
 ) : ViewModel() {
 
     // PROPIEDADES PRIVADAS (helpers, constantes, etc.)
@@ -152,6 +155,28 @@ class HomeViewModel @Inject constructor(
         validateForm()
         viewModelScope.launch {
             _eventChannel.send(HomeViewEvent.ScrollToTop)
+        }
+    }
+
+    fun onSaveTestDayClicked() {
+        // Creamos un ViewModelScope para usar la corrutina (las funciones suspend)
+        viewModelScope.launch {
+            val testDay = DiaEntity(
+                fecha = "01/01/2023", // Usamos una fecha fija para la prueba
+                diaSemana = "Lunes",
+                adr = true,
+                horaInicio = "08:00",
+                horaFinal = "16:00",
+                desayuno = 5.0,
+                comida = 10.0,
+                cena = 5.0,
+                dormir = 5.0,
+                extras = 0.0
+            )
+            // Llamamos a la función del repositorio que hemos creado
+            homeRepository.upsertDia(testDay)
+            // Mostrar el Toast
+            _eventChannel.send(HomeViewEvent.ShowToast("Día guardado correctamente"))
         }
     }
 
