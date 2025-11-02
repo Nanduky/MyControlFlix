@@ -12,12 +12,12 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -71,6 +72,7 @@ private fun DocumentScreenPreview() {
         val navController = rememberNavController()
         DocumentScreen(
             navController = navController,
+            isLoading = false,
             date = "28/10/2025",
             adr = "SI",
             startHour = 8,
@@ -90,6 +92,7 @@ private fun DocumentScreenPreview() {
 @Composable
 fun DocumentScreen(
     navController: NavController,
+    isLoading: Boolean,
     date: String, adr: String = "NO",
     startHour: Int, startMinute: Int, endHour: Int, endMinute: Int, totalMinutes: Long,
     desayuno: Double, comida: Double, cena: Double, dormir: Double, totalDietas: Double,
@@ -121,7 +124,34 @@ fun DocumentScreen(
         // mostrar MyTablaSuperAvanzada()
     } else date
 
-    MyTablaSuperAvanzada(navController = navController)
+
+
+
+    Scaffold(
+        floatingActionButton = {
+            // Ponemos el FAB aquí
+            MyAppFABHome(navController = navController)
+        }
+    ) { paddingValues ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues),
+            contentAlignment = Alignment.Center // Para centrar el CircularProgressIndicator
+        ) {
+            if (isLoading) {
+                // 3. MUESTRA EL INDICADOR SI ESTÁ CARGANDO
+                CircularProgressIndicator(
+                    modifier = Modifier.width(64.dp),
+                    color = MyTheme.colors.primary,
+                    trackColor = MyTheme.colors.secondary,
+                )
+            } else {
+                // 4. MUESTRA LA TABLA CUANDO LA CARGA HA TERMINADO
+                MyTablaSuperAvanzada()
+            }
+        }
+    }
 }
 
 // Crear un SAVER para el estado de la tabla
@@ -133,7 +163,7 @@ val OffsetSaver = Saver<Offset, List<Float>>(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun MyTablaSuperAvanzada(navController: NavController) {
+fun MyTablaSuperAvanzada() {
     // --- ESTADO PARA EL ZOOM U EL PANEO ---
     var scale by rememberSaveable { mutableFloatStateOf(1f) }
     var offset by rememberSaveable(stateSaver = OffsetSaver) { mutableStateOf(Offset.Zero) }
@@ -162,264 +192,256 @@ fun MyTablaSuperAvanzada(navController: NavController) {
             anchoFecha + anchoDia + (anchoHora * 2) + anchoTotalH + anchoAdr +
                     (anchoDieta * 5) + anchoExtras + (separadorAncho * 2) + (paddingEnPx * 2)
         }
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MyTheme.colors.background)
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent()
 
-    Scaffold(
-        modifier = Modifier.fillMaxWidth(),
-        floatingActionButton = { MyAppFABHome(navController = navController ) }
-    ) {paddingValues ->
+                        val zoom = event.calculateZoom()
+                        val pan = event.calculatePan()
 
-        Box(
-            modifier = Modifier
-                .padding(paddingValues)
-                .fillMaxSize()
-                .background(MyTheme.colors.background)
-                .pointerInput(Unit) {
-                    awaitPointerEventScope {
-                        while (true) {
-                            val event = awaitPointerEvent()
+                        // --- LÓGICA DE MOVIMIENTO UNIFICADA ---
+                        val newScale = (scale * zoom).coerceIn(0.5f, 4f) // Mínimo 100%
 
-                            val zoom = event.calculateZoom()
-                            val pan = event.calculatePan()
+                        // Si hay zoom, calculamos el offset centrado. Si no, solo aplicamos el paneo.
+                        val centroid = if (event.changes.isNotEmpty()) {
+                            var sum = Offset.Zero
+                            event.changes.forEach { sum += it.position }
+                            sum / event.changes.size.toFloat()
+                        } else Offset.Zero
 
-                            // --- LÓGICA DE MOVIMIENTO UNIFICADA ---
-                            val newScale = (scale * zoom).coerceIn(0.5f, 4f) // Mínimo 100%
+                        val newOffset =
+                            (offset - centroid) * (newScale / scale) + centroid + pan
 
-                            // Si hay zoom, calculamos el offset centrado. Si no, solo aplicamos el paneo.
-                            val centroid = if (event.changes.isNotEmpty()) {
-                                var sum = Offset.Zero
-                                event.changes.forEach { sum += it.position }
-                                sum / event.changes.size.toFloat()
-                            } else Offset.Zero
+                        // Usamos una altura fija por fila,
+                        val rowHeight = 36.dp.toPx()
+                        val totalContentHeight = (31 * rowHeight)
 
-                            val newOffset =
-                                (offset - centroid) * (newScale / scale) + centroid + pan
+                        // --- CÁLCULO DE LÍMITES PRECISO ---
+                        val maxX =
+                            ((totalTableWidth.toPx() * newScale) - size.width).coerceAtLeast(0f)
 
-                            // Usamos una altura fija por fila,
-                            val rowHeight = 36.dp.toPx()
-                            val totalContentHeight = (31 * rowHeight)
+                        val maxY =
+                            (totalContentHeight * newScale - size.height).coerceAtLeast(0f)
 
-                            // --- CÁLCULO DE LÍMITES PRECISO ---
-                            val maxX =
-                                ((totalTableWidth.toPx() * newScale) - size.width).coerceAtLeast(0f)
+                        // --- APLICACIÓN DE ESTADO ---
+                        scale = newScale
+                        offset = Offset(
+                            x = newOffset.x.coerceIn(-maxX, 0f),
+                            y = newOffset.y.coerceIn(-maxY, 0f)
+                        )
 
-                            val maxY =
-                                (totalContentHeight * newScale - size.height).coerceAtLeast(0f)
-
-                            // --- APLICACIÓN DE ESTADO ---
-                            scale = newScale
-                            offset = Offset(
-                                x = newOffset.x.coerceIn(-maxX, 0f),
-                                y = newOffset.y.coerceIn(-maxY, 0f)
-                            )
-
-                            // Consumir el evento para evitar conflictos (ej: abrir menú lateral)
-                            event.changes.forEach {
-                                if (it.positionChanged()) {
-                                    it.consume()
-                                }
+                        // Consumir el evento para evitar conflictos (ej: abrir menú lateral)
+                        event.changes.forEach {
+                            if (it.positionChanged()) {
+                                it.consume()
                             }
                         }
                     }
                 }
+            }
+    ) {
+        Column(
+            modifier = Modifier
+                .verticalScroll(verticalScrollState, enabled = false)
+                .horizontalScroll(horizontalScrollState, enabled = false)
+                // Aplicamos la escala y el desplazamiento a toda la tabla
+                .graphicsLayer(
+                    scaleX = scale,
+                    scaleY = scale,
+                    translationX = offset.x,
+                    translationY = offset.y,
+                    transformOrigin = TransformOrigin(0f, 0f)
+                )
+                .padding(18.dp)
         ) {
-            Column(
+
+
+            Row(
                 modifier = Modifier
-                    .verticalScroll(verticalScrollState, enabled = false)
-                    .horizontalScroll(horizontalScrollState, enabled = false)
-                    // Aplicamos la escala y el desplazamiento a toda la tabla
-                    .graphicsLayer(
-                        scaleX = scale,
-                        scaleY = scale,
-                        translationX = offset.x,
-                        translationY = offset.y,
-                        transformOrigin = TransformOrigin(0f, 0f)
-                    )
-                    .padding(18.dp)
+                    .height(IntrinsicSize.Min)
             ) {
+                // Celda de cabecera fija
+                CeldaDeCabecera(
+                    texto = "FECHA",
+                    fontSize = fontSizePrincipal,
+                    width = anchoFecha,
+                    background = MyTheme.colors.background
+                )
+                //  El resto de las celdas de cabecera con scroll
+                CeldaDeCabecera(
+                    texto = "DÍA",
+                    fontSize = fontSizePrincipal,
+                    width = anchoDia,
+                    background = MyTheme.colors.background
+                )
+                CeldaDeCabecera(
+                    texto = "HORA INICIO",
+                    fontSize = fontSizePrincipal,
+                    width = anchoHora,
+                    background = MyTheme.colors.background
+                )
+                CeldaDeCabecera(
+                    texto = "HORA FINAL",
+                    fontSize = fontSizePrincipal,
+                    width = anchoHora,
+                    background = MyTheme.colors.background
+                )
+                CeldaDeCabecera(
+                    texto = "TOTAL HORAS",
+                    fontSize = fontSizePrincipal,
+                    width = anchoTotalH,
+                    background = MyTheme.colors.background
+                )
+
+                // Separador visual 1
+                Spacer(modifier = Modifier.width(separadorAncho))
+
+                CeldaDeCabecera(
+                    texto = "ADR",
+                    fontSize = fontSizePrincipal,
+                    width = anchoAdr,
+                    background = MyTheme.colors.background
+                )
+                CeldaDeCabecera(
+                    texto = "DESAYUNO",
+                    fontSize = fontSizePrincipal,
+                    width = anchoDieta,
+                    background = MyTheme.colors.background
+                )
+                CeldaDeCabecera(
+                    texto = "COMIDA",
+                    fontSize = fontSizePrincipal,
+                    width = anchoDieta,
+                    background = MyTheme.colors.background
+                )
+                CeldaDeCabecera(
+                    texto = "CENA",
+                    fontSize = fontSizePrincipal,
+                    width = anchoDieta,
+                    background = MyTheme.colors.background
+                )
+                CeldaDeCabecera(
+                    texto = "DORMIR",
+                    fontSize = fontSizePrincipal,
+                    width = anchoDieta,
+                    background = MyTheme.colors.background
+                )
+                CeldaDeCabecera(
+                    texto = "TOTAL",
+                    fontSize = fontSizePrincipal,
+                    width = anchoDieta,
+                    background = MyTheme.colors.background
+                )
+
+                // Separador visual 2
+                Spacer(modifier = Modifier.width(separadorAncho))
+
+                CeldaDeCabecera(
+                    texto = "EXTRAS",
+                    fontSize = fontSizePrincipal,
+                    width = anchoExtras,
+                    background = MyTheme.colors.background
+                )
+            }
 
 
+            // --- FILAS DE DATOS ---
+            val listaDeDias = (1..30).toList()
+            listaDeDias.forEach { dia ->
                 Row(
                     modifier = Modifier
                         .height(IntrinsicSize.Min)
                 ) {
-                    // Celda de cabecera fija
-                    CeldaDeCabecera(
-                        texto = "FECHA",
-                        fontSize = fontSizePrincipal,
+                    //  Celda de dato fija (la primera columna)
+                    CeldaDeDato(
+                        texto = " $dia/10/2025", // Fecha dd/mm/YYYY
                         width = anchoFecha,
-                        background = MyTheme.colors.background
-                    )
-                    //  El resto de las celdas de cabecera con scroll
-                    CeldaDeCabecera(
-                        texto = "DÍA",
+                        borderSize = 1.dp,
+                        background = MyTheme.colors.background,
+                        borderColor = MyTheme.colors.onBackground,
                         fontSize = fontSizePrincipal,
+                    )
+
+                    //  El resto de las celdas de dato con scroll
+                    CeldaDeDato(
+                        texto = "Miércoles",
                         width = anchoDia,
-                        background = MyTheme.colors.background
-                    )
-                    CeldaDeCabecera(
-                        texto = "HORA INICIO",
-                        fontSize = fontSizePrincipal,
+                        background = celdasColor,
+                        fontSize = fontSizePrincipal
+                    ) // Día de la semana
+                    CeldaDeDato(
+                        texto = "08:00",
                         width = anchoHora,
-                        background = MyTheme.colors.background
-                    )
-                    CeldaDeCabecera(
-                        texto = "HORA FINAL",
-                        fontSize = fontSizePrincipal,
+                        background = celdasColor,
+                        fontSize = fontSizePrincipal
+                    ) // Hora inicio
+                    CeldaDeDato(
+                        texto = "16:00",
                         width = anchoHora,
-                        background = MyTheme.colors.background
-                    )
-                    CeldaDeCabecera(
-                        texto = "TOTAL HORAS",
-                        fontSize = fontSizePrincipal,
+                        background = celdasColor,
+                        fontSize = fontSizePrincipal
+                    ) // Hora final
+                    CeldaDeDato(
+                        texto = "08:00",
                         width = anchoTotalH,
-                        background = MyTheme.colors.background
-                    )
+                        background = celdasColor,
+                        fontSize = fontSizePrincipal
+                    ) // Total horas trabajadas día
 
                     // Separador visual 1
                     Spacer(modifier = Modifier.width(separadorAncho))
 
-                    CeldaDeCabecera(
-                        texto = "ADR",
-                        fontSize = fontSizePrincipal,
+                    CeldaDeDato(
+                        texto = "Si",
                         width = anchoAdr,
-                        background = MyTheme.colors.background
-                    )
-                    CeldaDeCabecera(
-                        texto = "DESAYUNO",
-                        fontSize = fontSizePrincipal,
+                        background = celdasColor,
+                        fontSize = fontSizePrincipal
+                    ) // ADR
+                    CeldaDeDato(
+                        texto = "12.50€",
                         width = anchoDieta,
-                        background = MyTheme.colors.background
-                    )
-                    CeldaDeCabecera(
-                        texto = "COMIDA",
-                        fontSize = fontSizePrincipal,
+                        background = celdasColor,
+                        fontSize = fontSizePrincipal
+                    ) // Desayuno
+                    CeldaDeDato(
+                        texto = "15.00€",
                         width = anchoDieta,
-                        background = MyTheme.colors.background
-                    )
-                    CeldaDeCabecera(
-                        texto = "CENA",
-                        fontSize = fontSizePrincipal,
+                        background = celdasColor,
+                        fontSize = fontSizePrincipal
+                    ) // Comida
+                    CeldaDeDato(
+                        texto = "0.00€",
                         width = anchoDieta,
-                        background = MyTheme.colors.background
-                    )
-                    CeldaDeCabecera(
-                        texto = "DORMIR",
-                        fontSize = fontSizePrincipal,
+                        background = celdasColor,
+                        fontSize = fontSizePrincipal
+                    ) // Cena
+                    CeldaDeDato(
+                        texto = "25.00€",
                         width = anchoDieta,
-                        background = MyTheme.colors.background
-                    )
-                    CeldaDeCabecera(
-                        texto = "TOTAL",
-                        fontSize = fontSizePrincipal,
+                        background = celdasColor,
+                        fontSize = fontSizePrincipal
+                    ) // Dormir
+                    CeldaDeDato(
+                        texto = "52.50€",
                         width = anchoDieta,
-                        background = MyTheme.colors.background
-                    )
+                        background = celdasColor,
+                        fontSize = fontSizePrincipal
+                    ) // Total dietas
 
                     // Separador visual 2
                     Spacer(modifier = Modifier.width(separadorAncho))
 
-                    CeldaDeCabecera(
-                        texto = "EXTRAS",
-                        fontSize = fontSizePrincipal,
+                    CeldaDeDato(
+                        texto = "0.00€",
                         width = anchoExtras,
-                        background = MyTheme.colors.background
-                    )
-                }
-
-
-                // --- FILAS DE DATOS ---
-                val listaDeDias = (1..30).toList()
-                listaDeDias.forEach { dia ->
-                    Row(
-                        modifier = Modifier
-                            .height(IntrinsicSize.Min)
-                    ) {
-                        //  Celda de dato fija (la primera columna)
-                        CeldaDeDato(
-                            texto = " $dia/10/2025", // Fecha dd/mm/YYYY
-                            width = anchoFecha,
-                            borderSize = 1.dp,
-                            background = MyTheme.colors.background,
-                            borderColor = MyTheme.colors.onBackground,
-                            fontSize = fontSizePrincipal,
-                        )
-
-                        //  El resto de las celdas de dato con scroll
-                        CeldaDeDato(
-                            texto = "Miércoles",
-                            width = anchoDia,
-                            background = celdasColor,
-                            fontSize = fontSizePrincipal
-                        ) // Día de la semana
-                        CeldaDeDato(
-                            texto = "08:00",
-                            width = anchoHora,
-                            background = celdasColor,
-                            fontSize = fontSizePrincipal
-                        ) // Hora inicio
-                        CeldaDeDato(
-                            texto = "16:00",
-                            width = anchoHora,
-                            background = celdasColor,
-                            fontSize = fontSizePrincipal
-                        ) // Hora final
-                        CeldaDeDato(
-                            texto = "08:00",
-                            width = anchoTotalH,
-                            background = celdasColor,
-                            fontSize = fontSizePrincipal
-                        ) // Total horas trabajadas día
-
-                        // Separador visual 1
-                        Spacer(modifier = Modifier.width(separadorAncho))
-
-                        CeldaDeDato(
-                            texto = "Si",
-                            width = anchoAdr,
-                            background = celdasColor,
-                            fontSize = fontSizePrincipal
-                        ) // ADR
-                        CeldaDeDato(
-                            texto = "12.50€",
-                            width = anchoDieta,
-                            background = celdasColor,
-                            fontSize = fontSizePrincipal
-                        ) // Desayuno
-                        CeldaDeDato(
-                            texto = "15.00€",
-                            width = anchoDieta,
-                            background = celdasColor,
-                            fontSize = fontSizePrincipal
-                        ) // Comida
-                        CeldaDeDato(
-                            texto = "0.00€",
-                            width = anchoDieta,
-                            background = celdasColor,
-                            fontSize = fontSizePrincipal
-                        ) // Cena
-                        CeldaDeDato(
-                            texto = "25.00€",
-                            width = anchoDieta,
-                            background = celdasColor,
-                            fontSize = fontSizePrincipal
-                        ) // Dormir
-                        CeldaDeDato(
-                            texto = "52.50€",
-                            width = anchoDieta,
-                            background = celdasColor,
-                            fontSize = fontSizePrincipal
-                        ) // Total dietas
-
-                        // Separador visual 2
-                        Spacer(modifier = Modifier.width(separadorAncho))
-
-                        CeldaDeDato(
-                            texto = "0.00€",
-                            width = anchoExtras,
-                            background = celdasColor,
-                            fontSize = fontSizePrincipal
-                        ) // Extras
-                    }
+                        background = celdasColor,
+                        fontSize = fontSizePrincipal
+                    ) // Extras
                 }
             }
         }

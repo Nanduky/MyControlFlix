@@ -2,6 +2,8 @@ package com.nanduky.mycontrolflix.view.core.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -21,10 +23,12 @@ import com.nanduky.mycontrolflix.view.screens.diets.DietsAniosViewModel
 import com.nanduky.mycontrolflix.view.screens.diets.DietsScreen
 import com.nanduky.mycontrolflix.view.screens.diets.SelectedDietScreen
 import com.nanduky.mycontrolflix.view.screens.documents.DocumentScreen
+import com.nanduky.mycontrolflix.view.screens.documents.DocumentViewModel
 import com.nanduky.mycontrolflix.view.screens.home.HomeScreen
 import com.nanduky.mycontrolflix.view.screens.home.HomeViewModel
 import com.nanduky.mycontrolflix.view.screens.home.OthersActivityScreen
 import com.nanduky.mycontrolflix.view.screens.settings.MySettingScreen
+
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -110,8 +114,11 @@ fun NavigationWrapper(navController: NavHostController) {
          */
         composable<DrawerDocument> { navBackStackEntry ->
             val ruta = navBackStackEntry.toRoute<DrawerDocument>()
+            val documentViewModel: DocumentViewModel = hiltViewModel()
+            val state by documentViewModel.uiState.collectAsState()
             DocumentScreen(
                 navController = navController,
+                isLoading = state.isLoading,
                 date = ruta.date,
                 adr = ruta.adr,
                 startHour = ruta.startHour,

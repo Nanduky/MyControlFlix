@@ -7,7 +7,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.data.datastore.UserPreferencesRepository
-import com.nanduky.mycontrolflix.data.local.model.DiaEntity
 import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.domain.repository.HomeRepository
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseCalculateDietPrice
@@ -137,7 +136,8 @@ class HomeViewModel @Inject constructor(
                     comida = currentState.comida,
                     cena = currentState.cena,
                     dormir = currentState.dormir,
-                    totalDietas = currentState.selectedDiets.values.filterNotNull().sumOf { it.price }
+                    totalDietas = currentState.selectedDiets.values.filterNotNull()
+                        .sumOf { it.price }
                 )
             )
         }
@@ -157,27 +157,6 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    fun onSaveTestDayClicked() {
-        // Creamos un ViewModelScope para usar la corrutina (las funciones suspend)
-        viewModelScope.launch {
-            val testDay = DiaEntity(
-                fecha = "01/01/2023", // Usamos una fecha fija para la prueba
-                diaSemana = "Lunes",
-                adr = true,
-                horaInicio = "08:00",
-                horaFinal = "16:00",
-                desayuno = 5.0,
-                comida = 10.0,
-                cena = 5.0,
-                dormir = 5.0,
-                extras = 0.0
-            )
-            // Llamamos a la función del repositorio que hemos creado
-            homeRepository.upsertDia(testDay)
-            // Mostrar el Toast
-            _eventChannel.send(HomeViewEvent.ShowToast("Día guardado correctamente"))
-        }
-    }
 
     // --- Eventos del DatePicker ---
     // Función para seleccionar la fecha de Hoy SUGERENCIA --> onTodaySelected()
@@ -356,7 +335,6 @@ class HomeViewModel @Inject constructor(
         val currentCalendarYear = Calendar.getInstance().get(Calendar.YEAR)
 
         // Comprobar si el año actual existe en la lista de años
-
 
 
         // ▼▼▼ LÍNEA CORREGIDA (TEMPORAL) ▼▼▼
