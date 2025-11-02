@@ -2,8 +2,10 @@ package com.nanduky.mycontrolflix.data.di
 
 import com.nanduky.mycontrolflix.data.repository.DietRepositoryImpl
 import com.nanduky.mycontrolflix.data.repository.DietasRepositoryImpl
+import com.nanduky.mycontrolflix.data.repository.HomeRepositoryImpl
 import com.nanduky.mycontrolflix.domain.repository.DietasRepository
 import com.nanduky.mycontrolflix.domain.repository.DietsRepository
+import com.nanduky.mycontrolflix.domain.repository.HomeRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -39,6 +41,10 @@ abstract class DataModule {
 
     @Binds
     abstract fun bindsDietsRepository(dietRepositoryImpl: DietRepositoryImpl): DietsRepository
+
+    @Binds
+    abstract fun bindsHomeRepository(homeRepositoryImpl: HomeRepositoryImpl): HomeRepository
+
 
     // TODO: para borrar cuando esté la DB 
     /*    @Binds

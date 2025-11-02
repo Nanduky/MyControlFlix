@@ -17,6 +17,13 @@ import javax.inject.Singleton
  *
  */
 
+/**
+ * Módulo de Inyección de Dependencias para la capa de datos.
+ *
+ * Este módulo se encarga de proveer las dependencias necesarias para la capa de datos.
+ */
+
+
 @Module // Manual de instrucciones
 @InstallIn(SingletonComponent::class) // vive mientras viva la app
 object DatabaseModule {
