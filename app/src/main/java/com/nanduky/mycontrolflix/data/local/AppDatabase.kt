@@ -3,6 +3,7 @@ package com.nanduky.mycontrolflix.data.local
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import com.nanduky.mycontrolflix.data.local.dao.DiaDao
+import com.nanduky.mycontrolflix.data.local.dao.DietDao
 import com.nanduky.mycontrolflix.data.local.model.DiaEntity
 import com.nanduky.mycontrolflix.data.local.model.DietEntity
 
@@ -19,11 +20,13 @@ import com.nanduky.mycontrolflix.data.local.model.DietEntity
  */
 
 @Database(
-    entities = [DiaEntity::class, DietEntity::class], version = 1, // version unica para todas las tablas???
+    entities = [DiaEntity::class, DietEntity::class],
+    version = 1, // version unica para todas las tablas???
 
 )
- abstract class AppDatabase: RoomDatabase() {
+abstract class AppDatabase : RoomDatabase() {
     abstract fun diaDao(): DiaDao
+    abstract fun dietDao(): DietDao
 }
 
 

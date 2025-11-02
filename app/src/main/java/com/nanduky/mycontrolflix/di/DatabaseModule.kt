@@ -42,4 +42,6 @@ object DatabaseModule {
     // FABRICAR EL DiaDao
     @Provides
     fun provideDiaDao(appDatabase: AppDatabase) = appDatabase.diaDao()
+    @Provides
+    fun provideDietDAo(appDatabase: AppDatabase) = appDatabase.dietDao()
 }
