@@ -70,6 +70,7 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     // Room (para la base de datos local)
     implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
     // DI Hilt (para la Inyección de Dependencias)
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation)
