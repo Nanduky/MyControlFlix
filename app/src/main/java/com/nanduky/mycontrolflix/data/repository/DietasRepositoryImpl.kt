@@ -4,7 +4,6 @@ import com.nanduky.mycontrolflix.data.local.dao.DiaDao
 import com.nanduky.mycontrolflix.data.mapper.dietasPorAnio
 import com.nanduky.mycontrolflix.domain.model.DietasDelAnio
 import com.nanduky.mycontrolflix.domain.model.EnumDietaGeneral
-import com.nanduky.mycontrolflix.domain.repository.DietasRepository
 import javax.inject.Inject
 
 /*
@@ -18,7 +17,7 @@ import javax.inject.Inject
  * Implementación del repositorio de dietas que coordina la obtención de datos
  * desde la fuente de datos local y los mapea a objetos de dominio.
  */
-class DietasRepositoryImpl @Inject constructor(
+/*class DietasRepositoryImpl @Inject constructor(
     private val diaDao: DiaDao
 ) : DietasRepository {
     override suspend fun getPreciosDietas(anio: Int): DietasDelAnio {
@@ -41,5 +40,5 @@ class DietasRepositoryImpl @Inject constructor(
             precios = precioParaElAnio
         )
     }
-}
+}*/
 

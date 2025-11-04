@@ -10,8 +10,8 @@ import com.nanduky.mycontrolflix.domain.model.DietasDelAnio
  * Revisado
  */
 
-interface DietasRepository {
+/*interface DietasRepository {
     suspend fun getPreciosDietas(anio : Int): DietasDelAnio?
 
-}
+}*/
 

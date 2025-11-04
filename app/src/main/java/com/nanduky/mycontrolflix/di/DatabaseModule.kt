@@ -43,5 +43,5 @@ object DatabaseModule {
     @Provides
     fun provideDiaDao(appDatabase: AppDatabase) = appDatabase.diaDao()
     @Provides
-    fun provideDietDAo(appDatabase: AppDatabase) = appDatabase.dietDao()
+    fun provideDietDao(appDatabase: AppDatabase) = appDatabase.dietDao()
 }
