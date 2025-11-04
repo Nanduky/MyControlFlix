@@ -11,7 +11,7 @@ import dagger.hilt.components.SingletonComponent
 
 /*
  * Autor: Fernando Piñón (nanduky)
- * Archivo: DataModule.kt
+ * Archivo: RepositoryModule
  * Fecha de creación: 24/10/2025 a las 18:17
  *
  */
@@ -32,7 +32,7 @@ import dagger.hilt.components.SingletonComponent
 
 @Module
 @InstallIn(SingletonComponent::class)
-abstract class DataModule {
+abstract class RepositoryModule {
     /*
             @Binds
             abstract fun bindsDietasRepository(dietasRepositoryImpl: DietasRepositoryImpl): DietasRepository*/
