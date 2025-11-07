@@ -36,7 +36,7 @@ class DietsRepositoryImpl @Inject constructor(
         return dietDao.getPrice(anio, ambito, tipoDieta, esAdr)
     }
 
-    // TODO: La mayoría de estas funciones necesitarán ser reimplementadas
+    // TODO: La mayoría de estas funciones necesitarán ser re implementadas
     // cuando creemos las tablas de plantillas de dietas en la BD.
     /*
         override fun getDefaultDietsPricesByYearMap(): Map<Int, DesgloseDetallesDietas> {
