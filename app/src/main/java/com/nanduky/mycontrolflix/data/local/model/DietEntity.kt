@@ -28,7 +28,7 @@ data class DietEntity (
     @ColumnInfo(name = "es_adr")
     val esAdr: Boolean,
 
-    /** Ejemplo: "NACIONAL", "PLATAFORMA", "TIR" */
+    /** Ejemplo: "NACIONAL", "PLAZA", "TIR" */
     @ColumnInfo(name = "ambito")
     val ambito: String,
 

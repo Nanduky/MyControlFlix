@@ -3,11 +3,14 @@ package com.nanduky.mycontrolflix.di
 import android.content.Context
 import androidx.room.Room
 import com.nanduky.mycontrolflix.data.local.AppDatabase
+import com.nanduky.mycontrolflix.data.local.DatabasePopulationCallback
+import com.nanduky.mycontrolflix.data.local.dao.DietDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import javax.inject.Provider
 import javax.inject.Singleton
 
 /*
@@ -28,15 +31,30 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class) // vive mientras viva la app
 object DatabaseModule {
 
+    // FABRICAR EL CALLBACK
+    @Provides
+    @Singleton
+    fun provideDatabasePopulationCallback(
+        // Pedimos a hilt un Provider<DietDao> para evitar la dependencia circular
+        dietDaoProvider: Provider<DietDao>
+    ): DatabasePopulationCallback{
+        return DatabasePopulationCallback(dietDaoProvider)
+    }
+
     // FABRICAR LA BASE DE DATOS
     @Provides // Proveedor de algo
     @Singleton // Se crea una sola vez y se re utiliza
-    fun provideAppDatabase(@ApplicationContext context: Context): AppDatabase {
+    fun provideAppDatabase(
+        @ApplicationContext context: Context,
+        populationCallback: DatabasePopulationCallback
+    ): AppDatabase {
         return Room.databaseBuilder(
             context.applicationContext,
             AppDatabase::class.java,
             "mycontrolflix_database" // Nombre del fichero de la base de datos
-        ).build()
+        )
+            .addCallback(populationCallback) // Añadir el callback a la base de datos
+            .build()
     }
 
     // FABRICAR EL DiaDao
