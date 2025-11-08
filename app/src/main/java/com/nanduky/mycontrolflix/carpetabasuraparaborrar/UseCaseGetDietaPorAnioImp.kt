@@ -1,8 +1,4 @@
-package com.nanduky.mycontrolflix.domain.usecase
-
-import com.nanduky.mycontrolflix.domain.model.DietasDelAnio
-import com.nanduky.mycontrolflix.domain.repository.DietasRepository
-import javax.inject.Inject
+package com.nanduky.mycontrolflix.carpetabasuraparaborrar
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -11,6 +7,7 @@ import javax.inject.Inject
  *
  */
 
+/*
 
 class UseCaseGetDietaPorAnioImpl @Inject constructor(
     private val dietasRepository: DietasRepository
@@ -19,3 +16,4 @@ class UseCaseGetDietaPorAnioImpl @Inject constructor(
         return dietasRepository.getPreciosDietas(anio)
     }
 }
+*/

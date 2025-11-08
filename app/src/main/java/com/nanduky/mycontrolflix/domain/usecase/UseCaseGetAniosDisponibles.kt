@@ -1,5 +1,7 @@
 package com.nanduky.mycontrolflix.domain.usecase
 
+import kotlinx.coroutines.flow.Flow
+
 /*
  * Autor: Fernando Piñón (nanduky)
  * Archivo: UseCaseGetAniosDisponibles.kt
@@ -10,6 +12,6 @@ package com.nanduky.mycontrolflix.domain.usecase
  */
 
 interface UseCaseGetAniosDisponibles {
-    suspend operator fun invoke(): List<Int>
+    operator fun invoke(): Flow<List<Int>>
 }
 

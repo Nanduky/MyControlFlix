@@ -1,6 +1,4 @@
-package com.nanduky.mycontrolflix.domain.usecase
-
-import com.nanduky.mycontrolflix.domain.model.DietasDelAnio
+package com.nanduky.mycontrolflix.carpetabasuraparaborrar
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -9,8 +7,10 @@ import com.nanduky.mycontrolflix.domain.model.DietasDelAnio
  *
  * Revisado
  */
+/*
 
 interface UseCaseGetDietaPorAnio {
     suspend operator fun invoke(anio: Int): DietasDelAnio?
 }
 
+*/

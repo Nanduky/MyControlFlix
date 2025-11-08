@@ -1,6 +1,7 @@
 package com.nanduky.mycontrolflix.domain.usecase
 
 import com.nanduky.mycontrolflix.domain.repository.DietsRepository
+import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 /*
@@ -14,8 +15,8 @@ class UseCaseGetAniosDisponiblesImpl @Inject constructor(
     private val dietsRepository: DietsRepository
 ) :
     UseCaseGetAniosDisponibles {
-    override suspend fun invoke(): List<Int> {
-        return dietsRepository.getAniosDisponibles()
+    override fun invoke(): Flow<List<Int>> {
+        return dietsRepository.getAvailableYears()
     }
 }
 
