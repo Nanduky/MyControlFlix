@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.nanduky.mycontrolflix.R
@@ -119,7 +120,7 @@ fun SelectedDietScreen(
                     }
                     // Recorre la lista de dietas y crea un botón para cada una
                     items(uiState.yearsList, key = { it }) { yearItem ->
-                        val isSelected = uiState.selectedItem == yearItem
+                        val isSelected = uiState.selectedYear == yearItem
                         val textColor =
                             if (isSelected) MyTheme.colors.onSecondary else MyTheme.colors.onPrimary
                         val backgroundColor =
@@ -131,14 +132,11 @@ fun SelectedDietScreen(
                                     vertical = Dimens.SpacingSmall
                                 )
                                 .clickable(onClick = {
-//                                    selectedDietsViewModel.onDietItemSelect(dietItem)
-                                    // Envía el nombre de la dieta (dietItem) a la pantalla anterior
-                                    navController.previousBackStackEntry?.savedStateHandle?.set(
-                                        "selected_diet_name",
-                                        yearItem
-                                    )
-                                    // Cierra esta pantalla y vuelve a HomeScreen
-                                    navController.popBackStack()
+                                    //    -Avisamos al ViewModel de la selección .
+                                    selectedDietsViewModel.onYearSelected(yearItem)
+                                    //    - Navegamos a la pantalla de detalle.
+                                    val anioSeleccionado = yearItem.toIntOrNull() ?: 0
+                                    navController.navigate("diet_detail/$anioSeleccionado")
                                 })
 
                         ) {
