@@ -64,14 +64,22 @@ class SelectedDietsViewModel @Inject constructor(
             // launchIn inicia la recolección del Flow en el viewModelScope.
             .launchIn(viewModelScope)
     }
+
+    // La UI llamará a esta función para decirnos qué año se ha seleccionado.
+    fun onYearSelected(year: String) {
+        _uiState.update { currentState ->
+            // Actualizamos el estado, cambiando solo la propiedad 'selectedYear'.
+            currentState.copy(selectedYear = year)
+        }
+    }
+
 }
 
 data class SelectedDietsUiState(
     val yearsList: List<String> = emptyList(),
     val error: String? = null,
     val isLoading: Boolean = true,
-
-//    val selectedItem: String? = null,
+    val selectedYear: String? = null,
 )
 
 /*
