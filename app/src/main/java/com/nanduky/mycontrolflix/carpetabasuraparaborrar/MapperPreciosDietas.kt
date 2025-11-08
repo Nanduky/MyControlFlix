@@ -1,11 +1,4 @@
-package com.nanduky.mycontrolflix.data.mapper
-
-import com.nanduky.mycontrolflix.R
-import com.nanduky.mycontrolflix.domain.model.DetalleValorizado
-import com.nanduky.mycontrolflix.domain.model.DietaGeneralConDetalle
-import com.nanduky.mycontrolflix.domain.model.DietasDelAnio
-import com.nanduky.mycontrolflix.domain.model.EnumDietaGeneral
-import com.nanduky.mycontrolflix.domain.model.PlantillaDietas
+package com.nanduky.mycontrolflix.carpetabasuraparaborrar
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -15,6 +8,7 @@ import com.nanduky.mycontrolflix.domain.model.PlantillaDietas
  *
  */
 
+/*
 
 // Función que obtiene el año y los precios
 fun dietasPorAnio(anio: Int, precios: Map<EnumDietaGeneral, List<Double>>): DietasDelAnio {
@@ -48,4 +42,5 @@ fun dietasPorAnio(anio: Int, precios: Map<EnumDietaGeneral, List<Double>>): Diet
     return DietasDelAnio(anio, dietas)
 }
 
+*/
 

@@ -1,6 +1,5 @@
-package com.nanduky.mycontrolflix.domain.repository
+package com.nanduky.mycontrolflix.carpetabasuraparaborrar
 
-import com.nanduky.mycontrolflix.domain.model.DietasDelAnio
 
 /*
  * Autor: Fernando Piñón (nanduky)
