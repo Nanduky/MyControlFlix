@@ -1,5 +1,6 @@
 package com.nanduky.mycontrolflix.domain.repository
 
+import com.nanduky.mycontrolflix.data.local.model.DietEntity
 import kotlinx.coroutines.flow.Flow
 
 
@@ -15,6 +16,8 @@ interface DietsRepository {
 
 
     fun getAvailableYears(): Flow<List<Int>>
+
+    fun getDietsByYear(year: Int): Flow<List<DietEntity>>
 
     suspend fun getPrice(anio: Int, ambito: String, tipoDieta: String, esAdr: Boolean): Double?
 

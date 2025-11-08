@@ -35,9 +35,11 @@ interface DietDao {
             "AND ambito = :ambito AND tipo_dieta = :tipoDieta AND es_adr = :esAdr")
     suspend fun getPrice(anio: Int, ambito: String, tipoDieta: String, esAdr: Boolean): Double?
 
+    @Query("SELECT * FROM tabla_precios_dietas WHERE anio = :year")
+    fun getDietsByYear(year: Int): Flow<List<DietEntity>>
+
     @Upsert
     suspend fun upsertAll(diets: List<DietEntity>)
 
 }
-
 

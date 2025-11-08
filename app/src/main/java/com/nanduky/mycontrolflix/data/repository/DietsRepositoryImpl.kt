@@ -1,6 +1,7 @@
 package com.nanduky.mycontrolflix.data.repository
 
 import com.nanduky.mycontrolflix.data.local.dao.DietDao
+import com.nanduky.mycontrolflix.data.local.model.DietEntity
 import com.nanduky.mycontrolflix.domain.repository.DietsRepository
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
@@ -25,6 +26,10 @@ class DietsRepositoryImpl @Inject constructor(
 
     override fun getAvailableYears(): Flow<List<Int>> {
         return dietDao.getAvailableYears()
+    }
+
+    override fun getDietsByYear(year: Int): Flow<List<DietEntity>> {
+        return dietDao.getDietsByYear(year)
     }
 
     override suspend fun getPrice(
