@@ -47,7 +47,7 @@ import androidx.compose.ui.unit.sp
 // Definimos un objeto para contener todas las dimensiones estándar de la app.
 object Dimens {
 
-    // Paddins
+    // Padding
     val SpacingTiny = 2.dp
     val SpacingSmall = 4.dp
     val SpacingMedium = 8.dp
