@@ -5,10 +5,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseGetAniosDisponibles
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 /*
@@ -16,16 +16,35 @@ import javax.inject.Inject
  * Archivo: DietsAniosViewModel
  * Fecha de creación: 24/09/2025 a las 17:42
  *
- * ViewModel para las dietas
+ * ViewModel para la pantalla de selección de años de dietas.
  *
  * Revisado
  */
 
 @HiltViewModel
 class DietsAniosViewModel @Inject constructor(
-    private val useCaseGetAniosDisponibles: UseCaseGetAniosDisponibles
+    /*private val*/ useCaseGetAniosDisponibles: UseCaseGetAniosDisponibles
 ) : ViewModel() {
 
+    val uiState: StateFlow<DietsAniosUiState> = useCaseGetAniosDisponibles()
+        .map { anios ->
+            DietsAniosUiState(newListAnios = anios, isLoading = false)
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = DietsAniosUiState(isLoading = true)
+        )
+
+}
+
+data class DietsAniosUiState(
+    val newListAnios: List<Int> = emptyList(),
+    val isLoading: Boolean = false,
+    val error: String? = null
+)
+
+/*
     private val _uiState = MutableStateFlow(DietsAniosUiState())
     val uiState: StateFlow<DietsAniosUiState> = _uiState
 
@@ -63,10 +82,5 @@ class DietsAniosViewModel @Inject constructor(
             }
         }
     }
-}
 
-data class DietsAniosUiState(
-    val newListAnios: List<Int> = emptyList(),
-    val isLoading: Boolean = false,
-    val error: String? = null
-)
+    */
