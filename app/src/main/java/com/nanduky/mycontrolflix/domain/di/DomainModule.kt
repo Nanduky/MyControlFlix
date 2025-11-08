@@ -2,8 +2,6 @@ package com.nanduky.mycontrolflix.domain.di
 
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseGetAniosDisponibles
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseGetAniosDisponiblesImpl
-import com.nanduky.mycontrolflix.domain.usecase.UseCaseGetDietaPorAnio
-import com.nanduky.mycontrolflix.domain.usecase.UseCaseGetDietaPorAnioImpl
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseHorasCalculator
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseHorasCalculatorImpl
 import dagger.Binds
@@ -35,11 +33,6 @@ abstract class DomainModule {
     abstract fun bindsUseCaseGetAniosDisponibles(
         useCaseGetAniosDisponiblesImpl: UseCaseGetAniosDisponiblesImpl
     ): UseCaseGetAniosDisponibles
-
-    @Binds
-    abstract fun bindsUseCaseGetDietaPorAnio(
-        useCaseGetDietaPorAnioImpl: UseCaseGetDietaPorAnioImpl
-    ): UseCaseGetDietaPorAnio
 
     @Binds
     abstract fun bindsUseCaseHorasCalculator(
