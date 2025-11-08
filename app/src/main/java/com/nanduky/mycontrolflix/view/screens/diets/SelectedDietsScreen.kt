@@ -118,8 +118,8 @@ fun SelectedDietScreen(
                         }
                     }
                     // Recorre la lista de dietas y crea un botón para cada una
-                    items(uiState.dietsList, key = { it }) { dietItem ->
-                        val isSelected = uiState.selectedItem == dietItem
+                    items(uiState.yearsList, key = { it }) { yearItem ->
+                        val isSelected = uiState.selectedItem == yearItem
                         val textColor =
                             if (isSelected) MyTheme.colors.onSecondary else MyTheme.colors.onPrimary
                         val backgroundColor =
@@ -135,7 +135,7 @@ fun SelectedDietScreen(
                                     // Envía el nombre de la dieta (dietItem) a la pantalla anterior
                                     navController.previousBackStackEntry?.savedStateHandle?.set(
                                         "selected_diet_name",
-                                        dietItem
+                                        yearItem
                                     )
                                     // Cierra esta pantalla y vuelve a HomeScreen
                                     navController.popBackStack()
@@ -144,7 +144,7 @@ fun SelectedDietScreen(
                         ) {
                             // Botón con el texto de la dieta
                             MyAppStyleButton(
-                                text = dietItem,
+                                text = yearItem,
                                 textColor = textColor,
                                 backgroundColor = backgroundColor
                             )
