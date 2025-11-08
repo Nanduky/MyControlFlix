@@ -57,9 +57,9 @@ fun DietsScreen(navController: NavController) {
             } else if (uiState.error != null) {
                 // Mostrar mensaje de error
                 MyAppText(text = uiState.error ?: stringResource(R.string.diets_screen_error_unknown))
-            } else if (uiState.dietaAnual != null) {
+            } else if (uiState.dietGroups.isNotEmpty()) {
                 // No hay error de carga
-                MostrarDietasPorAnio(dietasPorAnio = uiState.dietaAnual!!)// Usamos el !! porque ya comprobamos que no es null
+                MostrarDietasPorAnio(dietGroups = uiState.dietGroups)// Usamos el !! porque ya comprobamos que no es null
             } else {
                 MyAppText(text = stringResource(R.string.diets_screen_data_no_available))
             }

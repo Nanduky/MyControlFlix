@@ -10,14 +10,12 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import com.nanduky.mycontrolflix.R
-import com.nanduky.mycontrolflix.domain.model.DietasDelAnio
 import com.nanduky.mycontrolflix.ui.components.MyAppBoxHeader
 import com.nanduky.mycontrolflix.ui.components.MyAppGridCell
 import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.ui.theme.MyTheme
+import java.util.Locale
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -26,13 +24,13 @@ import com.nanduky.mycontrolflix.ui.theme.MyTheme
  * Contenedor para mostrar los precios de las dietas
  *
  */
-/**
- * Contenedor para mostrar los precios de las dietas
- * @param dietasPorAnio Lista de dietas para un año específico
- */
 
+/**
+ * Contenedor para mostrar los precios de las dietas, agrupados por ámbito.
+ * @param dietGroups La lista de grupos de dietas (ej: "NACIONAL", "TIR", etc.).
+ */
 @Composable
-fun MostrarDietasPorAnio(dietasPorAnio: DietasDelAnio) {
+fun MostrarDietasPorAnio(dietGroups: List<DietGroupUiModel>) {
 
     LazyVerticalGrid(
         columns = GridCells.Fixed(count = 2),
@@ -41,105 +39,144 @@ fun MostrarDietasPorAnio(dietasPorAnio: DietasDelAnio) {
         horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingSmall),
         verticalArrangement = Arrangement.spacedBy(Dimens.SpacingTiny)
     ) {
-        // Año (ocupa 2 columnas)
-        item(span = { GridItemSpan(currentLineSpan = 2) }) {
-            MyAppBoxHeader(
-                text = stringResource(
-                    R.string.mostrar_dietas_por_anio_header_year,
-                    dietasPorAnio.anio
-                ),
-                backgroundColor = MyTheme.colors.primary,
-                textColor = MyTheme.colors.onPrimary,
-                fontWeight = FontWeight.Bold,
-                applyInternalPadding = false,
-                fontSize = Dimens.FontSizeExtraLarge
-            )
-        }
-
-        // Separador del año
-        item(span = { GridItemSpan(2) }) {
-            Spacer(modifier = Modifier.height(height = Dimens.HeightRowNormal))
-        }
-
-
-        // Cada dieta
-        dietasPorAnio.listaDeDietasGenerales.forEach { dietaDetalleValor ->
-            // Nombre de la dieta (ocupa 2 columnas)
+        // --- BUCLE PRINCIPAL: Recorremos los grupos de dietas ---
+        dietGroups.forEach { dietGroup ->
+            // PINTAMOS LA CABECERA DEL GRUPO (Ej: "NACIONAL")
             item(
-                span = { GridItemSpan(2) },
-                key = "header_${dietaDetalleValor.nombreDietaGeneralResId}"
+                span = { GridItemSpan(currentLineSpan = 2) },// Año (ocupa 2 columnas)
+                key = "header_${dietGroup.groupName}"
             ) {
                 MyAppBoxHeader(
-                    text = stringResource(dietaDetalleValor.nombreDietaGeneralResId),
+                    text = dietGroup.groupName.replaceFirstChar { it.titlecase(Locale.getDefault()) },
                     backgroundColor = MyTheme.colors.primary,
                     textColor = MyTheme.colors.onPrimary,
                     fontWeight = FontWeight.Bold,
-                    applyInternalPadding = false
+                    applyInternalPadding = false,
+                    fontSize = Dimens.FontSizeExtraLarge
                 )
             }
 
-            // Conceptos y precios (cada concepto ocupa una celda)
-            dietaDetalleValor.detallesValorizados.forEach { detalleValor ->
-                item(key = "name_${detalleValor.detalleNombreDieta.stringResId}") {
+            // PINTAMOS CADA DIETA DE ESE GRUPO (USAREMOS 2 CELDAS POR DIETA)
+            dietGroup.dietItems.forEach { dietItem ->
+                // Celda 1: Nombre descriptivo de la dieta
+                item(key = "header_${dietItem.id}") {
                     MyAppGridCell(
-                        stringResource(detalleValor.detalleNombreDieta.stringResId),
+                        text = dietItem.nombreDescriptivo,
                         backgroundColor = MyTheme.colors.primary,
                         textColor = MyTheme.colors.onPrimary,
                         fontWeight = FontWeight.Bold,
+                        //textAlign = TextAlign.Start <- no ¿implementado?, que no lo añadí
                     )
                 }
-                item(key = "price_${detalleValor.detalleNombreDieta.stringResId}") {
+
+                // Celda 2: Precio
+                item(key = "price_${dietItem.id}") {
                     MyAppGridCell(
-                        text = stringResource(
-                            R.string.mostrar_dietas_por_anio_format_coin,
-                            detalleValor.precio
-                        ),
+                        // Formateamos el precio para que muestre 2 decimales y el símbolo €
+                        text = "%,.2f €".format(dietItem.precio),
                         backgroundColor = MyTheme.colors.onPrimary,
                         textColor = MyTheme.colors.primary,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
-            }
-
-            // Si no es la dieta de Plaza, mostrar el total
-            if (dietaDetalleValor.nombreDietaGeneralResId != R.string.mapper_precios_dietas_place) {
-
-                // Espacio en blanco antes del total
-                item(
-                    span = { GridItemSpan(currentLineSpan = 2) },
-                    key = "spacer_total_${dietaDetalleValor.nombreDietaGeneralResId}"
-                ) {
-                    // espacio antes del total
-                    Spacer(modifier = Modifier.height(height = Dimens.SpacingSmall))
-                }
-                // El total de la dieta
-                item(key = "total_label_${dietaDetalleValor.nombreDietaGeneralResId}") {
-                    MyAppGridCell(
-                        text = stringResource(R.string.mostrar_dietas_por_anio_grid_total),
-                        backgroundColor = MyTheme.colors.primary,
-                        textColor = MyTheme.colors.onPrimary,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-                item(key = "total_value_${dietaDetalleValor.nombreDietaGeneralResId}") {
-                    MyAppGridCell(
-                        text = stringResource(
-                            R.string.mostrar_dietas_por_anio_format_coin,
-                            dietaDetalleValor.total
-                        ),
-                        backgroundColor = MyTheme.colors.secondary,
-                        textColor = MyTheme.colors.onSecondary,
                         fontWeight = FontWeight.Bold
                     )
                 }
             }
-            // Espacio en blanco después de cada dieta
+
+            // Separador del año
             item(
-                span = { GridItemSpan(2) },
-                key = "footer_spacer_${dietaDetalleValor.nombreDietaGeneralResId}"
-            ) {
-                Spacer(modifier = Modifier.height(height = Dimens.HeightRowLarge))
+                span = { GridItemSpan(2)},
+                    key = "footer_spacer_${dietGroup.groupName}"
+                ) {
+                Spacer(modifier = Modifier.height(height = Dimens.HeightRowNormal))
             }
+
+            /*
+
+                        // Cada dieta
+                    dietasPorAnio.listaDeDietasGenerales.forEach { dietaDetalleValor ->
+                        // Nombre de la dieta (ocupa 2 columnas)
+                        item(
+                            span = { GridItemSpan(2) },
+                            key = "header_${dietaDetalleValor.nombreDietaGeneralResId}"
+                        ) {
+                            MyAppBoxHeader(
+                                text = stringResource(dietaDetalleValor.nombreDietaGeneralResId),
+                                backgroundColor = MyTheme.colors.primary,
+                                textColor = MyTheme.colors.onPrimary,
+                                fontWeight = FontWeight.Bold,
+                                applyInternalPadding = false
+                            )
+                        }
+
+
+
+                    }
+
+
+                        // Conceptos y precios (cada concepto ocupa una celda)
+                        dietaDetalleValor.detallesValorizados.forEach { detalleValor ->
+                            item(key = "name_${detalleValor.detalleNombreDieta.stringResId}") {
+                                MyAppGridCell(
+                                    stringResource(detalleValor.detalleNombreDieta.stringResId),
+                                    backgroundColor = MyTheme.colors.primary,
+                                    textColor = MyTheme.colors.onPrimary,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+                            item(key = "price_${detalleValor.detalleNombreDieta.stringResId}") {
+                                MyAppGridCell(
+                                    text = stringResource(
+                                        R.string.mostrar_dietas_por_anio_format_coin,
+                                        detalleValor.precio
+                                    ),
+                                    backgroundColor = MyTheme.colors.onPrimary,
+                                    textColor = MyTheme.colors.primary,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+                        }
+
+                        // Si no es la dieta de Plaza, mostrar el total
+                        if (dietaDetalleValor.nombreDietaGeneralResId != R.string.mapper_precios_dietas_place) {
+
+                            // Espacio en blanco antes del total
+                            item(
+                                span = { GridItemSpan(currentLineSpan = 2) },
+                                key = "spacer_total_${dietaDetalleValor.nombreDietaGeneralResId}"
+                            ) {
+                                // espacio antes del total
+                                Spacer(modifier = Modifier.height(height = Dimens.SpacingSmall))
+                            }
+                            // El total de la dieta
+                            item(key = "total_label_${dietaDetalleValor.nombreDietaGeneralResId}") {
+                                MyAppGridCell(
+                                    text = stringResource(R.string.mostrar_dietas_por_anio_grid_total),
+                                    backgroundColor = MyTheme.colors.primary,
+                                    textColor = MyTheme.colors.onPrimary,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            item(key = "total_value_${dietaDetalleValor.nombreDietaGeneralResId}") {
+                                MyAppGridCell(
+                                    text = stringResource(
+                                        R.string.mostrar_dietas_por_anio_format_coin,
+                                        dietaDetalleValor.total
+                                    ),
+                                    backgroundColor = MyTheme.colors.secondary,
+                                    textColor = MyTheme.colors.onSecondary,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                        // Espacio en blanco después de cada dieta
+                        item(
+                            span = { GridItemSpan(2) },
+                            key = "footer_spacer_${dietaDetalleValor.nombreDietaGeneralResId}"
+                        ) {
+                            Spacer(modifier = Modifier.height(height = Dimens.HeightRowLarge))
+                        }
+
+                        */
+
         }
     }
 }
