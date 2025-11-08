@@ -59,7 +59,7 @@ fun MostrarDietasPorAnio(dietGroups: List<DietGroupUiModel>) {
             // PINTAMOS CADA DIETA DE ESE GRUPO (USAREMOS 2 CELDAS POR DIETA)
             dietGroup.dietItems.forEach { dietItem ->
                 // Celda 1: Nombre descriptivo de la dieta
-                item(key = "header_${dietItem.id}") {
+                item(key = "name_${dietItem.id}") {
                     MyAppGridCell(
                         text = dietItem.nombreDescriptivo,
                         backgroundColor = MyTheme.colors.primary,
