@@ -38,7 +38,10 @@ data class DietEntity (
 
     /** Nombre completo para mostrar. Ejemplo: "Nacional Comida", "Plaza Normal" */
     @ColumnInfo(name = "nombre_descriptivo")
-    val nombreDescriptivo: String
+    val nombreDescriptivo: String,
+
+    @ColumnInfo(name = "orden_en_grupo", defaultValue = "99")
+    val ordenEnGrupo: Int,
 )
 
 
