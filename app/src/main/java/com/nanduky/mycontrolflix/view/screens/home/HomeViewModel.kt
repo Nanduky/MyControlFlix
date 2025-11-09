@@ -45,15 +45,13 @@ class HomeViewModel @Inject constructor(
     private val useCaseGetAniosDisponibles: UseCaseGetAniosDisponibles,
 ) : ViewModel() {
 
-    // PROPIEDADES PRIVADAS (helpers, constantes, etc.)
-
-    //  Variable temporal para saber qué dieta estamos actualizando
+    // --- PROPIEDADES DE CLASE ---
     private var dietTypeToUpdate: EnumDietaDetalle? = null
     private var lastBackPressTime = 0L
     private val doubleBackPressExitDelay = 2000L // 2 segundos
     private var availableYears: List<Int> = emptyList()
 
-    // ESTADO (StateFlow) Y EVENTOS (Channel/Flow) PÚBLICOS
+    // --- ESTADO Y EVENTOS ---
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
@@ -87,7 +85,7 @@ class HomeViewModel @Inject constructor(
     // Actualiza el estado del ADR
     fun onADRChange(selectedADR: EnumADRStatus) {
         updateStateAndPersist(_uiState.value.copy(selectedADR = selectedADR))
-        recalculateAllDietPrices() // Recalculamos al cambiar el ADR
+        recalculateAllDietPrices() // Re calculamos al cambiar el ADR
     }
 
     // Actualiza el estado de la fecha
