@@ -76,14 +76,19 @@ class DietDetailViewModel @Inject constructor(
 
     // Esta función hace la magia: agrupa las dietas por ámbito (PLAZA, NACIONAL, etc.)
     private fun groupDietsForUi(diets: List<DietEntity>): List<DietGroupUiModel> {
+        // Definir el orden del ambito
+        val customGroupOrder = listOf(
+            "PLAZA", "NACIONAL", "ADR", "TIR", "ITALIANA", "ALEMANA"
+        )
+
         return diets
             .groupBy { it.ambito } // Agrupa la lista por el campo "ambito"
             .map { (ambito, dietasList) ->
                 DietGroupUiModel(
                     groupName = ambito,
-                    dietItems = dietasList.sortedBy { it.nombreDescriptivo } // Ordena para consistencia
+                    dietItems = dietasList.sortedBy { it.ordenEnGrupo } // Ordena para consistencia
                 )
-            }.sortedBy { it.groupName } // Ordena los grupos alfabéticamente
+            }.sortedWith(compareBy { customGroupOrder.indexOf(it.groupName) }) // Orden personalizado
     }
 }
 
