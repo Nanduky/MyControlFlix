@@ -37,7 +37,7 @@ fun MostrarDietasPorAnio(dietGroups: List<DietGroupUiModel>) {
         modifier = Modifier.fillMaxWidth(),
         contentPadding = PaddingValues(horizontal = Dimens.SpacingNormal),
         horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingSmall),
-        verticalArrangement = Arrangement.spacedBy(Dimens.SpacingTiny)
+        verticalArrangement = Arrangement.spacedBy(Dimens.SpacingSmall)
     ) {
         // --- BUCLE PRINCIPAL: Recorremos los grupos de dietas ---
         dietGroups.forEach { dietGroup ->
@@ -65,7 +65,6 @@ fun MostrarDietasPorAnio(dietGroups: List<DietGroupUiModel>) {
                         backgroundColor = MyTheme.colors.primary,
                         textColor = MyTheme.colors.onPrimary,
                         fontWeight = FontWeight.Bold,
-                        //textAlign = TextAlign.Start <- no ¿implementado?, que no lo añadí
                     )
                 }
 
@@ -81,6 +80,41 @@ fun MostrarDietasPorAnio(dietGroups: List<DietGroupUiModel>) {
                 }
             }
 
+            // 3. ¡LÓGICA DE TOTALES! Si no es la dieta de Plaza, mostrar el total
+            if (dietGroup.groupName != "PLAZA") {
+                // Calculamos el total sumando los precios de los items del grupo
+                val total = dietGroup.dietItems.sumOf { it.precio }
+
+                // Espacio en blanco antes del total
+                item(
+                    span = { GridItemSpan(2) },
+                    key = "spacer_total_${dietGroup.groupName}"
+                ) {
+                    Spacer(modifier = Modifier.height(Dimens.SpacingSmall))
+                }
+
+                // La etiqueta "Total"
+                item(key = "total_label_${dietGroup.groupName}") {
+                    MyAppGridCell(
+                        text = "Total:", // Puedes usar un string resource aquí
+                        backgroundColor = MyTheme.colors.primary,
+                        textColor = MyTheme.colors.onPrimary,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                // El valor del total, con otro color para destacarlo
+                item(key = "total_value_${dietGroup.groupName}") {
+                    MyAppGridCell(
+                        text = "%,.2f €".format(total),
+                        backgroundColor = MyTheme.colors.secondary, // Color secundario para destacar
+                        textColor = MyTheme.colors.onSecondary,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+
+
             // Separador del año
             item(
                 span = { GridItemSpan(2)},
@@ -88,95 +122,6 @@ fun MostrarDietasPorAnio(dietGroups: List<DietGroupUiModel>) {
                 ) {
                 Spacer(modifier = Modifier.height(height = Dimens.HeightRowNormal))
             }
-
-            /*
-
-                        // Cada dieta
-                    dietasPorAnio.listaDeDietasGenerales.forEach { dietaDetalleValor ->
-                        // Nombre de la dieta (ocupa 2 columnas)
-                        item(
-                            span = { GridItemSpan(2) },
-                            key = "header_${dietaDetalleValor.nombreDietaGeneralResId}"
-                        ) {
-                            MyAppBoxHeader(
-                                text = stringResource(dietaDetalleValor.nombreDietaGeneralResId),
-                                backgroundColor = MyTheme.colors.primary,
-                                textColor = MyTheme.colors.onPrimary,
-                                fontWeight = FontWeight.Bold,
-                                applyInternalPadding = false
-                            )
-                        }
-
-
-
-                    }
-
-
-                        // Conceptos y precios (cada concepto ocupa una celda)
-                        dietaDetalleValor.detallesValorizados.forEach { detalleValor ->
-                            item(key = "name_${detalleValor.detalleNombreDieta.stringResId}") {
-                                MyAppGridCell(
-                                    stringResource(detalleValor.detalleNombreDieta.stringResId),
-                                    backgroundColor = MyTheme.colors.primary,
-                                    textColor = MyTheme.colors.onPrimary,
-                                    fontWeight = FontWeight.Bold,
-                                )
-                            }
-                            item(key = "price_${detalleValor.detalleNombreDieta.stringResId}") {
-                                MyAppGridCell(
-                                    text = stringResource(
-                                        R.string.mostrar_dietas_por_anio_format_coin,
-                                        detalleValor.precio
-                                    ),
-                                    backgroundColor = MyTheme.colors.onPrimary,
-                                    textColor = MyTheme.colors.primary,
-                                    fontWeight = FontWeight.Bold,
-                                )
-                            }
-                        }
-
-                        // Si no es la dieta de Plaza, mostrar el total
-                        if (dietaDetalleValor.nombreDietaGeneralResId != R.string.mapper_precios_dietas_place) {
-
-                            // Espacio en blanco antes del total
-                            item(
-                                span = { GridItemSpan(currentLineSpan = 2) },
-                                key = "spacer_total_${dietaDetalleValor.nombreDietaGeneralResId}"
-                            ) {
-                                // espacio antes del total
-                                Spacer(modifier = Modifier.height(height = Dimens.SpacingSmall))
-                            }
-                            // El total de la dieta
-                            item(key = "total_label_${dietaDetalleValor.nombreDietaGeneralResId}") {
-                                MyAppGridCell(
-                                    text = stringResource(R.string.mostrar_dietas_por_anio_grid_total),
-                                    backgroundColor = MyTheme.colors.primary,
-                                    textColor = MyTheme.colors.onPrimary,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                            item(key = "total_value_${dietaDetalleValor.nombreDietaGeneralResId}") {
-                                MyAppGridCell(
-                                    text = stringResource(
-                                        R.string.mostrar_dietas_por_anio_format_coin,
-                                        dietaDetalleValor.total
-                                    ),
-                                    backgroundColor = MyTheme.colors.secondary,
-                                    textColor = MyTheme.colors.onSecondary,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                        }
-                        // Espacio en blanco después de cada dieta
-                        item(
-                            span = { GridItemSpan(2) },
-                            key = "footer_spacer_${dietaDetalleValor.nombreDietaGeneralResId}"
-                        ) {
-                            Spacer(modifier = Modifier.height(height = Dimens.HeightRowLarge))
-                        }
-
-                        */
-
         }
     }
 }
