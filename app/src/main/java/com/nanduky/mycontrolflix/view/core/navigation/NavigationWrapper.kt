@@ -4,11 +4,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
+import com.nanduky.mycontrolflix.R
+import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
+import com.nanduky.mycontrolflix.domain.model.EnumDietaGeneral
 import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.Diets
 import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.DrawerArchive
 import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.DrawerDietsAnios
@@ -24,6 +29,7 @@ import com.nanduky.mycontrolflix.view.screens.diets.DietsScreen
 import com.nanduky.mycontrolflix.view.screens.diets.SelectedDietScreen
 import com.nanduky.mycontrolflix.view.screens.documents.DocumentScreen
 import com.nanduky.mycontrolflix.view.screens.documents.DocumentViewModel
+import com.nanduky.mycontrolflix.view.screens.home.EnumADRStatus
 import com.nanduky.mycontrolflix.view.screens.home.HomeScreen
 import com.nanduky.mycontrolflix.view.screens.home.HomeViewModel
 import com.nanduky.mycontrolflix.view.screens.home.OthersActivityScreen
@@ -66,6 +72,10 @@ fun NavigationWrapper(navController: NavHostController) {
                     }
             }
 
+            // Obtener el contexto y el texto de "BORRAR DIETA"
+            val context = LocalContext.current
+            val deleteDietText = remember { context.getString(R.string.selected_diets_viewmodel_delete_diet) }
+
             HomeScreen(
                 homeViewModel = homeViewModel,
                 navigateToDocuments = { date, adr,
@@ -75,28 +85,62 @@ fun NavigationWrapper(navController: NavHostController) {
                                         totalDietas ->
                     navController.navigate(
                         DrawerDocument(
-                            date,
-                            adr,
-                            startHour,
-                            startMinute,
-                            endHour,
-                            endMinute,
-                            totalMinutes,
-                            desayuno,
-                            comida,
-                            cena,
-                            dormir,
-                            totalDietas
+                            date, adr,
+                            startHour, startMinute, endHour, endMinute, totalMinutes,
+                            desayuno, comida, cena, dormir, totalDietas
                         )
                     )
                 },
                 navigateToOtherActivity = { navController.navigate(OtherActivity) },
-                navigateToSelectedDiet = { enumDieta, adrValue ->
-                    // Antes de navegar, le decimos al ViewModel qué fila estamos editando
-                    homeViewModel.setDietTypeToUpdate(enumDieta)
-                    // Navega a la pantalla de selección de dieta pasando los parámetros de forma segura.
-                    val ruta = SelectedDiets(enumDieta, adrValue)
-                    navController.navigate(ruta)
+                navigateToSelectedDiet = { enumDietaDetalle, adrValue ->
+                    val esAdrActivado = (adrValue == EnumADRStatus.SI.name)
+
+                    // Crear la lista de las dietas con el orden específico
+                    val dietasOrdenadas = listOf(
+                        EnumDietaGeneral.PLAZA,
+                        EnumDietaGeneral.NACIONAL,
+                        EnumDietaGeneral.ADR,
+                        EnumDietaGeneral.TIR,
+                        EnumDietaGeneral.ITALIANA,
+                        EnumDietaGeneral.ALEMANA,
+                    )
+
+                    // Preparamos la lista de nombres SIMPLES que se mostrarán.
+                    val dietNamesToShow = mutableListOf<String>()
+
+                    dietasOrdenadas.forEach { enumDietaGeneral ->
+                        val dietName = enumDietaGeneral.name
+
+                        when (enumDietaGeneral) {
+                            EnumDietaGeneral.PLAZA -> {
+                                if (enumDietaDetalle == EnumDietaDetalle.COMIDA) {
+                                    dietNamesToShow.add(dietName)
+                                }
+                            }
+
+                            EnumDietaGeneral.ADR -> {
+                                if (esAdrActivado) {
+                                    dietNamesToShow.add(dietName)
+                                }
+                            }
+
+                            EnumDietaGeneral.NACIONAL -> {
+                                if (!esAdrActivado) {
+                                    dietNamesToShow.add(dietName)
+                                }
+                            }
+                            // El resto (TIR, ITALIANA...) se añaden siempre
+                            else -> {
+                                dietNamesToShow.add(dietName)
+                            }
+                        }
+                    }
+
+                    // Añadir la opción de borrar la dieta
+                    dietNamesToShow.add(deleteDietText)
+
+                    // Navegamos a la pantalla de selección.
+                    navController.navigate(SelectedDiets(dietNames = dietNamesToShow))
                 }
             )
         }
@@ -175,11 +219,14 @@ fun NavigationWrapper(navController: NavHostController) {
 
         /**
          * Ruta para la pantalla de selección de una dieta específica.
-         * Recibe el tipo de dieta y el valor de ADR como argumentos a través de [SelectedDiets].
          */
-        composable<SelectedDiets>
-        { navBackStackEntry ->
-            SelectedDietScreen(navController = navController)
+        composable<SelectedDiets> { navBackStackEntry ->
+            val ruta = navBackStackEntry.toRoute<SelectedDiets>()
+
+            SelectedDietScreen(
+                navController = navController,
+                dietList = ruta.dietNames
+            )
         }
     }
 }

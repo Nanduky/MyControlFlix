@@ -288,10 +288,9 @@ fun HomeScreen(
             item { LabelTitle(stringResource(R.string.homescreen_header_diets)) }
 
             // Tipos de dieta, botones y precios
-            items(uiState.dietsDetallesToShow) { dieta ->
+            items(uiState.dietsDetallesToShow, key = {it.name}) { dieta ->
 
                 val selectedDietInfo = uiState.selectedDiets[dieta]
-
                 val buttonText =
                     selectedDietInfo?.name ?: stringResource(R.string.my_homescreen_button_select)
 
@@ -300,11 +299,10 @@ fun HomeScreen(
                     price = uiState.selectedDiets[dieta]?.price,
                     btnSelectedText = buttonText
                 ) {
-
-                    navigateToSelectedDiet(
-                        dieta,
-                        uiState.selectedADR.name
-                    )
+                    // Guarda la dieta seleccionada en el ViewModel
+                    homeViewModel.setDietTypeToUpdate(dieta)
+                    // Navega a la pantalla de dietas
+                    navigateToSelectedDiet(dieta, uiState.selectedADR.name)
                 }
                 Spacer(Modifier.height(5.dp))
             }

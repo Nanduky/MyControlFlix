@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.data.datastore.UserPreferencesRepository
 import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
+import com.nanduky.mycontrolflix.domain.model.EnumDietaGeneral
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseCalculateDietPrice
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseGetAniosDisponibles
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseHorasCalculator
@@ -84,8 +85,41 @@ class HomeViewModel @Inject constructor(
     // --- Eventos del formulario principal ---
     // Actualiza el estado del ADR
     fun onADRChange(selectedADR: EnumADRStatus) {
-        updateStateAndPersist(_uiState.value.copy(selectedADR = selectedADR))
-        recalculateAllDietPrices() // Re calculamos al cambiar el ADR
+        val currentState = uiState.value
+        val newSelectedDiets = currentState.selectedDiets.toMutableMap()
+
+        // Nombres de los enums para evitar magic strings
+        val nacionalName = EnumDietaGeneral.NACIONAL.name // "NACIONAL"
+        val adrName = EnumDietaGeneral.ADR.name // "ADR"
+
+
+        // LÓGICA DE AUTO-CORRECCIÓN DE DIETAS
+        currentState.dietsDetallesToShow.forEach { dietType ->
+            val dietInfo = currentState.selectedDiets[dietType]
+            if (dietInfo != null) {
+                // CASO 1: Si cambiamos a "SI" y teníamos "Nacional" seleccionada...
+                if (selectedADR == EnumADRStatus.SI && dietInfo.name == nacionalName) {
+                    // ...la reemplazamos por "ADR"
+                    newSelectedDiets[dietType] = dietInfo.copy(name = adrName)
+                }
+                // CASO 2: Si cambiamos a "NO" y teníamos "ADR" seleccionada...
+                else if (selectedADR == EnumADRStatus.NO && dietInfo.name == adrName) {
+                    // ...la reemplazamos por "Nacional"
+                    newSelectedDiets[dietType] = dietInfo.copy(name = nacionalName)
+                }
+            }
+        }
+
+        // Actualizamos el estado con el nuevo ADR y las dietas corregidas ANTES de re calcular
+        updateStateAndPersist(
+            currentState.copy(
+                selectedADR = selectedADR,
+                selectedDiets = newSelectedDiets
+            )
+        )
+
+        // Ahora, y solo ahora, re calculamos todos los precios con la información correcta.
+        recalculateAllDietPrices()
     }
 
     // Actualiza el estado de la fecha
@@ -162,7 +196,7 @@ class HomeViewModel @Inject constructor(
 
 
     // --- Eventos del DatePicker ---
-    // Función para seleccionar la fecha de Hoy SUGERENCIA --> onTodaySelected()
+    // Función para seleccionar la fecha de Hoy
     fun onTodaySelected() {
         val today = Calendar.getInstance()
         val day = today.get(Calendar.DAY_OF_MONTH)
@@ -175,7 +209,7 @@ class HomeViewModel @Inject constructor(
         validateForm()
     }
 
-    // Función para seleccionar otra ficha SUGERENCIA --> onOtherDaySelected()
+    // Función para seleccionar otra ficha
     fun onOtherDaySelected(day: Int, month: Int, year: Int) {
         val formattedDate = String.format(
             Locale.ROOT, "%02d/%02d/%d", day, month, year
@@ -264,25 +298,15 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-
-
     // =================================================================
     // LÓGICA INTERNA (Funciones Privadas)
     // =================================================================
 
     private fun determineCalculationParams(dietName: String): Pair<String, Boolean> {
-        val ambito = when{
-            dietName.contains("Nacional", ignoreCase = true) -> "NACIONAL"
-            dietName.contains("Plaza", ignoreCase = true) -> "PLAZA"
-            dietName.contains("TIR", ignoreCase = true) -> "TIR"
-            dietName.contains("ADR", ignoreCase = true) -> "ADR"
-            dietName.contains("Alemania", ignoreCase = true) -> "ALEMANA"
-            dietName.contains("Italia", ignoreCase = true) -> "ITALIANA"
-            else -> "NACIONAL"
+        val ambito = dietName.uppercase()
 
-        }
         // El Booleano esAdr solo es true si el ambito PLAZA está en SI
-        val esAdr  = (ambito == "PLAZA" && _uiState.value.selectedADR == EnumADRStatus.SI)
+        val esAdr = (ambito == EnumDietaGeneral.PLAZA.name && _uiState.value.selectedADR == EnumADRStatus.SI)
         return Pair(ambito, esAdr)
     }
 
@@ -292,11 +316,10 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch { userPreferencesRepository.saveHomeUiState(newState) }
     }
 
-
     private fun validateForm() {
         val currentState = _uiState.value
 
-        val isFormNowValid = currentState.selectedDate != "" &&
+        val isFormNowValid = currentState.selectedDate.isNotBlank() &&
                 currentState.startTime != null &&
                 currentState.endTime != null
 
@@ -325,14 +348,21 @@ class HomeViewModel @Inject constructor(
         updateStateAndPersist(_uiState.value.copy(dietsDetallesToShow = dietsToShow))
     }
 
-    private fun recalculateAllDietPrices() {
+    private fun  recalculateAllDietPrices() {
         val currentState = uiState.value
-        if (currentState.selectedDate.isEmpty()) return
+        if (currentState.selectedDate.isBlank()) {
+            // Para asegurarnos de que los precios se limpian, forzamos un estado con precios a cero.
+            val clearedDiets = currentState.selectedDiets.mapValues { entry ->
+                entry.value?.copy(price = 0.0)
+            }
+            updateStateAndPersist(_uiState.value.copy(selectedDiets = clearedDiets))
+            return
+        }
 
         val yearToUse = getYearForCalculation(currentState.selectedDate)
 
         viewModelScope.launch {
-            val recalculatedDiets = mutableMapOf<EnumDietaDetalle, SelectedDietInfo?>()
+            val recalculatedDiets = currentState.selectedDiets.toMutableMap()
 
             // Recorremos las dietas seleccionadas
             for ((dietType, dietInfo) in currentState.selectedDiets) {
@@ -340,42 +370,43 @@ class HomeViewModel @Inject constructor(
                     val ambito = extractAmbitoFromName(dietInfo.name)
                     val tipoDietaString = convertDietTypeToString(dietType)
 
+                    val esAdrParaCalculo =
+                        (ambito == EnumDietaGeneral.PLAZA.name && currentState.selectedADR == EnumADRStatus.SI)
+
                     val newPrice = useCaseCalculateDietPrice(
                         anio = yearToUse,
                         ambito = ambito,
                         tipoDieta = tipoDietaString,
-                        esAdr = currentState.selectedADR == EnumADRStatus.SI, // EnumADRStatus.CON_ADR no existe que yo recuerde
+                        esAdr = esAdrParaCalculo
                     )
                     // Actualizamos el mapa con el nuevo precio, manteniendo el nombre
                     recalculatedDiets[dietType] = dietInfo.copy(price = newPrice ?: 0.0)
-                } else {
-                    // Si se borra la dieta, no la re calculamos
-                    recalculatedDiets[dietType] = null
                 }
             }
-            updateStateAndPersist(_uiState.value.copy(selectedDiets = recalculatedDiets))
+
+            val desayunoPrice = recalculatedDiets[EnumDietaDetalle.DESAYUNO]?.price ?: 0.0
+            val comidaPrice = recalculatedDiets[EnumDietaDetalle.COMIDA]?.price ?: 0.0
+            val cenaPrice = recalculatedDiets[EnumDietaDetalle.CENA]?.price ?: 0.0
+            val dormirPrice = recalculatedDiets[EnumDietaDetalle.DORMIR]?.price ?: 0.0
+
+            updateStateAndPersist(
+                _uiState.value.copy(
+                    selectedDiets = recalculatedDiets,
+                    desayuno = desayunoPrice,
+                    comida = comidaPrice,
+                    cena = cenaPrice,
+                    dormir = dormirPrice,
+                )
+            )
         }
     }
 
     private fun extractAmbitoFromName(dietName: String): String {
-        return when {
-            dietName.contains("Nacional", ignoreCase = true) -> "NACIONAL"
-            dietName.contains("Plaza", ignoreCase = true) -> "PLAZA"
-            dietName.contains("TIR", ignoreCase = true) -> "TIR"
-            // Si no se encuentra un ámbito conocido, aplicamos la regla del ADR
-            else -> if (_uiState.value.selectedADR == EnumADRStatus.SI) "ADR" else "NACIONAL"
-        }
+        return dietName.uppercase()
     }
 
     private fun convertDietTypeToString(dietType: EnumDietaDetalle): String {
-        return when (dietType) {
-            EnumDietaDetalle.DESAYUNO -> "DESAYUNO"
-            EnumDietaDetalle.COMIDA -> "COMIDA"
-            EnumDietaDetalle.CENA -> "CENA"
-            EnumDietaDetalle.DORMIR -> "DORMIR"
-            // Los otros casos nunca deberían llegar a esta función, pero por seguridad, devolvemos algo.
-            else -> ""
-        }
+        return dietType.name
     }
 
     private fun loadAvailableYears() {
@@ -407,7 +438,6 @@ data class HomeUiState(
 
     // Campos para trabajar con la DB
     val selectedDate: String = "",
-    // val diaSemana: String = "",
     val selectedADR: EnumADRStatus = EnumADRStatus.NO,
     val startTime: TimeSelected? = null,
     val endTime: TimeSelected? = null,
@@ -423,6 +453,7 @@ data class HomeUiState(
     val dietsDetallesToShow: List<EnumDietaDetalle> = emptyList(),
     val selectedDiets: Map<EnumDietaDetalle, SelectedDietInfo?> = emptyMap(),
     val isEnabledButton: Boolean = false,
+    val dietNamesForSelection: List<String> = emptyList()
 )
 
 // Valor de hora seleccionada
