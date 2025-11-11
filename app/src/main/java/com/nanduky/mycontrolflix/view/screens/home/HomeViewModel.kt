@@ -110,16 +110,14 @@ class HomeViewModel @Inject constructor(
             }
         }
 
-        // Actualizamos el estado con el nuevo ADR y las dietas corregidas ANTES de re calcular
-        updateStateAndPersist(
-            currentState.copy(
-                selectedADR = selectedADR,
-                selectedDiets = newSelectedDiets
-            )
-        )
+        // Preparamos el nuevo estado
+        val newState =
+            currentState.copy(selectedADR = selectedADR, selectedDiets = newSelectedDiets)
+        // Actualizamos el estado de la UI con el nuevo estado
+        updateStateAndPersist(newState)
 
-        // Ahora, y solo ahora, re calculamos todos los precios con la información correcta.
-        recalculateAllDietPrices()
+        // Pasamos el mismo estado a recalcular
+        recalculateAllDietPrices(stateToCalculate = newState)
     }
 
     // Actualiza el estado de la fecha
@@ -251,10 +249,10 @@ class HomeViewModel @Inject constructor(
     fun onDietResultReturned(selectedDietName: String) {
         val currentState = uiState.value
         val dietType = dietTypeToUpdate ?: return
-        // Obtener el año
-        val yearToUse = getYearForCalculation(currentState.selectedDate)
 
         viewModelScope.launch {
+            // Obtener el año
+            val yearToUse = getYearForCalculation(currentState.selectedDate)
             val (ambito, esAdr) = determineCalculationParams(selectedDietName)
             val tipoDietaString = convertDietTypeToString(dietType)
 
@@ -306,7 +304,8 @@ class HomeViewModel @Inject constructor(
         val ambito = dietName.uppercase()
 
         // El Booleano esAdr solo es true si el ambito PLAZA está en SI
-        val esAdr = (ambito == EnumDietaGeneral.PLAZA.name && _uiState.value.selectedADR == EnumADRStatus.SI)
+        val esAdr = (ambito == EnumDietaGeneral.ADR.name) ||
+                (ambito == EnumDietaGeneral.PLAZA.name && _uiState.value.selectedADR == EnumADRStatus.SI)
         return Pair(ambito, esAdr)
     }
 
@@ -348,30 +347,20 @@ class HomeViewModel @Inject constructor(
         updateStateAndPersist(_uiState.value.copy(dietsDetallesToShow = dietsToShow))
     }
 
-    private fun  recalculateAllDietPrices() {
-        val currentState = uiState.value
-        if (currentState.selectedDate.isBlank()) {
-            // Para asegurarnos de que los precios se limpian, forzamos un estado con precios a cero.
-            val clearedDiets = currentState.selectedDiets.mapValues { entry ->
-                entry.value?.copy(price = 0.0)
-            }
-            updateStateAndPersist(_uiState.value.copy(selectedDiets = clearedDiets))
-            return
-        }
-
-        val yearToUse = getYearForCalculation(currentState.selectedDate)
+    private fun recalculateAllDietPrices(stateToCalculate: HomeUiState = uiState.value) {
 
         viewModelScope.launch {
-            val recalculatedDiets = currentState.selectedDiets.toMutableMap()
+            val yearToUse = getYearForCalculation(stateToCalculate.selectedDate)
+            val recalculatedDiets = stateToCalculate.selectedDiets.toMutableMap()
 
             // Recorremos las dietas seleccionadas
-            for ((dietType, dietInfo) in currentState.selectedDiets) {
+            for ((dietType, dietInfo) in stateToCalculate.selectedDiets) {
                 if (dietInfo != null) {
                     val ambito = extractAmbitoFromName(dietInfo.name)
                     val tipoDietaString = convertDietTypeToString(dietType)
 
-                    val esAdrParaCalculo =
-                        (ambito == EnumDietaGeneral.PLAZA.name && currentState.selectedADR == EnumADRStatus.SI)
+                    val esAdrParaCalculo = (ambito == EnumDietaGeneral.ADR.name) ||
+                            (ambito == EnumDietaGeneral.PLAZA.name && stateToCalculate.selectedADR == EnumADRStatus.SI)
 
                     val newPrice = useCaseCalculateDietPrice(
                         anio = yearToUse,
@@ -390,7 +379,7 @@ class HomeViewModel @Inject constructor(
             val dormirPrice = recalculatedDiets[EnumDietaDetalle.DORMIR]?.price ?: 0.0
 
             updateStateAndPersist(
-                _uiState.value.copy(
+                stateToCalculate.copy(
                     selectedDiets = recalculatedDiets,
                     desayuno = desayunoPrice,
                     comida = comidaPrice,
@@ -417,18 +406,16 @@ class HomeViewModel @Inject constructor(
             .launchIn(viewModelScope)
     }
 
+    /**
+     *Función suspendida para obtener el año para el cálculo de precios.
+     */
     private fun getYearForCalculation(currentDate: String): Int {
+        // Si hay una fecha seleccionada, usamos esa fecha
         val yearFromDate = currentDate.split("/").lastOrNull()?.toIntOrNull()
-        if (yearFromDate != null && availableYears.contains(yearFromDate)) {
-            return yearFromDate
-        }
+        if (yearFromDate != null) return yearFromDate // Devolvemos el año de la fecha
 
-        val currentCalendarYear = Calendar.getInstance().get(Calendar.YEAR)
-        return if (availableYears.contains(currentCalendarYear)) {
-            currentCalendarYear
-        } else {
-            availableYears.maxOrNull() ?: currentCalendarYear
-        }
+        // Si esto falla, devolvemos el año actual
+        return Calendar.getInstance().get(Calendar.YEAR)
     }
 }
 

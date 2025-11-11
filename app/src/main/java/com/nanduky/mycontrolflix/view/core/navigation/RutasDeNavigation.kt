@@ -1,6 +1,5 @@
 package com.nanduky.mycontrolflix.view.core.navigation
 
-import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import kotlinx.serialization.Serializable
 
 /*
@@ -41,7 +40,7 @@ sealed interface RutasDeNavigation {
         val dormir: Double,
         val totalDietas: Double,
 
-    ) : RutasDeNavigation
+        ) : RutasDeNavigation
 
     @Serializable
     data object DrawerArchive : RutasDeNavigation
@@ -62,26 +61,12 @@ sealed interface RutasDeNavigation {
 
     /**
      * Ruta para la pantalla de selección de una dieta, que requiere el tipo y el valor ADR.
-     *
-     * @property tipoDietaSeleccionada El tipo de dieta a seleccionar (ej. Desayuno, Comida).
-     * @property adr El valor ADR asociado.
+
      */
     @Serializable
-    data class SelectedDiets(
-        val tipoDietaSeleccionada: EnumDietaDetalle,
-        val adr: String
-    ) : RutasDeNavigation {
-        /**
-         * Contiene las claves utilizadas por `SavedStateHandle` para recuperar los argumentos
-         * de esta ruta en el ViewModel. Usar estas constantes previene errores de "magic strings".
-         */
-        // Declarar constantes
-        companion object {
-            const val KEY_TIPO_DIETA = "tipoDietaSeleccionada"
-            const val KEY_ADR = "adr"
-        }
-    }
-}
+    data class SelectedDiets(val dietNames: List<String>) : RutasDeNavigation
 
+
+}
 
 
