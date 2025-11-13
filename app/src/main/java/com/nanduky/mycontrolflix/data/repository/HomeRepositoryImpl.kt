@@ -19,7 +19,7 @@ import javax.inject.Inject
  * @param diaDao El Data Access Object para la entidad Dia. Hilt se lo proporcionará.
  */
 class HomeRepositoryImpl @Inject constructor(private val diaDao: DiaDao) : HomeRepository {
-    override suspend fun upsertDia(dia: DiaEntity) {
+    override suspend fun saveDay(dia: DiaEntity) {
         diaDao.upsertDia(dia)
     }
 }

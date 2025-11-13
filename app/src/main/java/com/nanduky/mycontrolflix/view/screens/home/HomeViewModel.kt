@@ -7,8 +7,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.data.datastore.UserPreferencesRepository
+import com.nanduky.mycontrolflix.data.local.model.DiaEntity
 import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.domain.model.EnumDietaGeneral
+import com.nanduky.mycontrolflix.domain.repository.HomeRepository
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseCalculateDietPrice
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseGetAniosDisponibles
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseHorasCalculator
@@ -44,6 +46,7 @@ class HomeViewModel @Inject constructor(
     private val userPreferencesRepository: UserPreferencesRepository,
     private val useCaseCalculateDietPrice: UseCaseCalculateDietPrice,
     private val useCaseGetAniosDisponibles: UseCaseGetAniosDisponibles,
+    private val homeRepository: HomeRepository
 ) : ViewModel() {
 
     // --- PROPIEDADES DE CLASE ---
@@ -155,30 +158,53 @@ class HomeViewModel @Inject constructor(
 
     // Función para guardar los datos del form
     fun onSaveForm() {
+
+        if (!uiState.value.isEnabledButton) {
+            requestShowSnackBar("Faltan datos por rellenar")
+            return
+        }
         val currentState = _uiState.value
-        // Evento para enviar los datos a DocumentsScreen
+
+        // Obtener el nombre del día de la semana
+        val dayOfWeekName: String = try{
+            val spanishLocale = Locale.Builder().setLanguage("es").setRegion("ES").build()
+            val sdf = java.text.SimpleDateFormat("dd/MM/yyyy", spanishLocale)
+            val date = sdf.parse(currentState.selectedDate)
+            val dayFormatter = java.text.SimpleDateFormat("EEEE", spanishLocale)
+            dayFormatter.format(date!!).replaceFirstChar { it.uppercase() }
+        }catch (_: Exception){""}
+
+
+        val diaEntity = DiaEntity(
+            fecha = currentState.selectedDate,
+            diaSemana = dayOfWeekName, // Aquí tiene que venir el nombre del día de la semana
+            esAdr = currentState.selectedADR == EnumADRStatus.SI,
+            horaInicio = currentState.startTime?.let {
+                String.format(Locale.ROOT, "%02d:%02d", it.hour, it.minute)
+            } ?: "",
+            horaFinal = currentState.endTime?.let {
+                String.format(Locale.ROOT, "%02d:%02d", it.hour, it.minute)
+            } ?: "",
+            totalMinutos = currentState.totalMinutes.toInt(),
+            totalDietas = currentState.selectedDiets.values.filterNotNull()
+                .sumOf { it.price },
+            desayuno = currentState.desayuno,
+            comida = currentState.comida,
+            cena = currentState.cena,
+            dormir = currentState.dormir,
+            extras = currentState.extras
+        )
+
         viewModelScope.launch {
-            _eventChannel.send(
-                HomeViewEvent.GoToDocuments(
-                    date = currentState.selectedDate,
-                    adr = currentState.selectedADR.name,
-                    startHour = currentState.startTime?.hour ?: 0,
-                    startMinute = currentState.startTime?.minute ?: 0,
-                    endHour = currentState.endTime?.hour ?: 0,
-                    endMinute = currentState.endTime?.minute ?: 0,
-                    totalMinutes = currentState.totalMinutes,
-                    desayuno = currentState.desayuno,
-                    comida = currentState.comida,
-                    cena = currentState.cena,
-                    dormir = currentState.dormir,
-                    totalDietas = currentState.selectedDiets.values.filterNotNull()
-                        .sumOf { it.price }
-                )
-            )
+            try {
+                homeRepository.saveDay(diaEntity)
+                requestShowSnackBar("Datos guardados correctamente")
+                onCleanForm()
+            } catch (e: Exception) {
+                requestShowSnackBar("Error al guardar en la BBDD: ${e.message}")
+            }
         }
 
-        // Evento para después de guardar
-        viewModelScope.launch { onCleanForm() }
     }
 
     // Función para limpiar el formulario
@@ -417,6 +443,8 @@ class HomeViewModel @Inject constructor(
         // Si esto falla, devolvemos el año actual
         return Calendar.getInstance().get(Calendar.YEAR)
     }
+
+
 }
 
 // Valores de estado de home

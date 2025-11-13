@@ -16,6 +16,6 @@ class UseCaseGetDietsByYear @Inject constructor(
     private val dietsRepository: DietsRepository
 ) {
     operator fun invoke(year:Int): Flow<List<DietEntity>>{
-        return dietsRepository.getDietsByYear(year) //<- no existe getDietsByYear
+        return dietsRepository.getDietsByYear(year)
     }
 }

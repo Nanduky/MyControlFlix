@@ -14,11 +14,9 @@ import com.nanduky.mycontrolflix.data.local.model.DiaEntity
  * Actúa como un contrato que la capa de datos debe implementar.
  */
 interface HomeRepository {
-    /**
-     * Inserta o actualiza un día en la fuente de datos.
-     * @param dia El objeto DiaEntity a guardar.
-     */
-    suspend fun upsertDia(dia: DiaEntity)
+
+    suspend fun saveDay(dia: DiaEntity) // <-- añado esta función, no existia
+
     // Aquí, en el futuro, añadiremos más funciones, como:
     // suspend fun getDiaByFecha(fecha: String): DiaEntity? // para obtener el total de día que tiene el mes
     // suspend fun getDiasDelMes(mes: Int, anio: Int): List<DiaEntity> //  para obtener el nombre del día de la semana
