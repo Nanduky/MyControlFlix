@@ -56,11 +56,6 @@ fun HomeScreen(
     homeViewModel: HomeViewModel = hiltViewModel(),
     navigateToOtherActivity: () -> Unit,
     navigateToSelectedDiet: (EnumDietaDetalle, adr: String) -> Unit,
-    navigateToDocuments: (
-        date: String, adr: String,
-        startHour: Int, startMinute: Int, endHour: Int, endMinute: Int, totalMinutes: Long,
-        desayuno: Double, comida: Double, cena: Double, dormir: Double, totalDietas: Double
-    ) -> Unit,
 ) {
 
     // Recoge el estado del ViewModel como un estado de Compose
@@ -92,23 +87,6 @@ fun HomeScreen(
 
                 is HomeViewEvent.ExitApp -> (context as? MainActivity)?.finishAffinity()
                 is HomeViewEvent.ScrollToTop -> listState.animateScrollToItem(0)
-                is HomeViewEvent.GoToDocuments -> {
-                    // todo Navega a la pantalla de documentos, comentar o eliminar al añadir la BBDD
-                    navigateToDocuments(
-                        event.date,
-                        event.adr,
-                        event.startHour,
-                        event.startMinute,
-                        event.endHour,
-                        event.endMinute,
-                        event.totalMinutes,
-                        event.desayuno,
-                        event.comida,
-                        event.cena,
-                        event.dormir,
-                        event.totalDietas
-                    )
-                }
 
                 is HomeViewEvent.ShowToast -> {
                     Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
