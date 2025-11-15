@@ -1,8 +1,10 @@
 package com.nanduky.mycontrolflix.data.local.dao
 
 import androidx.room.Dao
+import androidx.room.Query
 import androidx.room.Upsert
 import com.nanduky.mycontrolflix.data.local.model.DiaEntity
+import kotlinx.coroutines.flow.Flow
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -22,7 +24,20 @@ import com.nanduky.mycontrolflix.data.local.model.DiaEntity
  */
 
 @Dao
-interface  DiaDao {
+interface DiaDao {
+    /** Inserta o actualiza un día en la base de datos. (28/10/2025) */
     @Upsert
-    suspend fun upsertDia (dia: DiaEntity)
+    suspend fun upsertDia(dia: DiaEntity)
+
+    /** Busca la fecha más reciente de la DB */
+    @Query("SELECT * FROM tabla_mensual ORDER BY SUBSTR(fecha, 7, 4) DESC, SUBSTR(fecha, 4, 2) DESC, SUBSTR(fecha, 1, 2) DESC LIMIT 1")
+    suspend fun getUltimaFecha(): DiaEntity?
+
+    /** Obtiene todos los días del mes y año últimos añadidos. */
+    @Query("SELECT * FROM tabla_mensual WHERE fecha LIKE '%' || :month || '/' || :year")
+    fun getDiasDelMes(month: Int, year: Int): Flow<List<DiaEntity>>
+
+    /** Comprueba si un día existe en la base de datos. */
+    @Query("SELECT * FROM tabla_mensual WHERE fecha = :fecha LIMIT 1")
+    suspend fun getDiaByFecha(fecha: String): DiaEntity?
 }

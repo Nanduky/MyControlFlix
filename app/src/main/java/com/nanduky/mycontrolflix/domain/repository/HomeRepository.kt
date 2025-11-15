@@ -1,6 +1,7 @@
 package com.nanduky.mycontrolflix.domain.repository
 
 import com.nanduky.mycontrolflix.data.local.model.DiaEntity
+import kotlinx.coroutines.flow.Flow
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -10,12 +11,24 @@ import com.nanduky.mycontrolflix.data.local.model.DiaEntity
  */
 
 /**
- * Interfaz que define las operaciones de datos para la pantalla principal (Home).
- * Actúa como un contrato que la capa de datos debe implementar.
+ * Interfaz que define las operaciones de datos para la capa de dominio.
+ * Actúa como un contrato que la capa de datos (repositorio) debe implementar,
+ * ocultando los detalles de la fuente de datos (Room, API, etc.).
  */
 interface HomeRepository {
+    /** @param dia La entidad del día a guardar. */
+    suspend fun saveDay(dia: DiaEntity)
 
-    suspend fun saveDay(dia: DiaEntity) // <-- añado esta función, no existia
+    /** Recupera la fecha más reciente de la base de datos. */
+    suspend fun getUltimaFecha(): DiaEntity?
+
+
+    /** Recupera todos los días del último mes del último año de la base de datos. */
+    fun getDiasDelMes(mes: Int, anio: Int): Flow<List<DiaEntity>>
+
+    /** Obtiene un único día basado en su fecha para comprobar si un registro ya existe. */
+    suspend fun getDiaByFecha(fecha: String): DiaEntity?
+
 
     // Aquí, en el futuro, añadiremos más funciones, como:
     // suspend fun getDiaByFecha(fecha: String): DiaEntity? // para obtener el total de día que tiene el mes
