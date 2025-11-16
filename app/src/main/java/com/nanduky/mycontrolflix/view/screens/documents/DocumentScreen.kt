@@ -45,15 +45,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import com.nanduky.mycontrolflix.R
+import com.nanduky.mycontrolflix.domain.model.EnumCabeceraTabla
 import com.nanduky.mycontrolflix.ui.components.MyAppFABHome
 import com.nanduky.mycontrolflix.ui.theme.MyControlFlixTheme
 import com.nanduky.mycontrolflix.ui.theme.MyTheme
-import com.nanduky.mycontrolflix.utils.formatTotalMinutes
-import com.nanduky.mycontrolflix.view.screens.home.TimeSelected
-import java.util.Locale
 
 
 /*
@@ -72,60 +71,31 @@ private fun DocumentScreenPreview() {
         val navController = rememberNavController()
         DocumentScreen(
             navController = navController,
-            isLoading = false,
-            date = "28/10/2025",
-            adr = "SI",
-            startHour = 8,
-            startMinute = 30,
-            endHour = 17,
-            endMinute = 45,
-            totalMinutes = 555,
-            desayuno = 12.50,
-            comida = 15.0,
-            cena = 0.0,
-            dormir = 25.0,
-            totalDietas = 52.50
+            /*//            isLoading = false,
+                        date = "28/10/2025",
+                        adr = "SI",
+                        startHour = 8,
+                        startMinute = 30,
+                        endHour = 17,
+                        endMinute = 45,
+                        totalMinutes = 555,
+                        desayuno = 12.50,
+                        comida = 15.0,
+                        cena = 0.0,
+                        dormir = 25.0,
+                        totalDietas = 52.50*/// esto ahora no funciona
         )
     }
 }
 
+
 @Composable
 fun DocumentScreen(
+    documentViewModel: DocumentViewModel = hiltViewModel(),
     navController: NavController,
-    isLoading: Boolean,
-    date: String, adr: String = "NO",
-    startHour: Int, startMinute: Int, endHour: Int, endMinute: Int, totalMinutes: Long,
-    desayuno: Double, comida: Double, cena: Double, dormir: Double, totalDietas: Double,
-
-    ) {
-
-    val horaInicio: TimeSelected? =
-        if (startHour != -1) TimeSelected(startHour, startMinute) else null
-    val horaFin: TimeSelected? = if (endHour != -1) TimeSelected(endHour, endMinute) else null
-
-
-    val horaInicioFormateada = if (horaInicio != null) {
-        String.format(Locale.ROOT, "%02d:%02d", horaInicio.hour, horaInicio.minute)
-    } else "No establecida"
-    val horaFinFormateada = if (horaFin != null) {
-        String.format(Locale.ROOT, "%02d:%02d", horaFin.hour, horaFin.minute)
-    } else "No establecida"
-
-    val resul = formatTotalMinutes(totalMinutes)
-
-    // Formatear los valores de las dietas para que tengan dos decimales
-    val desayunoFormatted = String.format(Locale.ROOT, "%.2f", desayuno)
-    val comidaFormatted = String.format(Locale.ROOT, "%.2f", comida)
-    val cenaFormatted = String.format(Locale.ROOT, "%.2f", cena)
-    val dormirFormatted = String.format(Locale.ROOT, "%.2f", dormir)
-    val totalDietasFormatted = String.format(Locale.ROOT, "%.2f", totalDietas)
-
-    val msg = if (date != stringResource(R.string.no_data_found_placeholder)) {
-        // mostrar MyTablaSuperAvanzada()
-    } else date
-
-
-
+) {
+    // Cargar el estado desde el ViewModel
+    val state by documentViewModel.uiState.collectAsStateWithLifecycle()
 
     Scaffold(
         floatingActionButton = {
@@ -139,16 +109,30 @@ fun DocumentScreen(
                 .padding(paddingValues),
             contentAlignment = Alignment.Center // Para centrar el CircularProgressIndicator
         ) {
-            if (isLoading) {
-                // 3. MUESTRA EL INDICADOR SI ESTÁ CARGANDO
-                CircularProgressIndicator(
-                    modifier = Modifier.width(64.dp),
-                    color = MyTheme.colors.primary,
-                    trackColor = MyTheme.colors.secondary,
-                )
-            } else {
-                // 4. MUESTRA LA TABLA CUANDO LA CARGA HA TERMINADO
-                MyTablaSuperAvanzada()
+            when {
+                state.isLoading -> {
+                    // MUESTRA EL INDICADOR SI ESTÁ CARGANDO
+                    CircularProgressIndicator(
+                        modifier = Modifier.width(64.dp),
+                        color = MyTheme.colors.primary,
+                        trackColor = MyTheme.colors.secondary,
+                    )
+                }
+
+                !state.hasData -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(paddingValues),
+                        contentAlignment = Alignment.Center
+                    ){
+                        Text(text = "No hay datos para mostrar")
+                    }
+                }
+
+                else ->
+                    // MUESTRA LA TABLA CUANDO LA CARGA HA TERMINADO
+                    MyTablaSuperAvanzada(state)
             }
         }
     }
@@ -163,7 +147,7 @@ val OffsetSaver = Saver<Offset, List<Float>>(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun MyTablaSuperAvanzada() {
+fun MyTablaSuperAvanzada(state: DocumentState) {
     // --- ESTADO PARA EL ZOOM U EL PANEO ---
     var scale by rememberSaveable { mutableFloatStateOf(1f) }
     var offset by rememberSaveable(stateSaver = OffsetSaver) { mutableStateOf(Offset.Zero) }
@@ -247,6 +231,7 @@ fun MyTablaSuperAvanzada() {
     ) {
         Column(
             modifier = Modifier
+                .fillMaxSize()
                 .verticalScroll(verticalScrollState, enabled = false)
                 .horizontalScroll(horizontalScrollState, enabled = false)
                 // Aplicamos la escala y el desplazamiento a toda la tabla
@@ -264,102 +249,104 @@ fun MyTablaSuperAvanzada() {
             Row(
                 modifier = Modifier
                     .height(IntrinsicSize.Min)
+                    .width(IntrinsicSize.Max)
             ) {
                 // Celda de cabecera fija
                 CeldaDeCabecera(
-                    texto = "FECHA",
+                    texto = stringResource(id = EnumCabeceraTabla.FECHA.stringResId ),
                     fontSize = fontSizePrincipal,
                     width = anchoFecha,
                     background = MyTheme.colors.background
-                )
+                ) // "FECHA"
                 //  El resto de las celdas de cabecera con scroll
                 CeldaDeCabecera(
-                    texto = "DÍA",
+                    texto = stringResource(id = EnumCabeceraTabla.DIA.stringResId),
                     fontSize = fontSizePrincipal,
                     width = anchoDia,
                     background = MyTheme.colors.background
-                )
+                ) // "DIA"
                 CeldaDeCabecera(
-                    texto = "HORA INICIO",
+                    texto = stringResource(id = EnumCabeceraTabla.HORA_INICIO.stringResId),
                     fontSize = fontSizePrincipal,
                     width = anchoHora,
                     background = MyTheme.colors.background
-                )
+                ) // "HORA INICIO"
                 CeldaDeCabecera(
-                    texto = "HORA FINAL",
+                    texto =  stringResource(id = EnumCabeceraTabla.HORA_FINAL.stringResId),
                     fontSize = fontSizePrincipal,
                     width = anchoHora,
                     background = MyTheme.colors.background
-                )
+                ) // "HORA FINAL"
                 CeldaDeCabecera(
-                    texto = "TOTAL HORAS",
+                    texto = stringResource(id = EnumCabeceraTabla.TOTAL.stringResId),
                     fontSize = fontSizePrincipal,
                     width = anchoTotalH,
                     background = MyTheme.colors.background
-                )
+                ) // "TOTAL HORAS"
 
                 // Separador visual 1
                 Spacer(modifier = Modifier.width(separadorAncho))
 
                 CeldaDeCabecera(
-                    texto = "ADR",
+                    texto = stringResource(id = EnumCabeceraTabla.ADR.stringResId) ,
                     fontSize = fontSizePrincipal,
                     width = anchoAdr,
                     background = MyTheme.colors.background
-                )
+                ) // "ADR"
                 CeldaDeCabecera(
-                    texto = "DESAYUNO",
+                    texto = stringResource(id = EnumCabeceraTabla.DESAYUNO.stringResId) ,
                     fontSize = fontSizePrincipal,
                     width = anchoDieta,
                     background = MyTheme.colors.background
-                )
+                ) // "DESAYUNO"
                 CeldaDeCabecera(
-                    texto = "COMIDA",
+                    texto = stringResource(id = EnumCabeceraTabla.COMIDA.stringResId) ,
                     fontSize = fontSizePrincipal,
                     width = anchoDieta,
                     background = MyTheme.colors.background
-                )
+                ) // "COMIDA"
                 CeldaDeCabecera(
-                    texto = "CENA",
+                    texto = stringResource(id = EnumCabeceraTabla.CENA.stringResId) ,
                     fontSize = fontSizePrincipal,
                     width = anchoDieta,
                     background = MyTheme.colors.background
-                )
+                ) // "CENA"
                 CeldaDeCabecera(
-                    texto = "DORMIR",
+                    texto = stringResource(id = EnumCabeceraTabla.DORMIR.stringResId) ,
                     fontSize = fontSizePrincipal,
                     width = anchoDieta,
                     background = MyTheme.colors.background
-                )
+                ) // "DORMIR"
                 CeldaDeCabecera(
-                    texto = "TOTAL",
+                    texto = stringResource(id = EnumCabeceraTabla.TOTAL.stringResId) ,
                     fontSize = fontSizePrincipal,
                     width = anchoDieta,
                     background = MyTheme.colors.background
-                )
+                ) // "TOTAL"
 
                 // Separador visual 2
                 Spacer(modifier = Modifier.width(separadorAncho))
 
                 CeldaDeCabecera(
-                    texto = "EXTRAS",
+                    texto = stringResource(id = EnumCabeceraTabla.EXTRAS.stringResId) ,
                     fontSize = fontSizePrincipal,
                     width = anchoExtras,
                     background = MyTheme.colors.background
-                )
+                ) //"EXTRAS"
             }
 
 
             // --- FILAS DE DATOS ---
-            val listaDeDias = (1..30).toList()
+            val listaDeDias = state.dias
             listaDeDias.forEach { dia ->
                 Row(
                     modifier = Modifier
                         .height(IntrinsicSize.Min)
+                        .width(IntrinsicSize.Max)
                 ) {
                     //  Celda de dato fija (la primera columna)
                     CeldaDeDato(
-                        texto = " $dia/10/2025", // Fecha dd/mm/YYYY
+                        texto = dia.fecha,
                         width = anchoFecha,
                         borderSize = 1.dp,
                         background = MyTheme.colors.background,
@@ -369,25 +356,25 @@ fun MyTablaSuperAvanzada() {
 
                     //  El resto de las celdas de dato con scroll
                     CeldaDeDato(
-                        texto = "Miércoles",
+                        texto = dia.diaSemana,
                         width = anchoDia,
                         background = celdasColor,
                         fontSize = fontSizePrincipal
                     ) // Día de la semana
                     CeldaDeDato(
-                        texto = "08:00",
+                        texto = dia.horaInicio,
                         width = anchoHora,
                         background = celdasColor,
                         fontSize = fontSizePrincipal
                     ) // Hora inicio
                     CeldaDeDato(
-                        texto = "16:00",
+                        texto = dia.horaFinal,
                         width = anchoHora,
                         background = celdasColor,
                         fontSize = fontSizePrincipal
                     ) // Hora final
                     CeldaDeDato(
-                        texto = "08:00",
+                        texto = dia.totalMinutos.toString(),
                         width = anchoTotalH,
                         background = celdasColor,
                         fontSize = fontSizePrincipal
@@ -397,37 +384,37 @@ fun MyTablaSuperAvanzada() {
                     Spacer(modifier = Modifier.width(separadorAncho))
 
                     CeldaDeDato(
-                        texto = "Si",
+                        texto = if (dia.esAdr) "SI" else "NO",
                         width = anchoAdr,
                         background = celdasColor,
                         fontSize = fontSizePrincipal
                     ) // ADR
                     CeldaDeDato(
-                        texto = "12.50€",
+                        texto = dia.desayuno.toString(),
                         width = anchoDieta,
                         background = celdasColor,
                         fontSize = fontSizePrincipal
                     ) // Desayuno
                     CeldaDeDato(
-                        texto = "15.00€",
+                        texto = dia.comida.toString(),
                         width = anchoDieta,
                         background = celdasColor,
                         fontSize = fontSizePrincipal
                     ) // Comida
                     CeldaDeDato(
-                        texto = "0.00€",
+                        texto = dia.cena.toString(),
                         width = anchoDieta,
                         background = celdasColor,
                         fontSize = fontSizePrincipal
                     ) // Cena
                     CeldaDeDato(
-                        texto = "25.00€",
+                        texto = dia.dormir.toString(),
                         width = anchoDieta,
                         background = celdasColor,
                         fontSize = fontSizePrincipal
                     ) // Dormir
                     CeldaDeDato(
-                        texto = "52.50€",
+                        texto = dia.totalDietas.toString(),
                         width = anchoDieta,
                         background = celdasColor,
                         fontSize = fontSizePrincipal
@@ -437,7 +424,7 @@ fun MyTablaSuperAvanzada() {
                     Spacer(modifier = Modifier.width(separadorAncho))
 
                     CeldaDeDato(
-                        texto = "0.00€",
+                        texto = dia.extras.toString(),
                         width = anchoExtras,
                         background = celdasColor,
                         fontSize = fontSizePrincipal

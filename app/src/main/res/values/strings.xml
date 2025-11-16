@@ -118,20 +118,19 @@
     <string name="navigation_bar_go_back">Volver atrás</string>
     <string name="navigation_bar_go_to_home">" Ir a inicio"</string>
 
-
+    // DocumentScreen.kt
+    <string name="header_fecha">FECHA</string>
+    <string name="header_dia">DÍA</string>
+    <string name="header_hora_inicio">HORA INICIO</string>
+    <string name="header_hora_final">HORA FINAL</string>
+    <string name="header_total">TOTAL</string>
+    <string name="header_adr">ADR</string>
+    <string name="header_desayuno">DESAYUNO</string>
+    <string name="header_comida">COMIDA</string>
+    <string name="header_cena">CENA</string>
+    <string name="header_dormir">DORMIR</string>
+    <string name="header_extras">EXTRAS</string>
 
 </resources>
 
-    <!--    <string name="homescreen_label_lunch">Comida</string>-->
-    <!--    <string name="homescreen_label_dinner">Cena</string>-->
-    <!--    <string name="homescreen_label_breakfast">Desayuno</string>-->
-    <!--    <string name="homescreen_label_sleep">Dormir</string>-->
 
-    <!--    // ModalDrawer.kt-->
-    <!--    <string name="homep">Inicio</string>-->
-    <!--    <string name="document">Hoja Mensual</string>-->
-    <!--    <string name="archive">Archivo</string>-->
-
-
-    <!--    <string name="back">Atrás</string>-->
-    <!--    <string name="start">Inicio</string>-->

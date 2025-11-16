@@ -2,8 +2,6 @@ package com.nanduky.mycontrolflix.view.core.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -28,7 +26,6 @@ import com.nanduky.mycontrolflix.view.screens.diets.DietsAniosViewModel
 import com.nanduky.mycontrolflix.view.screens.diets.DietsScreen
 import com.nanduky.mycontrolflix.view.screens.diets.SelectedDietScreen
 import com.nanduky.mycontrolflix.view.screens.documents.DocumentScreen
-import com.nanduky.mycontrolflix.view.screens.documents.DocumentViewModel
 import com.nanduky.mycontrolflix.view.screens.home.EnumADRStatus
 import com.nanduky.mycontrolflix.view.screens.home.HomeScreen
 import com.nanduky.mycontrolflix.view.screens.home.HomeViewModel
@@ -74,23 +71,11 @@ fun NavigationWrapper(navController: NavHostController) {
 
             // Obtener el contexto y el texto de "BORRAR DIETA"
             val context = LocalContext.current
-            val deleteDietText = remember { context.getString(R.string.selected_diets_viewmodel_delete_diet) }
+            val deleteDietText =
+                remember { context.getString(R.string.selected_diets_viewmodel_delete_diet) }
 
             HomeScreen(
                 homeViewModel = homeViewModel,
-                navigateToDocuments = { date, adr,
-                                        startHour, startMinute, endHour, endMinute,
-                                        totalMinutes,
-                                        desayuno, comida, cena, dormir,
-                                        totalDietas ->
-                    navController.navigate(
-                        DrawerDocument(
-                            date, adr,
-                            startHour, startMinute, endHour, endMinute, totalMinutes,
-                            desayuno, comida, cena, dormir, totalDietas
-                        )
-                    )
-                },
                 navigateToOtherActivity = { navController.navigate(OtherActivity) },
                 navigateToSelectedDiet = { enumDietaDetalle, adrValue ->
                     val esAdrActivado = (adrValue == EnumADRStatus.SI.name)
@@ -157,26 +142,7 @@ fun NavigationWrapper(navController: NavHostController) {
          * Ruta para la pantalla de documentos (ej. Hoja Mensual).
          */
         composable<DrawerDocument> { navBackStackEntry ->
-            val ruta = navBackStackEntry.toRoute<DrawerDocument>()
-            val documentViewModel: DocumentViewModel = hiltViewModel()
-            val state by documentViewModel.uiState.collectAsState()
-            DocumentScreen(
-                navController = navController,
-                isLoading = state.isLoading,
-                date = ruta.date,
-                adr = ruta.adr,
-                startHour = ruta.startHour,
-                startMinute = ruta.startMinute,
-                endHour = ruta.endHour,
-                endMinute = ruta.endMinute,
-                totalMinutes = ruta.totalMinutes,
-                desayuno = ruta.desayuno,
-                comida = ruta.comida,
-                cena = ruta.cena,
-                dormir = ruta.dormir,
-                totalDietas = ruta.totalDietas,
-
-                )
+            DocumentScreen(navController = navController)
         }
 
         /**
