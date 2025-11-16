@@ -14,7 +14,7 @@ import com.nanduky.mycontrolflix.R
  * Enumeración que define las cabeceras de la tabla de datos.
  *
  */
-enum class EnumCabeceraTabla(@StringRes val stringResId: Int) {
+enum class EnumCabeceraTabla(@param:StringRes val stringResId: Int) {
     FECHA(stringResId = R.string.header_fecha),
     DIA(stringResId = R.string.header_dia),
     HORA_INICIO(stringResId = R.string.header_hora_inicio),
