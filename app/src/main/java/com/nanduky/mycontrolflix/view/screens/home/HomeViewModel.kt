@@ -15,6 +15,7 @@ import com.nanduky.mycontrolflix.domain.usecase.UseCaseCalculateDietPrice
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseGetAniosDisponibles
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseHorasCalculator
 import com.nanduky.mycontrolflix.utils.formatTotalMinutes
+import com.nanduky.mycontrolflix.utils.toDayOfWeekName
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -166,14 +167,7 @@ class HomeViewModel @Inject constructor(
         val currentState = _uiState.value
 
         // Obtener el nombre del día de la semana
-        val dayOfWeekName: String = try{
-            val spanishLocale = Locale.Builder().setLanguage("es").setRegion("ES").build()
-            val sdf = java.text.SimpleDateFormat("dd/MM/yyyy", spanishLocale)
-            val date = sdf.parse(currentState.selectedDate)
-            val dayFormatter = java.text.SimpleDateFormat("EEEE", spanishLocale)
-            dayFormatter.format(date!!).replaceFirstChar { it.uppercase() }
-        }catch (_: Exception){""}
-
+        val dayOfWeekName = currentState.selectedDate.toDayOfWeekName()
 
         val diaEntity = DiaEntity(
             fecha = currentState.selectedDate,
