@@ -3,6 +3,7 @@ package com.nanduky.mycontrolflix.data.local.model
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import kotlinx.serialization.Serializable
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -11,6 +12,7 @@ import androidx.room.PrimaryKey
  *
  */
 
+@Serializable
 @Entity(tableName = "tabla_mensual")
 data class DiaEntity(
     @PrimaryKey()
