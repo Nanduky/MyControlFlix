@@ -9,6 +9,7 @@ package com.nanduky.mycontrolflix.utils
  */
 
 
+import java.util.Calendar
 import java.text.SimpleDateFormat
 import java.util.Locale
 
@@ -34,5 +35,23 @@ fun String.toDayOfWeekName(): String {
         // Si hay cualquier error al parsear la fecha, devolvemos un string vacío
         // para no romper la app.
         ""
+    }
+}
+
+/**
+ * Devuelve el día de la semana como un número (Calendar.MONDAY, Calendar.SUNDAY, etc.).
+ * Es ideal para lógicas que no deben depender del idioma.
+ */
+fun String.getDayOfWeekAsInt(): Int {
+    if (this.isBlank()) return -1 // Valor inválido
+
+    return try {
+        val parser = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+        val date = parser.parse(this)!!
+        val calendar = Calendar.getInstance()
+        calendar.time = date
+        calendar.get(Calendar.DAY_OF_WEEK)
+    } catch (_: Exception) {
+        -1
     }
 }

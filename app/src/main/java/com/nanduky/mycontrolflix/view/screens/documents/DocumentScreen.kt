@@ -1,5 +1,6 @@
 package com.nanduky.mycontrolflix.view.screens.documents
 
+
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -49,10 +50,13 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.domain.model.EnumCabeceraTabla
 import com.nanduky.mycontrolflix.ui.components.MyAppFABHome
 import com.nanduky.mycontrolflix.ui.theme.MyControlFlixTheme
 import com.nanduky.mycontrolflix.ui.theme.MyTheme
+import com.nanduky.mycontrolflix.utils.getDayOfWeekAsInt
+import java.util.Calendar
 
 
 /*
@@ -125,14 +129,14 @@ fun DocumentScreen(
                             .fillMaxSize()
                             .padding(paddingValues),
                         contentAlignment = Alignment.Center
-                    ){
+                    ) {
                         Text(text = "No hay datos para mostrar")
                     }
                 }
 
                 else ->
                     // MUESTRA LA TABLA CUANDO LA CARGA HA TERMINADO
-                    MyTablaSuperAvanzada(state)
+                    TablaDeDocumentos(state)
             }
         }
     }
@@ -147,7 +151,7 @@ val OffsetSaver = Saver<Offset, List<Float>>(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun MyTablaSuperAvanzada(state: DocumentState) {
+fun TablaDeDocumentos(state: DocumentState) {
     // --- ESTADO PARA EL ZOOM U EL PANEO ---
     var scale by rememberSaveable { mutableFloatStateOf(1f) }
     var offset by rememberSaveable(stateSaver = OffsetSaver) { mutableStateOf(Offset.Zero) }
@@ -253,7 +257,7 @@ fun MyTablaSuperAvanzada(state: DocumentState) {
             ) {
                 // Celda de cabecera fija
                 CeldaDeCabecera(
-                    texto = stringResource(id = EnumCabeceraTabla.FECHA.stringResId ),
+                    texto = stringResource(id = EnumCabeceraTabla.FECHA.stringResId),
                     fontSize = fontSizePrincipal,
                     width = anchoFecha,
                     background = MyTheme.colors.background
@@ -272,7 +276,7 @@ fun MyTablaSuperAvanzada(state: DocumentState) {
                     background = MyTheme.colors.background
                 ) // "HORA INICIO"
                 CeldaDeCabecera(
-                    texto =  stringResource(id = EnumCabeceraTabla.HORA_FINAL.stringResId),
+                    texto = stringResource(id = EnumCabeceraTabla.HORA_FINAL.stringResId),
                     fontSize = fontSizePrincipal,
                     width = anchoHora,
                     background = MyTheme.colors.background
@@ -288,37 +292,37 @@ fun MyTablaSuperAvanzada(state: DocumentState) {
                 Spacer(modifier = Modifier.width(separadorAncho))
 
                 CeldaDeCabecera(
-                    texto = stringResource(id = EnumCabeceraTabla.ADR.stringResId) ,
+                    texto = stringResource(id = EnumCabeceraTabla.ADR.stringResId),
                     fontSize = fontSizePrincipal,
                     width = anchoAdr,
                     background = MyTheme.colors.background
                 ) // "ADR"
                 CeldaDeCabecera(
-                    texto = stringResource(id = EnumCabeceraTabla.DESAYUNO.stringResId) ,
+                    texto = stringResource(id = EnumCabeceraTabla.DESAYUNO.stringResId),
                     fontSize = fontSizePrincipal,
                     width = anchoDieta,
                     background = MyTheme.colors.background
                 ) // "DESAYUNO"
                 CeldaDeCabecera(
-                    texto = stringResource(id = EnumCabeceraTabla.COMIDA.stringResId) ,
+                    texto = stringResource(id = EnumCabeceraTabla.COMIDA.stringResId),
                     fontSize = fontSizePrincipal,
                     width = anchoDieta,
                     background = MyTheme.colors.background
                 ) // "COMIDA"
                 CeldaDeCabecera(
-                    texto = stringResource(id = EnumCabeceraTabla.CENA.stringResId) ,
+                    texto = stringResource(id = EnumCabeceraTabla.CENA.stringResId),
                     fontSize = fontSizePrincipal,
                     width = anchoDieta,
                     background = MyTheme.colors.background
                 ) // "CENA"
                 CeldaDeCabecera(
-                    texto = stringResource(id = EnumCabeceraTabla.DORMIR.stringResId) ,
+                    texto = stringResource(id = EnumCabeceraTabla.DORMIR.stringResId),
                     fontSize = fontSizePrincipal,
                     width = anchoDieta,
                     background = MyTheme.colors.background
                 ) // "DORMIR"
                 CeldaDeCabecera(
-                    texto = stringResource(id = EnumCabeceraTabla.TOTAL.stringResId) ,
+                    texto = stringResource(id = EnumCabeceraTabla.TOTAL.stringResId),
                     fontSize = fontSizePrincipal,
                     width = anchoDieta,
                     background = MyTheme.colors.background
@@ -328,7 +332,7 @@ fun MyTablaSuperAvanzada(state: DocumentState) {
                 Spacer(modifier = Modifier.width(separadorAncho))
 
                 CeldaDeCabecera(
-                    texto = stringResource(id = EnumCabeceraTabla.EXTRAS.stringResId) ,
+                    texto = stringResource(id = EnumCabeceraTabla.EXTRAS.stringResId),
                     fontSize = fontSizePrincipal,
                     width = anchoExtras,
                     background = MyTheme.colors.background
@@ -339,6 +343,38 @@ fun MyTablaSuperAvanzada(state: DocumentState) {
             // --- FILAS DE DATOS ---
             val listaDeDias = state.dias
             listaDeDias.forEach { dia ->
+
+                // Obtenemos el día de la semana como un número
+                val diaDeLaSemanaInt = dia.fecha.getDayOfWeekAsInt()
+
+                // Pintar los fines de semana en rojo, el resto en onBackground
+                val colorBase =
+                    if (diaDeLaSemanaInt == Calendar.SATURDAY || diaDeLaSemanaInt == Calendar.SUNDAY)
+                        Color.Red
+                    else MyTheme.colors.onBackground
+
+                // Determinar si es un día sin horas (relleno total)
+                val esDiaDeRellenoTotal = dia.totalMinutos == 0
+
+                // Texto para mostrar en celdas sin datos
+                val textoRellenoHoras = "00:00"
+                val textoRellenoDietas = "00,00" //
+                // Valor para el color alfa
+                val alphaValue = 0.2f
+
+                // Color según sus datos
+                val obtenerColorCelda = { valorNumerico: Number ->
+                    when {
+                        // Para el relleno total (sin datos)
+                        esDiaDeRellenoTotal -> colorBase.copy(alpha = alphaValue)
+                        // Si el valor específico de esta celda es cero, atenuado
+                        valorNumerico.toFloat() == 0f -> colorBase.copy(alpha = alphaValue)
+                        // Si no, el color base normal
+                        else -> colorBase
+                    }
+
+                }
+
                 Row(
                     modifier = Modifier
                         .height(IntrinsicSize.Min)
@@ -352,6 +388,7 @@ fun MyTablaSuperAvanzada(state: DocumentState) {
                         background = MyTheme.colors.background,
                         borderColor = MyTheme.colors.onBackground,
                         fontSize = fontSizePrincipal,
+                        textColor = if (esDiaDeRellenoTotal) colorBase.copy(alpha = alphaValue) else colorBase,
                     )
 
                     //  El resto de las celdas de dato con scroll
@@ -359,75 +396,89 @@ fun MyTablaSuperAvanzada(state: DocumentState) {
                         texto = dia.diaSemana,
                         width = anchoDia,
                         background = celdasColor,
-                        fontSize = fontSizePrincipal
+                        fontSize = fontSizePrincipal,
+                        textColor = if (esDiaDeRellenoTotal) colorBase.copy(alpha = alphaValue) else colorBase,
+                        textAlign = TextAlign.Center,
                     ) // Día de la semana
                     CeldaDeDato(
-                        texto = dia.horaInicio,
+                        texto = if (esDiaDeRellenoTotal) textoRellenoHoras else dia.horaInicio,
                         width = anchoHora,
                         background = celdasColor,
-                        fontSize = fontSizePrincipal
+                        fontSize = fontSizePrincipal,
+                        textColor = if (dia.horaInicio.isBlank()) colorBase.copy(alpha = alphaValue) else colorBase
                     ) // Hora inicio
                     CeldaDeDato(
-                        texto = dia.horaFinal,
+                        texto = if (esDiaDeRellenoTotal) textoRellenoHoras else dia.horaFinal,
                         width = anchoHora,
                         background = celdasColor,
-                        fontSize = fontSizePrincipal
+                        fontSize = fontSizePrincipal,
+                        textColor = if (dia.horaFinal.isBlank()) colorBase.copy(alpha = alphaValue) else colorBase
                     ) // Hora final
                     CeldaDeDato(
-                        texto = dia.totalMinutos.toString(),
+                        texto = if (esDiaDeRellenoTotal) textoRellenoHoras else dia.totalMinutos.toString(),
                         width = anchoTotalH,
                         background = celdasColor,
-                        fontSize = fontSizePrincipal
+                        fontSize = fontSizePrincipal,
+                        textColor = obtenerColorCelda(dia.totalMinutos)
                     ) // Total horas trabajadas día
 
                     // Separador visual 1
                     Spacer(modifier = Modifier.width(separadorAncho))
 
                     CeldaDeDato(
-                        texto = if (dia.esAdr) "SI" else "NO",
+                        texto = if (dia.esAdr) stringResource(id = R.string.homescreen_radiobutton_yes)
+                        else stringResource(id = R.string.homescreen_radiobutton_no),
                         width = anchoAdr,
                         background = celdasColor,
-                        fontSize = fontSizePrincipal
+                        fontSize = fontSizePrincipal,
+                        // Un día sin horas no tiene ADR. El color se basa en si es relleno total.
+                        textColor = if (esDiaDeRellenoTotal) colorBase.copy(alpha = alphaValue) else colorBase
                     ) // ADR
                     CeldaDeDato(
-                        texto = dia.desayuno.toString(),
+                        texto = if (esDiaDeRellenoTotal) textoRellenoDietas else dia.desayuno.toString(),
                         width = anchoDieta,
                         background = celdasColor,
-                        fontSize = fontSizePrincipal
+                        fontSize = fontSizePrincipal,
+                        textColor = obtenerColorCelda(dia.desayuno)
                     ) // Desayuno
                     CeldaDeDato(
-                        texto = dia.comida.toString(),
+                        texto = if (esDiaDeRellenoTotal) textoRellenoDietas else dia.comida.toString(),
                         width = anchoDieta,
                         background = celdasColor,
-                        fontSize = fontSizePrincipal
+                        fontSize = fontSizePrincipal,
+                        textColor = obtenerColorCelda(dia.comida)
                     ) // Comida
                     CeldaDeDato(
-                        texto = dia.cena.toString(),
+                        texto = if (esDiaDeRellenoTotal) textoRellenoDietas else dia.cena.toString(),
                         width = anchoDieta,
                         background = celdasColor,
-                        fontSize = fontSizePrincipal
+                        fontSize = fontSizePrincipal,
+                        textColor = obtenerColorCelda(dia.cena)
                     ) // Cena
                     CeldaDeDato(
-                        texto = dia.dormir.toString(),
+                        texto = if (esDiaDeRellenoTotal) textoRellenoDietas else dia.dormir.toString(),
                         width = anchoDieta,
                         background = celdasColor,
-                        fontSize = fontSizePrincipal
+                        fontSize = fontSizePrincipal,
+                        textColor = obtenerColorCelda(dia.dormir)
                     ) // Dormir
                     CeldaDeDato(
-                        texto = dia.totalDietas.toString(),
+                        texto = if (esDiaDeRellenoTotal) textoRellenoDietas else dia.totalDietas.toString(),
                         width = anchoDieta,
                         background = celdasColor,
-                        fontSize = fontSizePrincipal
+                        fontSize = fontSizePrincipal,
+                        textColor = obtenerColorCelda(dia.totalDietas)
                     ) // Total dietas
 
                     // Separador visual 2
                     Spacer(modifier = Modifier.width(separadorAncho))
 
                     CeldaDeDato(
-                        texto = dia.extras.toString(),
+                        texto = if (esDiaDeRellenoTotal) textoRellenoDietas else dia.extras.toString(),
                         width = anchoExtras,
                         background = celdasColor,
-                        fontSize = fontSizePrincipal
+                        fontSize = fontSizePrincipal,
+                        textColor = obtenerColorCelda(dia.extras)
                     ) // Extras
                 }
             }
@@ -473,6 +524,7 @@ fun CeldaDeDato(
     textColor: Color = MyTheme.colors.onBackground,
     borderColor: Color = MyTheme.colors.onBackground,
     fontSize: TextUnit = 18.sp,
+    textAlign: TextAlign = TextAlign.End
 ) {
     Text(
         text = texto,
@@ -482,7 +534,7 @@ fun CeldaDeDato(
             .border(borderSize, borderColor)
             .padding(horizontal = 8.dp, vertical = 2.dp),
         color = textColor,
-        textAlign = TextAlign.End,
+        textAlign = textAlign,
         fontSize = fontSize,
         maxLines = 1,
         overflow = TextOverflow.Visible
