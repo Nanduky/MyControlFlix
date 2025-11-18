@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.nanduky.mycontrolflix.view.screens.documents.DocumentState
 import com.nanduky.mycontrolflix.view.screens.home.HomeUiState
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
@@ -39,6 +40,8 @@ class UserPreferencesRepository @Inject constructor(
 ) {
     // define una clave para guardar to.do el estado del formulario como un único Sting JSON
     private val HOME_UI_STATE_KEY = stringPreferencesKey("home_ui_state")
+    private val DOCUMENT_STATE_KEY = stringPreferencesKey("document_state") //NUEVO
+
 
     // Flow para leer el estado guardado
     val homeUiState: Flow<HomeUiState> = context.dataStore.data.map { preferences ->
@@ -61,6 +64,30 @@ class UserPreferencesRepository @Inject constructor(
             preferences[HOME_UI_STATE_KEY] = jsonString
         }
     }
+
+    //NUEVO
+    val documentState: Flow<DocumentState> = context.dataStore.data.map { preferences ->
+        preferences[DOCUMENT_STATE_KEY]?.let { jsonString ->
+            // Si hay un string guardado, lo descodificamos de Json a DocumentState
+            try {
+                Json.decodeFromString<DocumentState>(jsonString)
+            } catch (_: Exception) {
+                // Si falla la decodificación, devuelve null
+                null
+            }
+        } ?: DocumentState() // Si no hay un string guardado, devuelve un DocumentState vacío
+    }
+
+    //NUEVO
+    suspend fun saveDocumentState(documentState: DocumentState) {
+        // Convertimos el objeto HomeUiState a un String en formato JSON
+        val jsonString = Json.encodeToString(documentState)
+        context.dataStore.edit { preferences ->
+            preferences[DOCUMENT_STATE_KEY] = jsonString
+        }
+    }
+
+
     // Función para limpiar los datos guardados (útil para el botón "Limpiar") TODO: No se usa
     suspend fun clearHomeUiState() {
         context.dataStore.edit { preferences ->

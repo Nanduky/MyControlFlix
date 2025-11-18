@@ -55,6 +55,7 @@ import com.nanduky.mycontrolflix.domain.model.EnumCabeceraTabla
 import com.nanduky.mycontrolflix.ui.components.MyAppFABHome
 import com.nanduky.mycontrolflix.ui.theme.MyControlFlixTheme
 import com.nanduky.mycontrolflix.ui.theme.MyTheme
+import com.nanduky.mycontrolflix.utils.formatTotalMinutes
 import com.nanduky.mycontrolflix.utils.getDayOfWeekAsInt
 import java.util.Calendar
 
@@ -136,7 +137,10 @@ fun DocumentScreen(
 
                 else ->
                     // MUESTRA LA TABLA CUANDO LA CARGA HA TERMINADO
-                    TablaDeDocumentos(state)
+                    TablaDeDocumentos(
+                        state = state,
+                        onZoomChanged = documentViewModel::onZoomChanged
+                    )
             }
         }
     }
@@ -151,9 +155,12 @@ val OffsetSaver = Saver<Offset, List<Float>>(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun TablaDeDocumentos(state: DocumentState) {
+fun TablaDeDocumentos(
+    state: DocumentState,
+    onZoomChanged: (Float) -> Unit
+) {
     // --- ESTADO PARA EL ZOOM U EL PANEO ---
-    var scale by rememberSaveable { mutableFloatStateOf(1f) }
+    var scale by rememberSaveable { mutableFloatStateOf(state.zoomLevel) }
     var offset by rememberSaveable(stateSaver = OffsetSaver) { mutableStateOf(Offset.Zero) }
 
     // --- ESTADOS DE SCROLL ---
@@ -217,6 +224,11 @@ fun TablaDeDocumentos(state: DocumentState) {
                             (totalContentHeight * newScale - size.height).coerceAtLeast(0f)
 
                         // --- APLICACIÓN DE ESTADO ---
+                        if (scale != newScale) {
+                            scale = newScale
+                            onZoomChanged(newScale) // <-- ¡AQUÍ ESTÁ LA MAGIA! Guardamos el nuevo zoom.
+                        }
+
                         scale = newScale
                         offset = Offset(
                             x = newOffset.x.coerceIn(-maxX, 0f),
@@ -415,7 +427,7 @@ fun TablaDeDocumentos(state: DocumentState) {
                         textColor = if (dia.horaFinal.isBlank()) colorBase.copy(alpha = alphaValue) else colorBase
                     ) // Hora final
                     CeldaDeDato(
-                        texto = if (esDiaDeRellenoTotal) textoRellenoHoras else dia.totalMinutos.toString(),
+                        texto = formatTotalMinutes(dia.totalMinutos.toLong()),
                         width = anchoTotalH,
                         background = celdasColor,
                         fontSize = fontSizePrincipal,

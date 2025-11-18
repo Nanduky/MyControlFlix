@@ -3,6 +3,7 @@ package com.nanduky.mycontrolflix.view.screens.documents
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nanduky.mycontrolflix.data.datastore.UserPreferencesRepository
 import com.nanduky.mycontrolflix.data.local.model.DiaEntity
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseGetLastMonthData
 import com.nanduky.mycontrolflix.utils.toDayOfWeekName
@@ -10,7 +11,10 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -30,13 +34,20 @@ import javax.inject.Inject
 
 @HiltViewModel
 class DocumentViewModel @Inject constructor(
-    private val useCaseGetLastMonthData: UseCaseGetLastMonthData
+    private val useCaseGetLastMonthData: UseCaseGetLastMonthData,
+    private val userPreferencesRepository: UserPreferencesRepository,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(DocumentState())
     val uiState: StateFlow<DocumentState> = _uiState
 
     init {
         // Llamamos a la función que simula la carga
+
+        userPreferencesRepository.documentState
+            .onEach { savedState ->
+                _uiState.value = _uiState.value.copy(zoomLevel = savedState.zoomLevel)
+            }
+            .launchIn(viewModelScope)
         loadLastMonthData()
     }
 
@@ -57,7 +68,7 @@ class DocumentViewModel @Inject constructor(
 
                         // Si la lista que devuelve el UseCase está vacía, significa que la BBDD
                         // está vacía.
-                        if(listaDeDias.isEmpty()) {
+                        if (listaDeDias.isEmpty()) {
                             _uiState.value = _uiState.value.copy(
                                 isLoading = false,
                                 hasData = false,
@@ -81,14 +92,15 @@ class DocumentViewModel @Inject constructor(
 
                         // Crear la lista completa del mes
                         val listaCompletaDelMes = mutableListOf<DiaEntity>()
-                        for (diaDelMes in 1.. totalDiasDelMes) {
+                        for (diaDelMes in 1..totalDiasDelMes) {
                             val diaComoEntidad = diasTrabajadosMap[diaDelMes]
                             if (diaComoEntidad != null) {
                                 // Si el día existe en el mapa, lo añadimos
                                 listaCompletaDelMes.add(diaComoEntidad)
                             } else {
                                 // Si no existe, creamos uno de relleno CON LA FECHA CORRECTA
-                                val diaFormateado = String.format(Locale.ROOT, "%02d", diaDelMes) // "7" -> "07"
+                                val diaFormateado =
+                                    String.format(Locale.ROOT, "%02d", diaDelMes) // "7" -> "07"
                                 val fechaRelleno = "$diaFormateado/$mesYAnio"
 
                                 // Obtener el nombre del día de la semana
@@ -145,6 +157,27 @@ class DocumentViewModel @Inject constructor(
         return calendar.getActualMaximum(Calendar.DAY_OF_MONTH)
     }
 
+    /**
+     * Actualiza el nivel de zoom de la pantalla.     *
+     * @param newZoomLevel El nuevo nivel de zoom.
+     */
+    fun onZoomChanged(newZoomLevel: Float) {
+        // Actualizamos el estado de la UI y lo persistimos en DataStore
+        updateStateAndPersist(_uiState.value.copy(zoomLevel = newZoomLevel))
+    }
+
+    /**
+     * Actualiza el estado de la UI y lo persiste en DataStore.
+     * @param newState El nuevo estado de la UI.
+     */
+    private fun updateStateAndPersist(newState: DocumentState) {
+        _uiState.value = newState
+        viewModelScope.launch {
+            // Suponiendo que tienes un userPreferencesRepository como en HomeViewModel
+            userPreferencesRepository.saveDocumentState(newState)
+        }
+    }
+
 }
 
 /**
@@ -156,11 +189,14 @@ class DocumentViewModel @Inject constructor(
  * @param hasData True si la base de datos tiene algún dato para mostrar.
  *                  Sirve para diferenciar una lista vacía (mes sin datos)
  *                  de una BBDD completamente vacía.
+ * @param zoomLevel El nivel de zoom actual.
  */
+@Serializable
 data class DocumentState(
     val isLoading: Boolean = false,
     val isError: Boolean = false,
     val dias: List<DiaEntity> = emptyList(),
     val hasData: Boolean = true,
     val numDiasMes: Int = 0,
+    val zoomLevel: Float = 1.5f
 )
