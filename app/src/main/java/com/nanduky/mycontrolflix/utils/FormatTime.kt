@@ -48,3 +48,14 @@ fun formatTotalMinutes(totalMinutes: Long): String {
         "00:00" // Devuelve un valor por defecto consistente
     }
 }
+
+/**
+ * Formatea un número Double a un String con dos decimales, usando la configuración
+ * local para la coma o el punto decimal.
+ *
+ * Ejemplo: 58.2799 -> "58,28" (en España)
+ * Ejemplo: 58.2799 -> "58.28" (en EEUU)
+ */
+fun Double.dosDecimales(): String {
+    return String.format(Locale.getDefault(), "%.2f", this)
+}
