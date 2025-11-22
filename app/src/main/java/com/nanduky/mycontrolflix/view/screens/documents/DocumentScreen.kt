@@ -53,10 +53,12 @@ import androidx.navigation.compose.rememberNavController
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.domain.model.EnumCabeceraTabla
 import com.nanduky.mycontrolflix.ui.components.MyAppFABHome
+import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.ui.theme.MyControlFlixTheme
 import com.nanduky.mycontrolflix.ui.theme.MyTheme
 import com.nanduky.mycontrolflix.utils.formatTotalMinutes
 import com.nanduky.mycontrolflix.utils.getDayOfWeekAsInt
+import com.nanduky.mycontrolflix.utils.dosDecimales
 import java.util.Calendar
 
 
@@ -122,6 +124,23 @@ fun DocumentScreen(
                         color = MyTheme.colors.primary,
                         trackColor = MyTheme.colors.secondary,
                     )
+                }
+                state.isError -> {
+                    // CAMBIO: Envolvemos el texto en un Box para unificar el estilo
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(paddingValues),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "Ha ocurrido un error al cargar los datos",
+                            color = MyTheme.colors.error,
+                            fontSize = Dimens.FontSizeLarge,
+                            textAlign = TextAlign.Center, // Por si el texto ocupa varias líneas
+                            modifier = Modifier.padding(horizontal = Dimens.SpacingExtraLarge) // Añade márgenes
+                        )
+                    }
                 }
 
                 !state.hasData -> {
@@ -447,35 +466,35 @@ fun TablaDeDocumentos(
                         textColor = if (esDiaDeRellenoTotal) colorBase.copy(alpha = alphaValue) else colorBase
                     ) // ADR
                     CeldaDeDato(
-                        texto = if (esDiaDeRellenoTotal) textoRellenoDietas else dia.desayuno.toString(),
+                        texto = if (esDiaDeRellenoTotal) textoRellenoDietas else dia.desayuno.dosDecimales(),
                         width = anchoDieta,
                         background = celdasColor,
                         fontSize = fontSizePrincipal,
                         textColor = obtenerColorCelda(dia.desayuno)
                     ) // Desayuno
                     CeldaDeDato(
-                        texto = if (esDiaDeRellenoTotal) textoRellenoDietas else dia.comida.toString(),
+                        texto = if (esDiaDeRellenoTotal) textoRellenoDietas else dia.comida.dosDecimales(),
                         width = anchoDieta,
                         background = celdasColor,
                         fontSize = fontSizePrincipal,
                         textColor = obtenerColorCelda(dia.comida)
                     ) // Comida
                     CeldaDeDato(
-                        texto = if (esDiaDeRellenoTotal) textoRellenoDietas else dia.cena.toString(),
+                        texto = if (esDiaDeRellenoTotal) textoRellenoDietas else dia.cena.dosDecimales(),
                         width = anchoDieta,
                         background = celdasColor,
                         fontSize = fontSizePrincipal,
                         textColor = obtenerColorCelda(dia.cena)
                     ) // Cena
                     CeldaDeDato(
-                        texto = if (esDiaDeRellenoTotal) textoRellenoDietas else dia.dormir.toString(),
+                        texto = if (esDiaDeRellenoTotal) textoRellenoDietas else dia.dormir.dosDecimales(),
                         width = anchoDieta,
                         background = celdasColor,
                         fontSize = fontSizePrincipal,
                         textColor = obtenerColorCelda(dia.dormir)
                     ) // Dormir
                     CeldaDeDato(
-                        texto = if (esDiaDeRellenoTotal) textoRellenoDietas else dia.totalDietas.toString(),
+                        texto = if (esDiaDeRellenoTotal) textoRellenoDietas else dia.totalDietas.dosDecimales(),
                         width = anchoDieta,
                         background = celdasColor,
                         fontSize = fontSizePrincipal,
@@ -486,7 +505,7 @@ fun TablaDeDocumentos(
                     Spacer(modifier = Modifier.width(separadorAncho))
 
                     CeldaDeDato(
-                        texto = if (esDiaDeRellenoTotal) textoRellenoDietas else dia.extras.toString(),
+                        texto = if (esDiaDeRellenoTotal) textoRellenoDietas else dia.extras.dosDecimales(),
                         width = anchoExtras,
                         background = celdasColor,
                         fontSize = fontSizePrincipal,
