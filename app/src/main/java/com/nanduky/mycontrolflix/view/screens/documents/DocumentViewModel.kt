@@ -8,13 +8,13 @@ import com.nanduky.mycontrolflix.data.local.model.DiaEntity
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseGetLastMonthData
 import com.nanduky.mycontrolflix.utils.toDayOfWeekName
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -44,15 +44,64 @@ class DocumentViewModel @Inject constructor(
     val uiState: StateFlow<DocumentState> = _uiState.asStateFlow()
 
     init {
-        // Suscribirse a los cambios de zoom del DataStore para actualizar la UI.
-        userPreferencesRepository.documentState
-            .onEach { savedState ->
-                _uiState.value = _uiState.value.copy(zoomLevel = savedState.zoomLevel)
-            }
-            .launchIn(viewModelScope)
+        viewModelScope.launch {
+            // No ponemos isLoading a true. Queremos que la tabla aparezca de golpe.
 
-        // Cargar los datos del último mes registrado. (Una sóla vez al iniciar)
-        loadLastMonthData()
+            // Ejecutamos to.do el bloque en un hilo de fondo.
+            val finalState = withContext(Dispatchers.IO) {
+                val savedZoom = try {
+                    userPreferencesRepository.documentState.first().zoomLevel
+                } catch (_: Exception) { 1.5f }
+
+                val diasFromDb = try {
+                    useCaseGetLastMonthData().first()
+                } catch (_: Exception) { null }
+
+                // Procesamiento de datos USANDO .copy()
+                when {
+                    diasFromDb == null -> {
+                        // Partimos del estado actual y lo modificamos
+                        _uiState.value.copy(
+                            isLoading = false,
+                            isError = true,
+                            hasData = false, // Si hay error, no hay datos
+                            zoomLevel = savedZoom
+                        )
+                    }
+                    diasFromDb.isEmpty() -> {
+                        _uiState.value.copy(
+                            isLoading = false,
+                            isError = false,
+                            hasData = false, // Lista vacía significa "sin datos"
+                            zoomLevel = savedZoom
+                        )
+                    }
+                    else -> {
+                        val listaCompleta = generateFullMonthList(diasFromDb)
+                        // Si el proceso de rellenar el mes falla, lo tratamos como error
+                        if (listaCompleta.isEmpty()) {
+                            _uiState.value.copy(
+                                isLoading = false,
+                                isError = true, // Error en la generación de la lista
+                                hasData = false,
+                                zoomLevel = savedZoom
+                            )
+                        } else {
+                            _uiState.value.copy(
+                                isLoading = false,
+                                isError = false,
+                                hasData = true,
+                                dias = listaCompleta,
+                                numDiasMes = listaCompleta.size,
+                                zoomLevel = savedZoom
+                            )
+                        }
+                    }
+                }
+            }
+            // Cuando withContext termina, actualizamos la UI una sola vez
+            _uiState.value = finalState
+        }
     }
 
     // =================================================================
@@ -71,55 +120,69 @@ class DocumentViewModel @Inject constructor(
     // LÓGICA INTERNA (Funciones Privadas)
     // =================================================================
 
-    /** Función principal que carga los datos del último mes registrado. */
-    private fun loadLastMonthData() {
-        viewModelScope.launch {
-
-            // FORZAR ESTADO DE ERROR PARA PROBAR LA UI
-//            handleErrorState()
-//            return@launch // Detenemos la ejecución aquí para que no siga
-
-            setLoadingState()
-
-            useCaseGetLastMonthData()
-                .catch { handleErrorState() }
-                .collect { diasFromDb ->
-                    processData(diasFromDb)
-                }
-        }
-    }
+//    /** Función principal que carga los datos del último mes registrado. */
+//    private fun loadLastMonthData() {
+//
+//        // FORZAR ESTADO DE ERROR PARA PROBAR LA UI
+////            handleErrorState()
+////            return@launch // Detenemos la ejecución aquí para que no siga
+//
+//        setLoadingState()
+//
+//        useCaseGetLastMonthData()
+//            .flowOn(Dispatchers.IO)
+//            .onEach { diasFromDb ->
+//                processDataInBackground(diasFromDb)
+//            }
+//            .catch { handleErrorState() }
+//            .launchIn(viewModelScope)
+//    }
 
     /**
      * Procesa la lista de días recibida de la base de datos.
      * Si es nula o vacía, gestiona los estados correspondientes.
      * Si contiene datos, genera la lista completa del mes.
      */
-    private fun processData(diasFromDb: List<DiaEntity>?) {
-        when {
-            // Caso 1: Error en la lectura de la BBDD (el flow devuelve null)
-            diasFromDb == null -> handleErrorState()
-            // Caso 2: La BBDD no tiene ningún registro para ese mes
-            diasFromDb.isEmpty() -> setNoDataState()
-            // Caso 3: Tenemos datos, vamos a procesarlos
-            else -> {
-                val listaCompleta = generateFullMonthList(diasFromDb)
-
-                // Si la lista está vacía, es porque hubo un error en generateFullMonthList
-                if (listaCompleta.isEmpty()) {
-                    handleErrorState()
-                    return
-                }
-
-                _uiState.value = _uiState.value.copy(
-                    isLoading = false,
-                    isError = false,
-                    hasData = true,
-                    dias = listaCompleta,
-                    numDiasMes = listaCompleta.size,
-                )
-            }
-        }
-    }
+//    private suspend fun processDataInBackground(diasFromDb: List<DiaEntity>?) {
+//        val finalState = withContext(Dispatchers.Default) {
+//
+//            when {
+//                // Caso 1: Error en la lectura de la BBDD (el flow devuelve null)
+//                diasFromDb == null -> _uiState.value.copy(
+//                    isLoading = false,
+//                    isError = true,
+//                    hasData = false
+//                )
+//                // Caso 2: La BBDD no tiene ningún registro para ese mes
+//                diasFromDb.isEmpty() -> _uiState.value.copy(
+//                    isLoading = false,
+//                    isError = false,
+//                    hasData = false
+//                )
+//                // Caso 3: Tenemos datos, vamos a procesarlos
+//                else -> {
+//                    val listaCompleta =
+//                        generateFullMonthList(diasFromDb)
+//
+//
+//                    // Si la lista está vacía, es porque hubo un error en generateFullMonthList
+//                    if (listaCompleta.isEmpty()) {
+//                        _uiState.value.copy(isLoading = false, isError = true, hasData = false)
+//                    } else {
+//
+//                        _uiState.value.copy(
+//                            isLoading = false,
+//                            isError = false,
+//                            hasData = true,
+//                            dias = listaCompleta,
+//                            numDiasMes = listaCompleta.size,
+//                        )
+//                    }
+//                }
+//            }
+//        }
+//        _uiState.value = finalState
+//    }
 
     /**
      * Genera la lista completa de días para un mes, rellenando los días que faltan.
@@ -129,9 +192,7 @@ class DocumentViewModel @Inject constructor(
         val fechaDeReferencia = diasTrabajados.first().fecha
         // Comprobar si la fecha el valida, Si no, devolver una lista vacía
         val totalDiasDelMes = extractNumDiasMes(fechaDeReferencia) ?: return emptyList()
-
         val mesYAnio = fechaDeReferencia.substring(3) // "11/2025"
-
         // Mapa para los días trabajados
         val diasTrabajadosMap = diasTrabajados.associateBy { it.fecha.substring(0, 2).toInt() }
 
@@ -150,11 +211,8 @@ class DocumentViewModel @Inject constructor(
         val fechaRelleno = "$diaFormateado/$mesYAnio"
         val dayOfWeekName = fechaRelleno.toDayOfWeekName()
 
-        return DiaEntity(
-            fecha = fechaRelleno,
-            diaSemana = dayOfWeekName
-            // El resto de campos usan sus valores por defecto (0, 0.0, "", false)
-        )
+        // El resto de campos usan sus valores por defecto (0, 0.0, "", false)
+        return DiaEntity(fecha = fechaRelleno, diaSemana = dayOfWeekName)
     }
 
     /** Extraer el número de días del último mes registrado. Devuelve null si la fecha es inválida */
@@ -182,18 +240,18 @@ class DocumentViewModel @Inject constructor(
         }
     }
 
-    // --- Funciones auxiliares para gestionar el estado ---
-    private fun setLoadingState() { // <-- Value of parameter 'isLoading' is always 'true'
-        _uiState.value = _uiState.value.copy(isLoading = true, isError = false)
-    }
-
-    private fun handleErrorState() {
-        _uiState.value = _uiState.value.copy(isLoading = false, isError = true, hasData = false)
-    }
-
-    private fun setNoDataState() {
-        _uiState.value = _uiState.value.copy(isLoading = false, isError = false, hasData = false)
-    }
+//    // --- Funciones auxiliares para gestionar el estado ---
+//    private fun setLoadingState() { // <-- Value of parameter 'isLoading' is always 'true'
+//        _uiState.value = _uiState.value.copy(isLoading = true)
+//    }
+//
+//    private fun handleErrorState() {
+//        _uiState.value = _uiState.value.copy(isLoading = false, isError = true, hasData = false)
+//    }
+//
+//    private fun setNoDataState() {
+//        _uiState.value = _uiState.value.copy(isLoading = false, isError = false, hasData = false)
+//    }
 }
 
 /**
@@ -216,3 +274,4 @@ data class DocumentState(
     val numDiasMes: Int = 0,
     val zoomLevel: Float = 1.5f
 )
+

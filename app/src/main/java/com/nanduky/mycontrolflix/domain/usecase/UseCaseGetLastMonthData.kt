@@ -1,13 +1,17 @@
 package com.nanduky.mycontrolflix.domain.usecase
 
-import java.util.Locale
 import com.nanduky.mycontrolflix.data.local.model.DiaEntity
 import com.nanduky.mycontrolflix.domain.repository.HomeRepository
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Locale
 import javax.inject.Inject
+import kotlin.coroutines.cancellation.CancellationException
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -50,13 +54,21 @@ class UseCaseGetLastMonthData @Inject constructor(
 
 
                 // Obtener los días del mes
-                repository.getDiasDelMes(mes, anio).collect { listaDeDias ->
-                    emit(listaDeDias)
-                }
+                val listaDeDias = repository.getDiasDelMes(mes, anio).firstOrNull()
 
-            } catch (_: Exception) {
-                emit(null)
+                emit(listaDeDias)
+
+
+            } catch (e: CancellationException) {
+                // Si la excepción es de cancelación, la corrutina debe detenerse.
+                // La relanzamos para que el sistema la gestione.
+                throw e
+            } catch (e: Exception) {
+                // Para CUALQUIER OTRA excepción (SQLite, ParseException, etc.),
+                // la consideramos un error de carga de datos.
+                e.printStackTrace() // Imprimimos el error para depurar
+                emit(null)          // Emitimos null para que la UI muestre el error
             }
         }
-    }
+    }.flowOn(Dispatchers.IO)
 }
