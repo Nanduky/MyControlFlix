@@ -2,15 +2,15 @@
 # --- Grupo de Kotlin y Herramientas de Build ---
 # (Regla: kotlinParcelize siempre debe tener la misma versión que kotlin)
 agp = "8.12.3"
-kotlin = "2.2.20"
-kotlinParcelize = "2.2.20"
+kotlin = "2.2.21"
+kotlinParcelize = "2.2.21"
 ksp = "2.2.20-2.0.2"
 
 # --- Grupo de AndroidX Core y Jetpack ---
 coreKtx = "1.17.0"
 lifecycleRuntimeKtx = "2.9.4"
 activityCompose = "1.11.0"
-navigationCompose = "2.9.5"
+navigationCompose = "2.9.6"
 
 # --- Grupo de Compose ---
 composeBom = "2025.10.00"
@@ -22,12 +22,12 @@ espressoCore = "3.7.0"
 
 # --- Grupo de Otras Librerías ---
 kotlinSerialization = "1.9.0"
-roomKtx = "2.8.2"
+roomKtx = "2.8.4"
 hilt = "2.57.2"
 hilt-navigation = "1.2.0"
 
 #--- Grupo de Dependencias de DB ---
-datastorePreferences = "1.1.7"
+datastorePreferences = "1.2.0"
 
 [libraries]
 # --- Grupo de Kotlin y Herramientas de Build ---
