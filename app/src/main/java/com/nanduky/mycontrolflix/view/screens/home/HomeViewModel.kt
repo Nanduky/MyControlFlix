@@ -190,15 +190,48 @@ class HomeViewModel @Inject constructor(
         )
 
         viewModelScope.launch {
-            try {
-                homeRepository.saveDay(diaEntity)
-                requestShowSnackBar("Datos guardados correctamente")
-                onCleanForm()
-            } catch (e: Exception) {
-                requestShowSnackBar("Error al guardar en la BBDD: ${e.message}")
+            val diaExistente = homeRepository.getDiaByFecha(diaEntity.fecha)
+            if (diaExistente != null) {
+                // Si existe, actualizamos el estado para que la UI muestre el diálogo
+                updateStateAndPersist(currentState.copy(diaDuplicadoParaConfirmar = diaEntity))
+            } else {
+                try {
+                    homeRepository.saveDay(diaEntity)
+                    requestShowSnackBar("Datos guardados correctamente")
+                    onCleanForm()
+                } catch (e: Exception) {
+                    requestShowSnackBar("Error al guardar en la BBDD: ${e.message}")
+                }
             }
         }
 
+    }
+
+    /**
+     * Se llama cuando el usuario confirma que quiere sobreescribir el día duplicado.
+     */
+    fun onConfirmOverwrite() {
+        viewModelScope.launch {
+            val diaAGuardar = uiState.value.diaDuplicadoParaConfirmar ?: return@launch
+            try {
+                homeRepository.saveDay(diaAGuardar)
+                requestShowSnackBar("Día actualizado correctamente")
+                onCleanForm()
+            } catch (e: Exception) {
+                requestShowSnackBar("Error al actualizar: ${e.message}")
+            } finally {
+                // Ocultamos el diálogo limpiando el estado, pase lo que pase
+                updateStateAndPersist(uiState.value.copy(diaDuplicadoParaConfirmar = null))
+            }
+        }
+    }
+
+    /**
+     * Se llama cuando el usuario cancela la sobreescritura (o cierra el diálogo).
+     */
+    fun onDismissDialog() {
+        // Simplemente limpiamos el estado para ocultar el diálogo
+        updateStateAndPersist(uiState.value.copy(diaDuplicadoParaConfirmar = null))
     }
 
     // Función para limpiar el formulario
@@ -462,7 +495,8 @@ data class HomeUiState(
     val dietsDetallesToShow: List<EnumDietaDetalle> = emptyList(),
     val selectedDiets: Map<EnumDietaDetalle, SelectedDietInfo?> = emptyMap(),
     val isEnabledButton: Boolean = false,
-    val dietNamesForSelection: List<String> = emptyList()
+    val dietNamesForSelection: List<String> = emptyList(),
+    val diaDuplicadoParaConfirmar: DiaEntity? = null
 )
 
 // Valor de hora seleccionada

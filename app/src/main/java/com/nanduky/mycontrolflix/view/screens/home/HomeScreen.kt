@@ -22,12 +22,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -72,6 +75,25 @@ fun HomeScreen(
     // Recursos de string para valores por defecto.
     val hoursZeroText = stringResource(R.string.my_homescreen_label_hours_zero)
     val selectedDateText = stringResource(R.string.my_homescreen_label_selected_date)
+
+    // Dialog para la opciones de guardar si existe o no
+    if (uiState.diaDuplicadoParaConfirmar != null) {
+        AlertDialog(
+            onDismissRequest = { homeViewModel.onDismissDialog() },
+            title = { Text(text = "Día Duplicado") },
+            text = { Text(text = "La fecha ${uiState.diaDuplicadoParaConfirmar?.fecha} ya existe. ¿Quieres sobrescribir los datos?") },
+            confirmButton = {
+                Button(onClick = { homeViewModel.onConfirmOverwrite() }) {
+                    Text("Sobrescribir")
+                }
+            },
+            dismissButton = {
+                Button(onClick = { homeViewModel.onDismissDialog() }) {
+                    Text("Cancelar")
+                }
+            }
+        )
+    }
 
     // Recoge los eventos del ViewModel y los procesa
     LaunchedEffect(key1 = Unit) {
