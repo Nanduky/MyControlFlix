@@ -5,25 +5,22 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.ui.components.MyAppBoxHeader
-import com.nanduky.mycontrolflix.ui.components.MyAppFABHome
 import com.nanduky.mycontrolflix.ui.components.MyAppStyleButton
 import com.nanduky.mycontrolflix.ui.theme.Dimens
 
@@ -49,37 +46,33 @@ fun DietasAniosList(
     // Variable que contendrá los colores de MaterialTheme
     val myColors = MaterialTheme.colorScheme
 
-    Scaffold(
-        modifier = Modifier.fillMaxWidth(),
-        floatingActionButton = { MyAppFABHome(navController = navController) }
-    ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(myColors.background)
-                .padding(innerPadding)
-        ) {
-            item {
-                MyAppBoxHeader(
-                    text = stringResource(R.string.diets_anios_screen_label_years),
-                    fontWeight = FontWeight.Bold
+
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(myColors.background)
+            .padding(top =  16.dp)
+    ) {
+        item {
+            MyAppBoxHeader(
+                text = stringResource(R.string.diets_anios_screen_label_years),
+                fontWeight = FontWeight.Bold
+            )
+        }
+
+        item { Spacer(modifier = Modifier.height(16.dp)) }
+
+
+        // Invertimos la lista para mostrar del año más reciente al más antiguo
+        items(items = uiState.newListAnios) { anio ->
+            Box(
+                modifier = Modifier
+                    .padding(vertical = Dimens.SpacingSmall, horizontal = Dimens.SpacingNormal)
+                    .clickable(onClick = { onClickAnio(anio) })
+            ) {
+                MyAppStyleButton(
+                    text = stringResource(R.string.diets_anios_screen_button_year, anio),
                 )
-            }
-
-            item { Spacer(modifier = Modifier.height(16.dp)) }
-
-
-            // Invertimos la lista para mostrar del año más reciente al más antiguo
-            items(items = uiState.newListAnios.asReversed()) { anio ->
-                Box(
-                    modifier = Modifier
-                        .padding(vertical = Dimens.SpacingSmall, horizontal = Dimens.SpacingNormal)
-                        .clickable(onClick = { onClickAnio(anio) })
-                ) {
-                    MyAppStyleButton(
-                        text = stringResource(R.string.diets_anios_screen_button_year, anio),
-                    )
-                }
             }
         }
     }

@@ -170,6 +170,7 @@ fun NavigationWrapper(
          * Ruta que muestra la lista de años en los que hay dietas registradas.
          */
         composable<DrawerDietsAnios> {
+            onComposing { MyAppIconHome(navController = navController) }
             // Se utiliza un ViewModelFactory para poder instanciar el ViewModel sin parámetros.
             val aniosViewModel: DietsAniosViewModel = hiltViewModel()
             DietasAniosList(
@@ -187,6 +188,7 @@ fun NavigationWrapper(
          * Recibe el año como argumento a través de la ruta [Diets].
          */
         composable<Diets> { navBackStackEntry ->
+            onComposing {  }
             DietsScreen(navController = navController)
         }
 
