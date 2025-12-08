@@ -131,6 +131,11 @@
     <string name="header_dormir">DORMIR</string>
     <string name="header_extras">EXTRAS</string>
 
+    MyAppIconHome.kt
+    <string name="go_home_icon_description">Ir a inicio</string>
+
+
+
 </resources>
 
 

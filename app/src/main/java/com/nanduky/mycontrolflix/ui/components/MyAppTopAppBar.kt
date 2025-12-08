@@ -2,6 +2,7 @@ package com.nanduky.mycontrolflix.ui.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
@@ -43,6 +44,7 @@ fun MyAppTopAppBar(
     onOpenSettings: () -> Unit,
     expandedSettings: Boolean,
     onDismissSettings: () -> Unit,
+    actions: @Composable RowScope.() -> Unit = {}
 ) {
 
 
@@ -78,6 +80,8 @@ fun MyAppTopAppBar(
             )
         },
         actions = {
+            actions() // Acciones que vienen de fuera del top app bar
+
             Box {
                 Icon(
                     painter = painterResource(R.drawable.ic_options),

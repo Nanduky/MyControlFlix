@@ -6,12 +6,14 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.rememberDrawerState
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,6 +55,10 @@ class MainActivity : ComponentActivity() {
                     val navController = rememberNavController()
                     var expandedSettings by remember { mutableStateOf(false) }
 
+                    var topAppBarActions by remember {
+                        mutableStateOf<@Composable RowScope.() -> Unit>({})
+                    }
+
                     // Crea el menú lateral deslizante
                     MyModalDrawer(
                         drawerState = drawerState,
@@ -87,8 +93,8 @@ class MainActivity : ComponentActivity() {
                                     // Al hacer click en el icono de ajustes, abre el menú de ajustes
                                     onOpenSettings = { expandedSettings = true },
                                     expandedSettings = expandedSettings,
-                                    onDismissSettings = { expandedSettings = false }
-
+                                    onDismissSettings = { expandedSettings = false },
+                                    actions = topAppBarActions
                                 )
                             }
                         ) { innerPadding ->
@@ -100,7 +106,11 @@ class MainActivity : ComponentActivity() {
                                 contentAlignment = Alignment.Center
                             ) {
                                 // Contenedor de navegación donde están las vistas
-                                NavigationWrapper(navController = navController)
+                                NavigationWrapper(
+                                    navController = navController,
+                                    onComposing = { newActions ->
+                                        topAppBarActions = newActions
+                                    })
                             }
                         }
                     }

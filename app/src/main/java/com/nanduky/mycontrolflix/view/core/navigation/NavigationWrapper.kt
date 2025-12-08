@@ -1,5 +1,6 @@
 package com.nanduky.mycontrolflix.view.core.navigation
 
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -12,6 +13,7 @@ import androidx.navigation.toRoute
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.domain.model.EnumDietaGeneral
+import com.nanduky.mycontrolflix.ui.components.MyAppIconHome
 import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.Diets
 import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.DrawerArchive
 import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.DrawerDietsAnios
@@ -49,11 +51,15 @@ import com.nanduky.mycontrolflix.view.screens.settings.MySettingScreen
  * @param navController El controlador de navegación que gestiona el estado y la pila de retroceso.
  */
 @Composable
-fun NavigationWrapper(navController: NavHostController) {
+fun NavigationWrapper(
+    navController: NavHostController,
+    onComposing: (@Composable RowScope.() -> Unit) -> Unit
+) {
     // Crea el NavHost que contendrá todas las vistas. Al abrir la app se mostrará la pantalla Home
     NavHost(navController = navController, startDestination = Home) {
 
         composable<Home> { navBackStackEntry ->
+            onComposing {} // Esto "limpia" o "resetea" las acciones de la TopAppBar.
             val homeViewModel: HomeViewModel = hiltViewModel()
 
             // Escuchar si llega un resultado
@@ -142,6 +148,7 @@ fun NavigationWrapper(navController: NavHostController) {
          * Ruta para la pantalla de documentos (ej. Hoja Mensual).
          */
         composable<DrawerDocument> { navBackStackEntry ->
+            onComposing { MyAppIconHome(navController = navController) }
             DocumentScreen(navController = navController)
         }
 

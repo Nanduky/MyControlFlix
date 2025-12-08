@@ -87,13 +87,27 @@ class DocumentViewModel @Inject constructor(
                                 zoomLevel = savedZoom
                             )
                         } else {
+
+                            // Guardar los totales
+                            val totalesCalculados = TotalsState(
+                                totalHoras = listaCompleta.sumOf { it.totalMinutos.toLong() },
+                                totalDiasAdr = listaCompleta.count { it.esAdr },
+                                totalDesayuno = listaCompleta.sumOf { it.desayuno },
+                                totalComida = listaCompleta.sumOf { it.comida },
+                                totalCena = listaCompleta.sumOf { it.cena },
+                                totalDormir = listaCompleta.sumOf { it.dormir },
+                                totalDietas = listaCompleta.sumOf { it.totalDietas },
+                                totalExtras = listaCompleta.sumOf { it.extras }
+                            )
+
                             _uiState.value.copy(
                                 isLoading = false,
                                 isError = false,
                                 hasData = true,
                                 dias = listaCompleta,
                                 numDiasMes = listaCompleta.size,
-                                zoomLevel = savedZoom
+                                zoomLevel = savedZoom,
+                                totales = totalesCalculados
                             )
                         }
                     }
@@ -119,70 +133,6 @@ class DocumentViewModel @Inject constructor(
     // =================================================================
     // LÓGICA INTERNA (Funciones Privadas)
     // =================================================================
-
-//    /** Función principal que carga los datos del último mes registrado. */
-//    private fun loadLastMonthData() {
-//
-//        // FORZAR ESTADO DE ERROR PARA PROBAR LA UI
-////            handleErrorState()
-////            return@launch // Detenemos la ejecución aquí para que no siga
-//
-//        setLoadingState()
-//
-//        useCaseGetLastMonthData()
-//            .flowOn(Dispatchers.IO)
-//            .onEach { diasFromDb ->
-//                processDataInBackground(diasFromDb)
-//            }
-//            .catch { handleErrorState() }
-//            .launchIn(viewModelScope)
-//    }
-
-    /**
-     * Procesa la lista de días recibida de la base de datos.
-     * Si es nula o vacía, gestiona los estados correspondientes.
-     * Si contiene datos, genera la lista completa del mes.
-     */
-//    private suspend fun processDataInBackground(diasFromDb: List<DiaEntity>?) {
-//        val finalState = withContext(Dispatchers.Default) {
-//
-//            when {
-//                // Caso 1: Error en la lectura de la BBDD (el flow devuelve null)
-//                diasFromDb == null -> _uiState.value.copy(
-//                    isLoading = false,
-//                    isError = true,
-//                    hasData = false
-//                )
-//                // Caso 2: La BBDD no tiene ningún registro para ese mes
-//                diasFromDb.isEmpty() -> _uiState.value.copy(
-//                    isLoading = false,
-//                    isError = false,
-//                    hasData = false
-//                )
-//                // Caso 3: Tenemos datos, vamos a procesarlos
-//                else -> {
-//                    val listaCompleta =
-//                        generateFullMonthList(diasFromDb)
-//
-//
-//                    // Si la lista está vacía, es porque hubo un error en generateFullMonthList
-//                    if (listaCompleta.isEmpty()) {
-//                        _uiState.value.copy(isLoading = false, isError = true, hasData = false)
-//                    } else {
-//
-//                        _uiState.value.copy(
-//                            isLoading = false,
-//                            isError = false,
-//                            hasData = true,
-//                            dias = listaCompleta,
-//                            numDiasMes = listaCompleta.size,
-//                        )
-//                    }
-//                }
-//            }
-//        }
-//        _uiState.value = finalState
-//    }
 
     /**
      * Genera la lista completa de días para un mes, rellenando los días que faltan.
@@ -272,6 +222,21 @@ data class DocumentState(
     val dias: List<DiaEntity> = emptyList(),
     val hasData: Boolean = true,
     val numDiasMes: Int = 0,
-    val zoomLevel: Float = 1.5f
+    val zoomLevel: Float = 1.5f,
+    val totales: TotalsState = TotalsState()
 )
 
+/**
+ * Representa los totales de un mes.
+ */
+@Serializable
+data class TotalsState(
+    val totalHoras: Long = 0L,
+    val totalDiasAdr: Int = 0,
+    val totalDesayuno: Double = 0.0,
+    val totalComida: Double = 0.0,
+    val totalCena: Double = 0.0,
+    val totalDormir: Double = 0.0,
+    val totalDietas: Double = 0.0,
+    val totalExtras: Double = 0.0
+)

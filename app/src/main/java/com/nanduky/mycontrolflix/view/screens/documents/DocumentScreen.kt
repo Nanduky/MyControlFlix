@@ -4,10 +4,8 @@ import android.graphics.Paint
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,7 +34,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.nanduky.mycontrolflix.data.local.model.DiaEntity
 import com.nanduky.mycontrolflix.domain.model.EnumCabeceraTabla
-import com.nanduky.mycontrolflix.ui.components.MyAppFABHome
 import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.ui.theme.MyTheme
 import com.nanduky.mycontrolflix.utils.dosDecimales
@@ -60,37 +57,31 @@ fun DocumentScreen(
 ) {
     val state by documentViewModel.uiState.collectAsStateWithLifecycle()
 
-    Scaffold(
-        floatingActionButton = { MyAppFABHome(navController = navController) }
-    ) { paddingValues ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
-            contentAlignment = Alignment.Center
-        ) {
-            when {
-                state.isError -> {
-                    Text(
-                        text = "Ha ocurrido un error al cargar los datos",
-                        color = MyTheme.colors.error,
-                        fontSize = Dimens.FontSizeLarge,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(horizontal = Dimens.SpacingExtraLarge)
-                    )
-                }
+    Box(
+        modifier = Modifier
+            .fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        when {
+            state.isError -> {
+                Text(
+                    text = "Ha ocurrido un error al cargar los datos",
+                    color = MyTheme.colors.error,
+                    fontSize = Dimens.FontSizeLarge,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = Dimens.SpacingExtraLarge)
+                )
+            }
 
-                state.dias.isNotEmpty() -> {
-                    TablaDeDocumentos(
-                        state = state,
-                        paddingValues = paddingValues,
-                        onZoomChanged = documentViewModel::onZoomChanged
-                    )
-                }
+            state.dias.isNotEmpty() -> {
+                TablaDeDocumentos(
+                    state = state,
+                    onZoomChanged = documentViewModel::onZoomChanged
+                )
+            }
 
-                !state.hasData && !state.isLoading -> {
-                    Text(text = "No hay datos para mostrar")
-                }
+            !state.hasData && !state.isLoading -> {
+                Text(text = "No hay datos para mostrar")
             }
         }
     }
@@ -177,20 +168,17 @@ private data class TablaColors(
 )
 
 
-
 @Composable
 fun TablaDeDocumentos(
     state: DocumentState,
-    paddingValues: PaddingValues,
-    onZoomChanged: (Float) -> Unit // No lo uso nunca
+    onZoomChanged: (Float) -> Unit
 ) {
     val canvasState = rememberTablaCanvasState(escalaInicial = state.zoomLevel)
     val density = LocalDensity.current
 
     val baseFontSizePx = remember { with(density) { 10.sp.toPx() } }
     val cellHeightPx = remember { with(density) { 24.dp.toPx() } }
-    val fabPaddingBottomPx =
-        remember { with(density) { paddingValues.calculateBottomPadding().toPx() } }
+
 
     // columnas (dp list) y conversión a px
     val anchosDp = remember {
@@ -247,9 +235,10 @@ fun TablaDeDocumentos(
         Canvas(modifier = Modifier.fillMaxSize()) {
             // calculamos límites (en px) para evitar que la tabla "se escape"
             val minOffsetX = (size.width - totalTableWidthPx * canvasState.escala).coerceAtMost(0f)
-            val totalTableHeightPx = (state.dias.size + 1) * cellHeightPx
+            val totalTableHeightPx =
+                (state.dias.size + 2) * cellHeightPx // +1 para cabecera, +1 para totales
             val minOffsetY =
-                (size.height - totalTableHeightPx * canvasState.escala - fabPaddingBottomPx).coerceAtMost(
+                (size.height - totalTableHeightPx * canvasState.escala).coerceAtMost(
                     0f
                 )
 
@@ -267,6 +256,7 @@ fun TablaDeDocumentos(
                     drawScope = this,
                     textPaint = textPaint,
                     rowIndex = -1,
+                    totalFilasDeDatos = state.dias.size,
                     dia = null,
                     anchosPx = anchosPx,
                     cellHeightPx = cellHeightPx,
@@ -300,6 +290,7 @@ fun TablaDeDocumentos(
                         drawScope = this,
                         textPaint = textPaint,
                         rowIndex = rowIndex,
+                        totalFilasDeDatos = state.dias.size,
                         dia = dia,
                         anchosPx = anchosPx,
                         cellHeightPx = cellHeightPx,
@@ -311,6 +302,40 @@ fun TablaDeDocumentos(
 
                     )
                 }
+
+                // Dibujar fila de totales
+                val totalesTextos = listOf(
+                    "TOTALES", // Fecha
+                    "", // Día
+                    "", // Inicio
+                    "", // Final
+                    formatTotalMinutes(state.totales.totalHoras), // Total Horas
+                    "", // space
+                    state.totales.totalDiasAdr.toString(), // Total ADR
+                    "", // space
+                    state.totales.totalDesayuno.dosDecimales(), // Desayuno
+                    state.totales.totalComida.dosDecimales(),   // Comida
+                    state.totales.totalCena.dosDecimales(),     // Cena
+                    state.totales.totalDormir.dosDecimales(),   // Dormir
+                    state.totales.totalDietas.dosDecimales(),   // Total Dieta
+                    "", // space
+                    state.totales.totalExtras.dosDecimales()    // Extras
+                )
+                dibujarFila(
+                    drawScope = this,
+                    textPaint = textPaint,
+                    rowIndex = state.dias.size, // La fila que va justo después de la última de datos
+                    totalFilasDeDatos = state.dias.size, // Pasamos el total de filas
+                    dia = null, // No es un día
+                    anchosPx = anchosPx,
+                    cellHeightPx = cellHeightPx,
+                    baseFontSizePx = baseFontSizePx,
+                    spacerWidthPx = spacerWidthPx,
+                    textosDeFila = totalesTextos,
+                    borderWidthPx = borderWidthPx,
+                    colores = tablaColors
+                )
+
             }
         }
     }
@@ -320,6 +345,7 @@ private fun dibujarFila(
     drawScope: DrawScope,
     textPaint: Paint,
     rowIndex: Int,
+    totalFilasDeDatos: Int,
     dia: DiaEntity?,
     anchosPx: List<Float>,
     cellHeightPx: Float,
@@ -330,11 +356,13 @@ private fun dibujarFila(
     colores: TablaColors,
 ) {
     val isHeader = rowIndex == -1
+    val isTotalsRow = rowIndex == totalFilasDeDatos
     val yPos = (rowIndex + 1) * cellHeightPx
 
     val esFinDeSemana =
-        !isHeader && (dia?.fecha?.getDayOfWeekAsInt() == Calendar.SATURDAY || dia?.fecha?.getDayOfWeekAsInt() == Calendar.SUNDAY)
-    val esDiaDeRelleno = !isHeader && dia?.totalMinutos == 0
+        !isHeader && !isTotalsRow && (dia?.fecha?.getDayOfWeekAsInt() == Calendar.SATURDAY ||
+                dia?.fecha?.getDayOfWeekAsInt() == Calendar.SUNDAY)
+    val esDiaDeRelleno = !isHeader && !isTotalsRow && dia?.totalMinutos == 0
 
 
     var currentX = 0f
@@ -351,9 +379,9 @@ private fun dibujarFila(
 
         if (isHeader) {
             backgroundColor = colores.fondoPrimario
-            textColor = if (colIndex in listOf(0, 1, 6)){
+            textColor = if (colIndex in listOf(0, 1, 6)) {
                 colores.textoCabeceraPrincipal
-        } else {
+            } else {
                 colores.textoCabeceraSecundario
             }
         } else {
@@ -380,7 +408,7 @@ private fun dibujarFila(
             )
             this.drawIntoCanvas { canvas ->
                 textPaint.textSize = baseFontSizePx
-                textPaint.isFakeBoldText = isHeader
+                textPaint.isFakeBoldText = isHeader || isTotalsRow
                 textPaint.color = textColor.toArgb()
                 // centrado horizontal y vertical (aprox.)
                 canvas.nativeCanvas.drawText(
