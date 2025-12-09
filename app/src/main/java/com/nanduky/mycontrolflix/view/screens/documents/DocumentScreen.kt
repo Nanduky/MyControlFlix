@@ -59,7 +59,8 @@ fun DocumentScreen(
 
     Box(
         modifier = Modifier
-            .fillMaxSize(),
+            .fillMaxSize()
+            .padding(bottom = 50.dp),
         contentAlignment = Alignment.Center
     ) {
         when {
@@ -205,6 +206,9 @@ fun TablaDeDocumentos(
     val spacerWidthPx = remember { with(density) { 8.dp.toPx() } }
     val borderWidthPx = remember { with(density) { 1.dp.toPx() } }
 
+    // Para añadir un padding top a la linea de totales
+    val totalsPaddingTopPx = remember { with(density) { 4.dp.toPx() } }
+
     val textPaint =
         remember { Paint().apply { isAntiAlias = true; textAlign = Paint.Align.CENTER } }
 
@@ -264,7 +268,8 @@ fun TablaDeDocumentos(
                     spacerWidthPx = spacerWidthPx,
                     textosDeFila = cabeceraTextos,
                     borderWidthPx = borderWidthPx,
-                    colores = tablaColors
+                    colores = tablaColors,
+                    totalsPaddingTopPx = totalsPaddingTopPx
                 )
 
                 // DIBUJAR FILAS DE DATOS
@@ -298,7 +303,8 @@ fun TablaDeDocumentos(
                         spacerWidthPx = spacerWidthPx,
                         textosDeFila = dataTextos,
                         borderWidthPx = borderWidthPx,
-                        colores = tablaColors
+                        colores = tablaColors,
+                        totalsPaddingTopPx = totalsPaddingTopPx
 
                     )
                 }
@@ -333,7 +339,8 @@ fun TablaDeDocumentos(
                     spacerWidthPx = spacerWidthPx,
                     textosDeFila = totalesTextos,
                     borderWidthPx = borderWidthPx,
-                    colores = tablaColors
+                    colores = tablaColors,
+                    totalsPaddingTopPx = totalsPaddingTopPx
                 )
 
             }
@@ -341,6 +348,49 @@ fun TablaDeDocumentos(
     }
 }
 
+/** Función para dibujar celdas con diseño independiente*/
+private fun DrawScope.dibujarCelda(
+    texto: String,
+    x: Float,
+    y: Float,
+    ancho: Float,
+    alto: Float,
+    backgroundColor: Color,
+    textColor: Color,
+    isBold: Boolean,
+    textAlign: Paint.Align,
+    textPaint: Paint,
+    borderWidthPx: Float,
+    baseFontSizePx: Float,
+) {
+    // Dibuja fondo y borde
+    drawRect(color = backgroundColor, topLeft = Offset(x, y), size = Size(ancho, alto))
+    drawRect(
+        color = Color.DarkGray,
+        topLeft = Offset(x, y),
+        size = Size(ancho, alto),
+        style = androidx.compose.ui.graphics.drawscope.Stroke(width = borderWidthPx)
+    )
+
+    // Dibuja texto
+    drawIntoCanvas { canvas ->
+        textPaint.textSize = baseFontSizePx
+        textPaint.isFakeBoldText = isBold
+        textPaint.color = textColor.toArgb()
+        textPaint.textAlign = textAlign
+
+        val textX = when (textAlign) {
+            Paint.Align.CENTER -> x + ancho / 2
+            Paint.Align.LEFT -> x + 8.dp.toPx() // Padding izquierdo
+            Paint.Align.RIGHT -> x + ancho - 8.dp.toPx() // Padding derecho
+        }
+        val textY = y + alto / 2 + textPaint.textSize / 3
+        canvas.nativeCanvas.drawText(texto, textX, textY, textPaint)
+    }
+}
+
+
+/** Función para dibujar una fila de la tabla */
 private fun dibujarFila(
     drawScope: DrawScope,
     textPaint: Paint,
@@ -354,10 +404,15 @@ private fun dibujarFila(
     textosDeFila: List<String>,
     borderWidthPx: Float,
     colores: TablaColors,
+    totalsPaddingTopPx : Float
 ) {
     val isHeader = rowIndex == -1
     val isTotalsRow = rowIndex == totalFilasDeDatos
-    val yPos = (rowIndex + 1) * cellHeightPx
+    var yPos = (rowIndex + 1) * cellHeightPx
+
+    if (isTotalsRow) {
+        yPos += totalsPaddingTopPx
+    }
 
     val esFinDeSemana =
         !isHeader && !isTotalsRow && (dia?.fecha?.getDayOfWeekAsInt() == Calendar.SATURDAY ||
@@ -366,59 +421,108 @@ private fun dibujarFila(
 
 
     var currentX = 0f
-    for (colIndex in anchosPx.indices) {
-        val ancho = anchosPx[colIndex]
-        if (ancho == spacerWidthPx) {
+
+    if (isTotalsRow) {
+        // --- FILA DE TOTALES CON CELDA UNIDA ---
+
+        // para crear un espacio vacío al principio. (Día, Inicio, Final)
+        val anchoDelHueco = anchosPx[1] + anchosPx[2] + anchosPx[3]
+        currentX += anchoDelHueco
+
+        // Dibuja la primera celda con el texto "TOTALES"
+        val anchoPrimeraCelda = anchosPx[0]
+        drawScope.dibujarCelda(
+            texto = "TOTALES",
+            x = currentX, y = yPos,
+            ancho = anchoPrimeraCelda, alto = cellHeightPx,
+            backgroundColor = colores.fondoPrimario,
+            textColor = colores.textoNormal,
+            isBold = true,
+            textAlign = Paint.Align.CENTER,
+            textPaint = textPaint,
+            borderWidthPx = borderWidthPx,
+            baseFontSizePx = baseFontSizePx
+        )
+        currentX += anchoPrimeraCelda
+
+        // 2. Celdas restantes de la fila de totales
+        for (colIndex in 4 until anchosPx.size) {
+            val ancho = anchosPx[colIndex]
+            if (ancho == spacerWidthPx) {
+                currentX += ancho
+                continue
+            }
+            val texto = textosDeFila.getOrNull(colIndex) ?: ""
+            drawScope.dibujarCelda(
+                texto = texto,
+                x = currentX, y = yPos,
+                ancho = ancho, alto = cellHeightPx,
+                backgroundColor = colores.fondoSecundario,
+                textColor = colores.textoNormal,
+                isBold = true,
+                textAlign = Paint.Align.CENTER,
+                textPaint = textPaint,
+                borderWidthPx = borderWidthPx,
+                baseFontSizePx = baseFontSizePx
+            )
             currentX += ancho
-            continue
         }
+    } else {
+        for (colIndex in anchosPx.indices) {
+            val ancho = anchosPx[colIndex]
+            if (ancho == spacerWidthPx) {
+                currentX += ancho
+                continue
+            }
 
-        val texto = textosDeFila.getOrNull(colIndex) ?: ""
-        val backgroundColor: Color
-        val textColor: Color
+            val texto = textosDeFila.getOrNull(colIndex) ?: ""
+            val backgroundColor: Color
+            val textColor: Color
 
-        if (isHeader) {
-            backgroundColor = colores.fondoPrimario
-            textColor = if (colIndex in listOf(0, 1, 6)) {
-                colores.textoCabeceraPrincipal
+            if (isHeader) {
+                backgroundColor = colores.fondoPrimario
+                textColor = if (colIndex in listOf(0, 1, 6)) {
+                    colores.textoCabeceraPrincipal
+                } else {
+                    colores.textoCabeceraSecundario
+                }
             } else {
-                colores.textoCabeceraSecundario
+                backgroundColor =
+                    if (colIndex == 0) colores.fondoPrimario else colores.fondoSecundario
+                textColor = when {
+                    esDiaDeRelleno -> colores.textoCeroOTransparente
+                    esFinDeSemana -> colores.textoFinDeSemana
+                    else -> colores.textoNormal
+                }
             }
-        } else {
-            backgroundColor =
-                if (colIndex == 0) colores.fondoPrimario else colores.fondoSecundario
-            textColor = when {
-                esDiaDeRelleno -> colores.textoCeroOTransparente
-                esFinDeSemana -> colores.textoFinDeSemana
-                else -> colores.textoNormal
+
+            with(drawScope) {
+                drawRect(
+                    color = backgroundColor,
+                    topLeft = Offset(currentX, yPos),
+                    size = Size(ancho, cellHeightPx)
+                )
+                drawRect(
+                    color = Color.DarkGray,
+                    topLeft = Offset(currentX, yPos),
+                    size = Size(ancho, cellHeightPx),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = borderWidthPx)
+                )
+                this.drawIntoCanvas { canvas ->
+                    textPaint.textSize = baseFontSizePx
+                    textPaint.isFakeBoldText = isHeader || isTotalsRow
+                    textPaint.color = textColor.toArgb()
+                    // centrado horizontal y vertical (aprox.)
+                    canvas.nativeCanvas.drawText(
+                        texto,
+                        currentX + ancho / 2,
+                        yPos + cellHeightPx / 2 + baseFontSizePx / 3,
+                        textPaint
+                    )
+                }
             }
+            currentX += ancho
         }
 
-        with(drawScope) {
-            drawRect(
-                color = backgroundColor,
-                topLeft = Offset(currentX, yPos),
-                size = Size(ancho, cellHeightPx)
-            )
-            drawRect(
-                color = Color.DarkGray,
-                topLeft = Offset(currentX, yPos),
-                size = Size(ancho, cellHeightPx),
-                style = androidx.compose.ui.graphics.drawscope.Stroke(width = borderWidthPx)
-            )
-            this.drawIntoCanvas { canvas ->
-                textPaint.textSize = baseFontSizePx
-                textPaint.isFakeBoldText = isHeader || isTotalsRow
-                textPaint.color = textColor.toArgb()
-                // centrado horizontal y vertical (aprox.)
-                canvas.nativeCanvas.drawText(
-                    texto,
-                    currentX + ancho / 2,
-                    yPos + cellHeightPx / 2 + baseFontSizePx / 3,
-                    textPaint
-                )
-            }
-        }
-        currentX += ancho
     }
 }
