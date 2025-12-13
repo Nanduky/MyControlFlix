@@ -173,6 +173,7 @@ private data class TablaColors(
     val fondoPrimario: Color,
     val fondoSecundario: Color,
     val fondoFilaSeleccionada: Color,
+    val textoFilaSeleccionada: Color,
 )
 
 
@@ -248,7 +249,8 @@ fun TablaDeDocumentos(
         textoFinDeSemanaNoTrabajado = Color.Red.copy(alpha = 0.3f),
         fondoPrimario = MyTheme.colors.background,
         fondoSecundario = MyTheme.colors.secondary,
-        fondoFilaSeleccionada = MyTheme.colors.tertiary,
+        fondoFilaSeleccionada = MyTheme.colors.primary,
+        textoFilaSeleccionada = MyTheme.textOnSelection,
     )
 
     Box(
@@ -622,12 +624,13 @@ private fun dibujarFila(
                     else -> colores.fondoSecundario
                 }
                 textColor = when {
+                    isSeleccionada -> colores.textoFilaSeleccionada
                     esFinDeSemana && !esDiaDeRelleno -> colores.textoFinDeSemana
                     esDiaDeRelleno && esFinDeSemana -> colores.textoFinDeSemanaNoTrabajado
                     esDiaDeRelleno -> colores.textoCeroOTransparente
                     else -> colores.textoNormal
                 }
-                isBold = false
+                isBold = isSeleccionada
             }
 
             // Si "Inicio" (índice 2) es un fin de semana sin trabajar

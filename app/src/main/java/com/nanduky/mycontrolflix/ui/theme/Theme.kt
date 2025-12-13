@@ -50,18 +50,21 @@ private val LightColorScheme = lightColorScheme(
 
 // Primero, creamos una clase para agrupar nuestros colores.
 data class CustomColors(
-    val success: Color
+    val success: Color,
+    val textOnSelection: Color
     // Aquí podrías añadir más colores en el futuro, como `error`, `warning`, etc.
 )
 
 // Segundo, definimos los valores para el tema CLARO.
 val lightCustomColors = CustomColors(
-    success = Color(0xFF4CAF50) // Un verde estándar y visible para fondos claros.
+    success = Color(0xFF4CAF50), // Un verde estándar y visible para fondos claros.
+    textOnSelection = Color(0xFF212121)// Un gris muy oscuro, casi negro
 )
 
 // Tercero, definimos los valores para el tema OSCURO.
 val darkCustomColors = CustomColors(
-    success = Color(0xFF06F00C) // Un verde más brillante para que destaque en fondos oscuros.
+    success = Color(0xFF06F00C), // Un verde más brillante para que destaque en fondos oscuros.
+    textOnSelection = Color(0xFF06F00C)
 )
 
 // Cuarto, creamos el "transportador" (CompositionLocal) que llevará los colores por la app.
@@ -106,21 +109,21 @@ fun MyControlFlixTheme(
 // Nuestro objeto de acceso rápido
 // ---------------------------------------------------------------------------------
 object MyTheme {
-    // Atajo para los colores estándar del tema actual
     val colors: ColorScheme
         @Composable
         get() = MaterialTheme.colorScheme
 
-    // Atajo para nuestros colores personalizados del tema actual
     val customColors: CustomColors
         @Composable
         get() = LocalCustomColors.current
 
-    // Atajo extra solo para el color 'success' (opcional, pero cómodo)
     val success: Color
     @Composable
     get() = LocalCustomColors.current.success
 
+    val textOnSelection: Color
+    @Composable
+    get() = LocalCustomColors.current.textOnSelection
 
 }
 
