@@ -54,7 +54,7 @@ import java.util.Calendar
 
 @Composable
 fun DocumentScreen(
-    navController: NavController,
+//    navController: NavController,
     onBottomBarChange: (@Composable () -> Unit) -> Unit,
     documentViewModel: DocumentViewModel = hiltViewModel(),
 ) {
@@ -71,7 +71,8 @@ fun DocumentScreen(
                     onSelectAllClick = { documentViewModel.onSelectAll() },
                     onDeleteClick = { documentViewModel.onDeleteSelected() },
                     onEditClick = {
-                        val fechaAEditar = state.fechasSeleccionadas.first()
+                        val fechaAEditar =
+                            state.fechasSeleccionadas.first() // -> esta mierda no se usa nunca, igual que su gemela de DocumentViewModel
                         // navController.navigate(...)
                     },
                     onCancelClick = { documentViewModel.onCancelSelection() }
@@ -87,7 +88,7 @@ fun DocumentScreen(
         modifier = Modifier
             .fillMaxSize()
 //            .padding(bottom = 50.dp)
-            ,
+        ,
         contentAlignment = Alignment.Center
     ) {
         when {

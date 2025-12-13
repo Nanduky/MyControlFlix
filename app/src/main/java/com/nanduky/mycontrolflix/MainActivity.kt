@@ -15,6 +15,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,11 +25,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.nanduky.mycontrolflix.ui.components.MyAppTopAppBar
 import com.nanduky.mycontrolflix.ui.composables.MyModalDrawer
 import com.nanduky.mycontrolflix.ui.theme.MyControlFlixTheme
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationWrapper
+import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -65,6 +69,20 @@ class MainActivity : ComponentActivity() {
                         mutableStateOf<@Composable () -> Unit>({})
                     }
 
+                    // Obtener la entrada actual de la pila de navegación
+                    val navBackStackEntry by navController.currentBackStackEntryAsState()
+
+                    //  Este LaunchedEffect se ejecutará CADA VEZ que navBackStackEntry cambie
+                    LaunchedEffect(navBackStackEntry) {
+                        val currentRoute = try {
+                            navBackStackEntry?.toRoute<RutasDeNavigation>()
+                        } catch (_: IllegalArgumentException) { null }
+
+                        // Si la ruta actual NO ES DrawerDocument, nos aseguramos de limpiar la barra.
+                        if (currentRoute !is RutasDeNavigation.DrawerDocument) {
+                            bottomBar = {}
+                        }
+                    }
 
                     // Crea el menú lateral deslizante
                     MyModalDrawer(
