@@ -55,9 +55,16 @@ class MainActivity : ComponentActivity() {
                     val navController = rememberNavController()
                     var expandedSettings by remember { mutableStateOf(false) }
 
+                    // Variable para almacenar las acciones de la barra superior
                     var topAppBarActions by remember {
-                        mutableStateOf<@Composable RowScope.() -> Unit>({})
+                        mutableStateOf<@Composable RowScope.() -> Unit>({}) // Un Composable vacío
                     }
+
+                    // Variable para almacenar las acciones de la barra inferior
+                    var bottomBar by remember {
+                        mutableStateOf<@Composable () -> Unit>({})
+                    }
+
 
                     // Crea el menú lateral deslizante
                     MyModalDrawer(
@@ -96,7 +103,9 @@ class MainActivity : ComponentActivity() {
                                     onDismissSettings = { expandedSettings = false },
                                     actions = topAppBarActions
                                 )
-                            }
+                            },
+                            // Añade una barra inferior personalizada
+                            bottomBar =  bottomBar
                         ) { innerPadding ->
                             Box(
                                 modifier = Modifier
@@ -110,7 +119,11 @@ class MainActivity : ComponentActivity() {
                                     navController = navController,
                                     onComposing = { newActions ->
                                         topAppBarActions = newActions
-                                    })
+                                    },
+                                    onBottomBarChange = { newBottomBar ->
+                                        bottomBar = newBottomBar
+                                    }
+                                )
                             }
                         }
                     }

@@ -59,6 +59,7 @@ fun HomeScreen(
     homeViewModel: HomeViewModel = hiltViewModel(),
     navigateToOtherActivity: () -> Unit,
     navigateToSelectedDiet: (EnumDietaDetalle, adr: String) -> Unit,
+    onBottomBarChange: (@Composable () -> Unit) -> Unit
 ) {
 
     // Recoge el estado del ViewModel como un estado de Compose

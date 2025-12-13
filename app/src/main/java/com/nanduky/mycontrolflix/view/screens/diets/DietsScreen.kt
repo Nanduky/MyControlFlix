@@ -34,7 +34,10 @@ import com.nanduky.mycontrolflix.view.core.navigation.MyNavigationBarDietas
  */
 
 @Composable
-fun DietsScreen(navController: NavController) {
+fun DietsScreen(
+    navController: NavController,
+    onBottomBarChange: (@Composable () -> Unit) -> Unit
+) {
     // Obtener la instancia del ViewModel y su estado
     val dietDetailViewModel: DietDetailViewModel = hiltViewModel()
     val uiState by dietDetailViewModel.uiState.collectAsStateWithLifecycle()

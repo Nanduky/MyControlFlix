@@ -151,12 +151,49 @@ class DocumentViewModel @Inject constructor(
         updateStateAndPersist(_uiState.value.copy(zoomLevel = newZoomLevel))
     }
 
+    // Función para los dias seleccionados
     fun onDiaSeleccionado(fecha: String) {
-        val fechaActual = _uiState.value.diaSeleccionadoFecha
-        _uiState.update {
-            it.copy(diaSeleccionadoFecha = if (fechaActual == fecha) null else fecha)
+        _uiState.update { currentState ->
+            val seleccionActual = currentState.fechasSeleccionadas.toMutableList()
+            if (seleccionActual.contains(fecha)) {
+                seleccionActual.remove(fecha) // Si ya estaba, la quita
+            } else {
+                seleccionActual.add(fecha) // Si no estaba, la añade
+            }
+            currentState.copy(fechasSeleccionadas = seleccionActual)
         }
     }
+
+    /** Cancela el modo selección, limpiando la lista. */
+    fun onCancelSelection() {
+        _uiState.update { it.copy(fechasSeleccionadas = emptyList()) }
+    }
+
+    /** Selecciona o deselecciona todos los días del mes. */
+    fun onSelectAll() {
+        _uiState.update { currentState ->
+            val todasLasFechas = currentState.dias.map { it.fecha }
+            // Si ya están todas seleccionadas, deselecciona. Si no, selecciona todas.
+            val nuevasSelecciones = if (currentState.fechasSeleccionadas.size == todasLasFechas.size) {
+                emptyList()
+            } else {
+                todasLasFechas
+            }
+            currentState.copy(fechasSeleccionadas = nuevasSelecciones)
+        }
+    }
+
+    /** (FUTURO) Lógica para borrar los días seleccionados. */
+    fun onDeleteSelected() {
+        val fechasABorrar = _uiState.value.fechasSeleccionadas
+        // Aquí llamarías a un caso de uso del repositorio para borrar por fecha
+        // viewModelScope.launch { repository.deleteDiasByFecha(fechasABorrar) }
+
+        // Y después de borrar, limpias la selección
+        _uiState.update { it.copy(fechasSeleccionadas = emptyList()) }
+        // ...y probablemente deberías recargar los datos
+    }
+
 
     // =================================================================
     // LÓGICA INTERNA (Funciones Privadas)
@@ -239,7 +276,7 @@ data class DocumentState(
     val numDiasMes: Int = 0,
     val zoomLevel: Float = 1.5f,
     val totales: TotalsState = TotalsState(),
-    val diaSeleccionadoFecha: String? = null
+    val fechasSeleccionadas: List<String> = emptyList(),
 )
 
 /**
@@ -256,3 +293,6 @@ data class TotalsState(
     val totalDietas: Double = 0.0,
     val totalExtras: Double = 0.0
 )
+
+
+

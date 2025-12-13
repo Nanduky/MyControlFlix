@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavController
 import com.nanduky.mycontrolflix.ui.components.MyAppText
 import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.ui.theme.SetStatusBarColor
@@ -23,7 +24,11 @@ import com.nanduky.mycontrolflix.ui.theme.SetStatusBarColor
  */
 
 @Composable
-fun MySettingScreen(modifier: Modifier = Modifier /*navController: NavController*/) {
+fun MySettingScreen(
+    modifier: Modifier = Modifier,
+    navController: NavController,
+    onBottomBarChange: (@Composable () -> Unit) -> Unit
+) {
 
     SetStatusBarColor(color = MaterialTheme.colorScheme.secondary, darkIcons = false)
     Box(

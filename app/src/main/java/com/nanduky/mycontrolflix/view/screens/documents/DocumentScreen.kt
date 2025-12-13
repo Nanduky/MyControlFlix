@@ -40,6 +40,7 @@ import com.nanduky.mycontrolflix.ui.theme.MyTheme
 import com.nanduky.mycontrolflix.utils.dosDecimales
 import com.nanduky.mycontrolflix.utils.formatTotalMinutes
 import com.nanduky.mycontrolflix.utils.getDayOfWeekAsInt
+import com.nanduky.mycontrolflix.view.screens.documents.components.DocumentActionsBottomBar
 import java.util.Calendar
 
 /*
@@ -53,15 +54,40 @@ import java.util.Calendar
 
 @Composable
 fun DocumentScreen(
-    documentViewModel: DocumentViewModel = hiltViewModel(),
     navController: NavController,
+    onBottomBarChange: (@Composable () -> Unit) -> Unit,
+    documentViewModel: DocumentViewModel = hiltViewModel(),
 ) {
     val state by documentViewModel.uiState.collectAsStateWithLifecycle()
+    val enModoSeleccion = state.fechasSeleccionadas.isNotEmpty()
+
+    onBottomBarChange(
+        if (enModoSeleccion) {
+            // Si hay selección, devolvemos un Composable que pinta la barra.
+            {
+                DocumentActionsBottomBar(
+                    fechasSeleccionadas = state.fechasSeleccionadas,
+                    totalDias = state.numDiasMes, // Le pasamos el total de días
+                    onSelectAllClick = { documentViewModel.onSelectAll() },
+                    onDeleteClick = { documentViewModel.onDeleteSelected() },
+                    onEditClick = {
+                        val fechaAEditar = state.fechasSeleccionadas.first()
+                        // navController.navigate(...)
+                    },
+                    onCancelClick = { documentViewModel.onCancelSelection() }
+                )
+            }
+        } else {
+            // Si no hay selección, devolvemos un Composable vacío.
+            {}
+        }
+    )
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(bottom = 50.dp),
+//            .padding(bottom = 50.dp)
+            ,
         contentAlignment = Alignment.Center
     ) {
         when {
@@ -82,7 +108,7 @@ fun DocumentScreen(
                     onRowLongClick = { fecha -> // <-- La lambda ahora devuelve un String
                         documentViewModel.onDiaSeleccionado(fecha)
                     },
-                    diaSeleccionadoFecha = state.diaSeleccionadoFecha
+                    fechasSeleccionadas = state.fechasSeleccionadas
                 )
             }
 
@@ -92,6 +118,7 @@ fun DocumentScreen(
         }
     }
 }
+
 
 class TablaCanvasState(
     escalaInicial: Float = 1f,
@@ -182,7 +209,7 @@ fun TablaDeDocumentos(
     state: DocumentState,
     onZoomChanged: (Float) -> Unit,
     onRowLongClick: (fecha: String) -> Unit,
-    diaSeleccionadoFecha: String?,
+    fechasSeleccionadas: List<String>,
 ) {
     val canvasState = rememberTablaCanvasState(escalaInicial = state.zoomLevel)
     val density = LocalDensity.current
@@ -352,7 +379,7 @@ fun TablaDeDocumentos(
                         borderWidthPx = borderWidthPx,
                         colores = tablaColors,
                         totalsPaddingTopPx = totalsPaddingTopPx,
-                        isSeleccionada = (dia.fecha == diaSeleccionadoFecha)
+                        isSeleccionada = (dia.fecha in fechasSeleccionadas)
 
                     )
                 }

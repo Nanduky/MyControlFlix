@@ -41,7 +41,8 @@ import com.nanduky.mycontrolflix.ui.theme.MyTheme
 @Composable
 fun SelectedDietScreen(
     navController: NavController,
-    dietList: List<String>
+    dietList: List<String>,
+    onBottomBarChange: (@Composable () -> Unit) -> Unit
 ) {
 
 

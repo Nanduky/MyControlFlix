@@ -53,7 +53,8 @@ import com.nanduky.mycontrolflix.view.screens.settings.MySettingScreen
 @Composable
 fun NavigationWrapper(
     navController: NavHostController,
-    onComposing: (@Composable RowScope.() -> Unit) -> Unit
+    onComposing: (@Composable RowScope.() -> Unit) -> Unit,
+    onBottomBarChange: (@Composable () -> Unit) -> Unit,
 ) {
     // Crea el NavHost que contendrá todas las vistas. Al abrir la app se mostrará la pantalla Home
     NavHost(navController = navController, startDestination = Home) {
@@ -83,6 +84,7 @@ fun NavigationWrapper(
             HomeScreen(
                 homeViewModel = homeViewModel,
                 navigateToOtherActivity = { navController.navigate(OtherActivity) },
+                onBottomBarChange = onBottomBarChange,
                 navigateToSelectedDiet = { enumDietaDetalle, adrValue ->
                     val esAdrActivado = (adrValue == EnumADRStatus.SI.name)
 
@@ -141,7 +143,7 @@ fun NavigationWrapper(
          * Ruta para la pantalla de "Otras Actividades".
          */
         composable<OtherActivity> {
-            OthersActivityScreen(navController = navController)
+            OthersActivityScreen(navController = navController, onBottomBarChange = onBottomBarChange)
         }
 
         /**
@@ -149,21 +151,21 @@ fun NavigationWrapper(
          */
         composable<DrawerDocument> { navBackStackEntry ->
             onComposing { MyAppIconHome(navController = navController) }
-            DocumentScreen(navController = navController)
+            DocumentScreen(navController = navController, onBottomBarChange = onBottomBarChange)
         }
 
         /**
          * Ruta para la pantalla de archivo.
          */
         composable<DrawerArchive> {
-            ArchiveScreen(navController = navController)
+            ArchiveScreen(navController = navController, onBottomBarChange = onBottomBarChange)
         }
 
         /**
          * Ruta para la pantalla de "Ajustes".
          */
         composable<SettingsObj> {
-            MySettingScreen()
+            MySettingScreen( navController = navController,onBottomBarChange = onBottomBarChange)
         }
 
         /**
@@ -174,6 +176,7 @@ fun NavigationWrapper(
             // Se utiliza un ViewModelFactory para poder instanciar el ViewModel sin parámetros.
             val aniosViewModel: DietsAniosViewModel = hiltViewModel()
             DietasAniosList(
+                onBottomBarChange = onBottomBarChange,
                 dietsAniosViewModel = aniosViewModel,
                 navController = navController,
                 onClickAnio = { anio ->
@@ -189,7 +192,7 @@ fun NavigationWrapper(
          */
         composable<Diets> { navBackStackEntry ->
             onComposing {  }
-            DietsScreen(navController = navController)
+            DietsScreen(navController = navController, onBottomBarChange = onBottomBarChange)
         }
 
         /**
@@ -200,7 +203,8 @@ fun NavigationWrapper(
 
             SelectedDietScreen(
                 navController = navController,
-                dietList = ruta.dietNames
+                dietList = ruta.dietNames,
+                onBottomBarChange = onBottomBarChange
             )
         }
     }

@@ -38,7 +38,8 @@ import com.nanduky.mycontrolflix.ui.theme.Dimens
 fun DietasAniosList(
     dietsAniosViewModel: DietsAniosViewModel = hiltViewModel(),
     navController: NavController,
-    onClickAnio: (Int) -> Unit
+    onClickAnio: (Int) -> Unit,
+    onBottomBarChange: (@Composable () -> Unit) -> Unit
 ) {
 
     // Acceder al viewModel

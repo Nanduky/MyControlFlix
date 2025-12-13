@@ -20,7 +20,10 @@ import com.nanduky.mycontrolflix.ui.components.MyAppText
  */
 
 @Composable
-fun ArchiveScreen(modifier: Modifier = Modifier, navController: NavController) {
+fun ArchiveScreen(
+    modifier: Modifier = Modifier,
+    onBottomBarChange: (@Composable () -> Unit) -> Unit,
+    navController: NavController) {
     Box(
         modifier
             .fillMaxSize()
