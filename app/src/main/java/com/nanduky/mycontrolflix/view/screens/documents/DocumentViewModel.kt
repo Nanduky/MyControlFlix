@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.nanduky.mycontrolflix.data.datastore.UserPreferencesRepository
 import com.nanduky.mycontrolflix.data.local.model.DiaEntity
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseGetLastMonthData
+import com.nanduky.mycontrolflix.utils.getDayOfWeekAsInt
 import com.nanduky.mycontrolflix.utils.toDayOfWeekName
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -77,9 +79,9 @@ class DocumentViewModel @Inject constructor(
                         )
                     }
                     else -> {
-                        val listaCompleta = generateFullMonthList(diasFromDb)
+                        val listaCompletaSinExtras = generateFullMonthList(diasFromDb)
                         // Si el proceso de rellenar el mes falla, lo tratamos como error
-                        if (listaCompleta.isEmpty()) {
+                        if (listaCompletaSinExtras.isEmpty()) {
                             _uiState.value.copy(
                                 isLoading = false,
                                 isError = true, // Error en la generación de la lista
@@ -88,24 +90,43 @@ class DocumentViewModel @Inject constructor(
                             )
                         } else {
 
+                            // Para calcular los extras
+                            val listaCompletaConExtras = listaCompletaSinExtras.map { dia ->
+                                // Comprobar si es fin de semana
+                                val esFinDeSemana =
+                                    dia.fecha.getDayOfWeekAsInt().let { it == Calendar.SATURDAY || it == Calendar.SUNDAY }
+
+                                if(esFinDeSemana && dia.totalMinutos > 0){
+                                    val nuevosExtras = when {
+                                        dia.totalMinutos <= 240 -> 50.0 // Hasta 4 horas, 50€
+                                        else -> 100.0 // Más de 4 horas, 100€
+                                    }
+                                    // Se retorna una copia del dia con los extras calculados
+                                    dia.copy(extras = nuevosExtras)
+                                } else {
+                                    // Si no es un fin de semana con horas, devolvemos el día tal cual
+                                    dia
+                                }
+                            }
+
                             // Guardar los totales
                             val totalesCalculados = TotalsState(
-                                totalHoras = listaCompleta.sumOf { it.totalMinutos.toLong() },
-                                totalDiasAdr = listaCompleta.count { it.esAdr },
-                                totalDesayuno = listaCompleta.sumOf { it.desayuno },
-                                totalComida = listaCompleta.sumOf { it.comida },
-                                totalCena = listaCompleta.sumOf { it.cena },
-                                totalDormir = listaCompleta.sumOf { it.dormir },
-                                totalDietas = listaCompleta.sumOf { it.totalDietas },
-                                totalExtras = listaCompleta.sumOf { it.extras }
+                                totalHoras = listaCompletaConExtras.sumOf { it.totalMinutos.toLong() },
+                                totalDiasAdr = listaCompletaConExtras.count { it.esAdr },
+                                totalDesayuno = listaCompletaConExtras.sumOf { it.desayuno },
+                                totalComida = listaCompletaConExtras.sumOf { it.comida },
+                                totalCena = listaCompletaConExtras.sumOf { it.cena },
+                                totalDormir = listaCompletaConExtras.sumOf { it.dormir },
+                                totalDietas = listaCompletaConExtras.sumOf { it.totalDietas },
+                                totalExtras = listaCompletaConExtras.sumOf { it.extras }
                             )
 
                             _uiState.value.copy(
                                 isLoading = false,
                                 isError = false,
                                 hasData = true,
-                                dias = listaCompleta,
-                                numDiasMes = listaCompleta.size,
+                                dias = listaCompletaConExtras,
+                                numDiasMes = listaCompletaConExtras.size,
                                 zoomLevel = savedZoom,
                                 totales = totalesCalculados
                             )
@@ -128,6 +149,13 @@ class DocumentViewModel @Inject constructor(
      */
     fun onZoomChanged(newZoomLevel: Float) {
         updateStateAndPersist(_uiState.value.copy(zoomLevel = newZoomLevel))
+    }
+
+    fun onDiaSeleccionado(fecha: String) {
+        val fechaActual = _uiState.value.diaSeleccionadoFecha
+        _uiState.update {
+            it.copy(diaSeleccionadoFecha = if (fechaActual == fecha) null else fecha)
+        }
     }
 
     // =================================================================
@@ -189,19 +217,6 @@ class DocumentViewModel @Inject constructor(
             userPreferencesRepository.saveDocumentState(newState)
         }
     }
-
-//    // --- Funciones auxiliares para gestionar el estado ---
-//    private fun setLoadingState() { // <-- Value of parameter 'isLoading' is always 'true'
-//        _uiState.value = _uiState.value.copy(isLoading = true)
-//    }
-//
-//    private fun handleErrorState() {
-//        _uiState.value = _uiState.value.copy(isLoading = false, isError = true, hasData = false)
-//    }
-//
-//    private fun setNoDataState() {
-//        _uiState.value = _uiState.value.copy(isLoading = false, isError = false, hasData = false)
-//    }
 }
 
 /**
@@ -223,7 +238,8 @@ data class DocumentState(
     val hasData: Boolean = true,
     val numDiasMes: Int = 0,
     val zoomLevel: Float = 1.5f,
-    val totales: TotalsState = TotalsState()
+    val totales: TotalsState = TotalsState(),
+    val diaSeleccionadoFecha: String? = null
 )
 
 /**
