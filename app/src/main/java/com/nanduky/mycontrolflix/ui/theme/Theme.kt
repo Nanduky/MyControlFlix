@@ -44,7 +44,7 @@ private val LightColorScheme = lightColorScheme(
     )
 
 // ---------------------------------------------------------------------------------
-// Definición de nuestros colores personalizados (ESTO ES LO QUE FALTABA)
+// Definición de nuestros colores personalizados
 // ---------------------------------------------------------------------------------
 
 
