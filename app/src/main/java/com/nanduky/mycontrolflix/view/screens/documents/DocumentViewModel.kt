@@ -5,11 +5,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nanduky.mycontrolflix.data.datastore.UserPreferencesRepository
 import com.nanduky.mycontrolflix.data.local.model.DiaEntity
+import com.nanduky.mycontrolflix.domain.usecase.UseCaseDeleteDays
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseGetLastMonthData
 import com.nanduky.mycontrolflix.utils.getDayOfWeekAsInt
 import com.nanduky.mycontrolflix.utils.toDayOfWeekName
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,12 +41,18 @@ import javax.inject.Inject
 @HiltViewModel
 class DocumentViewModel @Inject constructor(
     private val useCaseGetLastMonthData: UseCaseGetLastMonthData,
+    private val useCaseDeleteDays: UseCaseDeleteDays,
     private val userPreferencesRepository: UserPreferencesRepository,
 ) : ViewModel() {
 
     // --- ESTADO ---
     private val _uiState = MutableStateFlow(DocumentState())
     val uiState: StateFlow<DocumentState> = _uiState.asStateFlow()
+
+    // -- Variables para la lógica Undo ---
+    private var diasBorradosTemporalmente: List<DiaEntity> = emptyList()
+    private var deleteJob: Job? = null
+
 
     init {
         viewModelScope.launch {
@@ -185,13 +194,63 @@ class DocumentViewModel @Inject constructor(
 
     /** (FUTURO) Lógica para borrar los días seleccionados. */
     fun onDeleteSelected() {
-        val fechasABorrar = _uiState.value.fechasSeleccionadas
-        // Aquí llamarías a un caso de uso del repositorio para borrar por fecha
-        // viewModelScope.launch { repository.deleteDiasByFecha(fechasABorrar) }
+        val currentState = _uiState.value
+        val fechasABorrar = currentState.fechasSeleccionadas
+        if(fechasABorrar.isEmpty()) return
 
-        // Y después de borrar, limpias la selección
-        _uiState.update { it.copy(fechasSeleccionadas = emptyList()) }
-        // ...y probablemente deberías recargar los datos
+        // Guardar una copia de los días a borrar
+        diasBorradosTemporalmente = currentState.dias.filter { it.fecha in fechasABorrar }
+
+        // Actualizar la UI optimisticamente
+        val diasQueQuedan = currentState.dias.filter { it.fecha !in fechasABorrar }
+        _uiState.update {
+            it.copy(
+                dias = diasQueQuedan, // Mostrar la lista sin los días borrados
+                fechasSeleccionadas = emptyList(), // Limpiar la selección
+                // Mostrar el snackbar
+                        showUndoDeleteSnackbar = true,
+                undoMessage = "Se han borrado ${diasBorradosTemporalmente.size} días."
+            )
+        }
+
+        // Lanzar corrutina con delay para el borrado definitivo
+        deleteJob?.cancel() // Cancela el borrado
+        deleteJob = viewModelScope.launch( Dispatchers.IO){
+            delay(3000)
+
+            // Si no se cancela, ejecutamos el borrado definitivo
+            useCaseDeleteDays(fechasABorrar)
+        }
+    }
+    /**
+     * Cancela el borrado y restaura los días en la UI.
+     */
+    fun onUndoDelete() {
+        // Cancelar el Job de borrado definitivo
+        deleteJob?.cancel()
+
+        // Restaurar los días en la UI
+        val diasActuales = _uiState.value.dias.toMutableList()
+        diasActuales.addAll(diasBorradosTemporalmente)
+        // Volver a ordenar la lista por fecha para que no aparezcan al final
+        diasActuales.sortBy { it.fecha.substring(0, 2).toInt() }
+
+        _uiState.update {
+            it.copy(
+                dias = diasActuales,
+                // Ocultamos el snackbar
+                showUndoDeleteSnackbar = false
+            )
+        }
+        // Limpiar la copia temporal
+        diasBorradosTemporalmente = emptyList()
+    }
+
+    /**
+     * Ocultar el snackbar después de que se haya mostrado
+     */
+    fun onSnackbarShown(){
+        _uiState.update { it.copy(showUndoDeleteSnackbar = false, undoMessage = "") }
     }
 
 
@@ -277,6 +336,8 @@ data class DocumentState(
     val zoomLevel: Float = 1.5f,
     val totales: TotalsState = TotalsState(),
     val fechasSeleccionadas: List<String> = emptyList(),
+    val showUndoDeleteSnackbar: Boolean = false,
+    val undoMessage: String = "",
 )
 
 /**

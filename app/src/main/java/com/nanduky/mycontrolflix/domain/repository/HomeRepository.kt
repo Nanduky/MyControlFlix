@@ -29,6 +29,10 @@ interface HomeRepository {
     /** Obtiene un único día basado en su fecha para comprobar si un registro ya existe. */
     suspend fun getDiaByFecha(fecha: String): DiaEntity?
 
+    /** Borra días de la base de datos basándose en una lista de fechas. */
+    suspend fun deleteDaysByDates(fechas: List<String>)
+
+
 
     // Aquí, en el futuro, añadiremos más funciones, como:
     // suspend fun getDiaByFecha(fecha: String): DiaEntity? // para obtener el total de día que tiene el mes

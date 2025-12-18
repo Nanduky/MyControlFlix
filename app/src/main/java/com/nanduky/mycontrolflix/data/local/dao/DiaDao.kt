@@ -41,4 +41,13 @@ interface DiaDao {
     /** Comprueba si un día existe en la base de datos. */
     @Query("SELECT * FROM tabla_mensual WHERE fecha = :fecha LIMIT 1")
     suspend fun getDiaByFecha(fecha: String): DiaEntity?
+
+    /**
+     * Borra días de la base de datos basándose en una lista de fechas.
+     * @param fechas La lista de fechas (PKs) a borrar.
+     */
+    @Query("DELETE FROM tabla_mensual WHERE fecha IN (:fechas)")
+    suspend fun deleteDiasByFechas(fechas: List<String>)
 }
+
+
