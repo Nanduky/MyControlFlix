@@ -195,7 +195,6 @@ fun MyModalDrawer(
                             .fillMaxWidth()
                             .background(myColors.secondary)
                     ) {
-                        val msgNoFound = stringResource(R.string.no_data_found_placeholder)
                         DrawerContent(selectedIndex) { selectedItem ->
                             selectedIndex = DefaultDrawerItems.mainMenuItems.indexOf(selectedItem)
                             scope.launch { drawerState.close() }

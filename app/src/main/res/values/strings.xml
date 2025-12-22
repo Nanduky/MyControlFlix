@@ -109,7 +109,6 @@
     <string name="modal_drawer_flix">Flix</string>
     <string name="modal_drawer_control_horario">Control horario y dietas</string>
     <string name="modal_drawer_trabajadores_flix">Trabajadores de Transportes Flix</string>
-    <string name="no_data_found_placeholder">¡UPS! no se encontraron datos</string>
 
     // MyToasts.kt
     <string name="home_view_model_press_again_to_exit">Presiona de nuevo para salir</string>
