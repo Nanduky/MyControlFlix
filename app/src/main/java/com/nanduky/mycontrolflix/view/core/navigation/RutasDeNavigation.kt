@@ -18,29 +18,19 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 sealed interface RutasDeNavigation {
-
+    /**
+     * Ruta para la pantalla principal (Home).
+     * @param dateToEdit La fecha del día a editar (ej: "25/12/2025").
+     *                   Es opcional (nullable) para cuando se crea un día nuevo.
+     */
     @Serializable
-    data object Home : RutasDeNavigation
+    data class Home(val dateToEdit: String? = null) : RutasDeNavigation
 
     @Serializable
     data object OtherActivity : RutasDeNavigation
 
     @Serializable
-    data class DrawerDocument(
-        val date: String,
-        val adr: String,
-        val startHour: Int,
-        val startMinute: Int,
-        val endHour: Int,
-        val endMinute: Int,
-        val totalMinutes: Long,
-        val desayuno: Double,
-        val comida: Double,
-        val cena: Double,
-        val dormir: Double,
-        val totalDietas: Double,
-
-        ) : RutasDeNavigation
+    data object DrawerDocument : RutasDeNavigation
 
     @Serializable
     data object DrawerArchive : RutasDeNavigation

@@ -200,21 +200,9 @@ fun MyModalDrawer(
                             selectedIndex = DefaultDrawerItems.mainMenuItems.indexOf(selectedItem)
                             scope.launch { drawerState.close() }
                             val routeObject = when (selectedItem.route) {
-                                DefaultDrawerItems.ROUTE_HOME -> RutasDeNavigation.Home
-                                DefaultDrawerItems.ROUTE_DOCUMENT -> RutasDeNavigation.DrawerDocument(
-                                    date = msgNoFound,
-                                    adr = "",
-                                    startHour = -1,
-                                    startMinute = -1,
-                                    endHour = -1,
-                                    endMinute = -1,
-                                    totalMinutes= -1,
-                                    desayuno =  0.0,
-                                    comida =  0.0,
-                                    cena =  0.0,
-                                    dormir =  0.0,
-                                    totalDietas =  0.0
-                                )
+                                DefaultDrawerItems.ROUTE_HOME -> RutasDeNavigation.Home()
+                                DefaultDrawerItems.ROUTE_DOCUMENT -> RutasDeNavigation.DrawerDocument
+
 
                                 DefaultDrawerItems.ROUTE_ARCHIVE -> RutasDeNavigation.DrawerArchive
                                 DefaultDrawerItems.ROUTE_DIETS -> RutasDeNavigation.DrawerDietsAnios

@@ -57,11 +57,19 @@ fun NavigationWrapper(
     onBottomBarChange: (@Composable () -> Unit) -> Unit,
 ) {
     // Crea el NavHost que contendrá todas las vistas. Al abrir la app se mostrará la pantalla Home
-    NavHost(navController = navController, startDestination = Home) {
+    NavHost(navController = navController, startDestination = Home()) {
 
         composable<Home> { navBackStackEntry ->
             onComposing {} // Esto "limpia" o "resetea" las acciones de la TopAppBar.
             val homeViewModel: HomeViewModel = hiltViewModel()
+
+            val ruta = navBackStackEntry.toRoute<Home>()
+            LaunchedEffect(ruta.dateToEdit) {
+                // Si dateToEdit no es null, se lo pasamos al viewModel
+                ruta.dateToEdit?.let{ fecha ->
+                    homeViewModel.loadDayToEdit(fecha)
+                }
+            }
 
             // Escuchar si llega un resultado
             LaunchedEffect(Unit) {

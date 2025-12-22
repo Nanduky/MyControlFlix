@@ -75,7 +75,7 @@ fun MyNavigationBarDietas(navController: NavController) {
             iconResId = R.drawable.ic_close
         ),
         NavItem(
-            route = Home,
+            route = Home(),
             labelResId = R.string.navigation_bar_go_to_home,
             iconResId = R.drawable.ic_home
         )
@@ -88,10 +88,10 @@ fun MyNavigationBarDietas(navController: NavController) {
         onItemClick = { clickedItem ->
             // Si se pulsa Home
             when (clickedItem.route) {
-                Home -> {
-                    navController.navigate(Home) {
+                is Home -> {
+                    navController.navigate(Home()) {
                         // Limpia TODA la pila hasta la pantalla de inicio y pon Home como nueva raíz.
-                        popUpTo(Home) {
+                        popUpTo(navController.graph.startDestinationId) {
                             inclusive = false
                         }
                         launchSingleTop = true
@@ -155,7 +155,7 @@ fun RowScope.ControlFlixItem(
 @Composable
 private fun MyNavigationBarDietasOtroPreview() {
     val previewItems = listOf(
-        NavItem(Home, R.string.navigation_bar_go_to_home, R.drawable.ic_home),
+        NavItem(Home(), R.string.navigation_bar_go_to_home, R.drawable.ic_home),
         NavItem(DrawerDietsAnios, R.string.navigation_bar_go_back, R.drawable.ic_close)
     )
 

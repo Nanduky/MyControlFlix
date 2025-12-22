@@ -245,7 +245,6 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-
     // --- Eventos del DatePicker ---
     // Función para seleccionar la fecha de Hoy
     fun onTodaySelected() {
@@ -260,7 +259,7 @@ class HomeViewModel @Inject constructor(
         validateForm()
     }
 
-    // Función para seleccionar otra ficha
+    // Función para seleccionar otra fecha
     fun onOtherDaySelected(day: Int, month: Int, year: Int) {
         val formattedDate = String.format(
             Locale.ROOT, "%02d/%02d/%d", day, month, year
@@ -269,34 +268,10 @@ class HomeViewModel @Inject constructor(
         validateForm()
     }
 
+
     // --- Eventos de las Dietas ---
     fun setDietTypeToUpdate(dietType: EnumDietaDetalle) {
         dietTypeToUpdate = dietType
-    }
-
-    // --- Eventos de Navegación y Sistema ---
-    // Función pàra controlar si se pulsa dos veces el botón "Atrás" para salir de la app
-    fun onNavigateBackAttempt() {
-        val currentTime = System.currentTimeMillis()
-        if (currentTime - lastBackPressTime < doubleBackPressExitDelay) {
-            viewModelScope.launch {
-                _eventChannel.send(HomeViewEvent.ExitApp)
-            }
-            lastBackPressTime = 0L
-        } else {
-            lastBackPressTime = currentTime
-            requestShowSnackBar(application.getString(R.string.home_view_model_press_again_to_exit))
-        }
-    }
-
-    // --- Función para solicitar mostrar un SnackBar ---
-    fun requestShowSnackBar(
-        message: String,
-        duration: SnackbarDuration = SnackbarDuration.Short
-    ) {
-        viewModelScope.launch {
-            _eventChannel.send(HomeViewEvent.ShowSnackbar(message, duration))
-        }
     }
 
     fun onDietResultReturned(selectedDietName: String) {
@@ -348,6 +323,79 @@ class HomeViewModel @Inject constructor(
             dietTypeToUpdate = null
         }
     }
+    // --- Eventos de Navegación y Edición ---
+    /**
+     * Carga los datos de un día existente en el formulario para su edición.
+     * Se llama desde el NavigationWrapper cuando se navega a Home con un `dateToEdit`.
+     * @param fecha La fecha del día a cargar (ej: "22/12/2025").
+     */
+    fun loadDayToEdit(fecha: String) {
+        viewModelScope.launch {
+            val diaAEditar = homeRepository.getDiaByFecha(fecha)
+
+            if(diaAEditar != null){
+                val horaInicio = if (diaAEditar.horaInicio.isNotBlank()){
+                    TimeSelected(
+                        hour = diaAEditar.horaInicio.substring(0,2).toInt(),
+                        minute = diaAEditar.horaInicio.substring(3,5).toInt()
+                    )
+                } else null
+
+                val horaFinal = if (diaAEditar.horaFinal.isNotBlank()) {
+                    TimeSelected(
+                        hour = diaAEditar.horaFinal.substring(0, 2).toInt(),
+                        minute = diaAEditar.horaFinal.substring(3, 5).toInt()
+                    )
+                } else null
+
+                // Creamos un nuevo estado basado en el día cargado
+                val newState = _uiState.value.copy(
+                    selectedDate = diaAEditar.fecha,
+                    startTime = horaInicio,
+                    endTime = horaFinal,
+                    selectedADR = if (diaAEditar.esAdr) EnumADRStatus.SI else EnumADRStatus.NO,
+                    // Los valores de las dietas se cargan directamente
+                    desayuno = diaAEditar.desayuno,
+                    comida = diaAEditar.comida,
+                    cena = diaAEditar.cena,
+                    dormir = diaAEditar.dormir,
+                    extras = diaAEditar.extras
+                )
+                updateStateAndPersist(newState)
+                // Una vez cargado, recalculamos los precios y validamos e formulario
+                recalculateAllDietPrices(stateToCalculate = newState)
+                validateForm()
+            } else {
+                requestShowSnackBar("Error: No se encontró el día a editar.")
+            }
+        }
+    }
+
+    // --- Eventos de Navegación y Sistema ---
+    // Función pàra controlar si se pulsa dos veces el botón "Atrás" para salir de la app
+    fun onNavigateBackAttempt() {
+        val currentTime = System.currentTimeMillis()
+        if (currentTime - lastBackPressTime < doubleBackPressExitDelay) {
+            viewModelScope.launch {
+                _eventChannel.send(HomeViewEvent.ExitApp)
+            }
+            lastBackPressTime = 0L
+        } else {
+            lastBackPressTime = currentTime
+            requestShowSnackBar(application.getString(R.string.home_view_model_press_again_to_exit))
+        }
+    }
+
+    // --- Eventos de UI (Snackbars, etc.) ---
+    fun requestShowSnackBar(
+        message: String,
+        duration: SnackbarDuration = SnackbarDuration.Short
+    ) {
+        viewModelScope.launch {
+            _eventChannel.send(HomeViewEvent.ShowSnackbar(message, duration))
+        }
+    }
+
 
     // =================================================================
     // LÓGICA INTERNA (Funciones Privadas)
