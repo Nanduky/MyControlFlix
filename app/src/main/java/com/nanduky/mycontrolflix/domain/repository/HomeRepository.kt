@@ -32,6 +32,8 @@ interface HomeRepository {
     /** Borra días de la base de datos basándose en una lista de fechas. */
     suspend fun deleteDaysByDates(fechas: List<String>)
 
+    /** Resetea los datos de una lista de días. */
+    suspend fun resetDaysByDates(fechas: List<String>)
 
 
     // Aquí, en el futuro, añadiremos más funciones, como:

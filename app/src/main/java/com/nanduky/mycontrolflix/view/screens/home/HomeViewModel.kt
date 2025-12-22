@@ -191,7 +191,7 @@ class HomeViewModel @Inject constructor(
 
         viewModelScope.launch {
             val diaExistente = homeRepository.getDiaByFecha(diaEntity.fecha)
-            if (diaExistente != null) {
+            if (diaExistente != null && diaExistente.totalMinutos > 0) {
                 // Si existe, actualizamos el estado para que la UI muestre el diálogo
                 updateStateAndPersist(currentState.copy(diaDuplicadoParaConfirmar = diaEntity))
             } else {

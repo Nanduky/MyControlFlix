@@ -5,8 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nanduky.mycontrolflix.data.datastore.UserPreferencesRepository
 import com.nanduky.mycontrolflix.data.local.model.DiaEntity
-import com.nanduky.mycontrolflix.domain.usecase.UseCaseDeleteDays
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseGetLastMonthData
+import com.nanduky.mycontrolflix.domain.usecase.UseCaseResetDays
 import com.nanduky.mycontrolflix.utils.getDayOfWeekAsInt
 import com.nanduky.mycontrolflix.utils.toDayOfWeekName
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -41,7 +41,7 @@ import javax.inject.Inject
 @HiltViewModel
 class DocumentViewModel @Inject constructor(
     private val useCaseGetLastMonthData: UseCaseGetLastMonthData,
-    private val useCaseDeleteDays: UseCaseDeleteDays,
+    private val useCaseResetDays: UseCaseResetDays,
     private val userPreferencesRepository: UserPreferencesRepository,
 ) : ViewModel() {
 
@@ -50,8 +50,8 @@ class DocumentViewModel @Inject constructor(
     val uiState: StateFlow<DocumentState> = _uiState.asStateFlow()
 
     // -- Variables para la lógica Undo ---
-    private var diasBorradosTemporalmente: List<DiaEntity> = emptyList()
-    private var deleteJob: Job? = null
+    private var diasResetsTemporalmente: List<DiaEntity> = emptyList()
+    private var resetJob: Job? = null
 
 
     init {
@@ -62,11 +62,15 @@ class DocumentViewModel @Inject constructor(
             val finalState = withContext(Dispatchers.IO) {
                 val savedZoom = try {
                     userPreferencesRepository.documentState.first().zoomLevel
-                } catch (_: Exception) { 1.5f }
+                } catch (_: Exception) {
+                    1.5f
+                }
 
                 val diasFromDb = try {
                     useCaseGetLastMonthData().first()
-                } catch (_: Exception) { null }
+                } catch (_: Exception) {
+                    null
+                }
 
                 // Procesamiento de datos USANDO .copy()
                 when {
@@ -79,6 +83,7 @@ class DocumentViewModel @Inject constructor(
                             zoomLevel = savedZoom
                         )
                     }
+
                     diasFromDb.isEmpty() -> {
                         _uiState.value.copy(
                             isLoading = false,
@@ -87,6 +92,7 @@ class DocumentViewModel @Inject constructor(
                             zoomLevel = savedZoom
                         )
                     }
+
                     else -> {
                         val listaCompletaSinExtras = generateFullMonthList(diasFromDb)
                         // Si el proceso de rellenar el mes falla, lo tratamos como error
@@ -103,9 +109,10 @@ class DocumentViewModel @Inject constructor(
                             val listaCompletaConExtras = listaCompletaSinExtras.map { dia ->
                                 // Comprobar si es fin de semana
                                 val esFinDeSemana =
-                                    dia.fecha.getDayOfWeekAsInt().let { it == Calendar.SATURDAY || it == Calendar.SUNDAY }
+                                    dia.fecha.getDayOfWeekAsInt()
+                                        .let { it == Calendar.SATURDAY || it == Calendar.SUNDAY }
 
-                                if(esFinDeSemana && dia.totalMinutos > 0){
+                                if (esFinDeSemana && dia.totalMinutos > 0) {
                                     val nuevosExtras = when {
                                         dia.totalMinutos <= 240 -> 50.0 // Hasta 4 horas, 50€
                                         else -> 100.0 // Más de 4 horas, 100€
@@ -183,78 +190,131 @@ class DocumentViewModel @Inject constructor(
         _uiState.update { currentState ->
             val todasLasFechas = currentState.dias.map { it.fecha }
             // Si ya están todas seleccionadas, deselecciona. Si no, selecciona todas.
-            val nuevasSelecciones = if (currentState.fechasSeleccionadas.size == todasLasFechas.size) {
-                emptyList()
-            } else {
-                todasLasFechas
-            }
+            val nuevasSelecciones =
+                if (currentState.fechasSeleccionadas.size == todasLasFechas.size) {
+                    emptyList()
+                } else {
+                    todasLasFechas
+                }
             currentState.copy(fechasSeleccionadas = nuevasSelecciones)
         }
     }
 
-    /** (FUTURO) Lógica para borrar los días seleccionados. */
+    /**
+     * Resetea los datos de los días seleccionados con opción a deshacer.
+     */
     fun onDeleteSelected() {
         val currentState = _uiState.value
-        val fechasABorrar = currentState.fechasSeleccionadas
-        if(fechasABorrar.isEmpty()) return
+        val fechasAResetear = currentState.fechasSeleccionadas
+        if (fechasAResetear.isEmpty()) return
 
         // Guardar una copia de los días a borrar
-        diasBorradosTemporalmente = currentState.dias.filter { it.fecha in fechasABorrar }
+        diasResetsTemporalmente = currentState.dias.filter { it.fecha in fechasAResetear }
 
-        // Actualizar la UI optimisticamente
-        val diasQueQuedan = currentState.dias.filter { it.fecha !in fechasABorrar }
-        _uiState.update {
+        // Resetear los días seleccionados
+        val diasActualizados = currentState.dias.map { dia ->
+            if (dia.fecha in fechasAResetear) {
+                // Si está en la lista, se resetea
+                dia.copy(
+                    esAdr = false,
+                    horaInicio = "",
+                    horaFinal = "",
+                    totalMinutos = 0,
+                    totalDietas = 0.0,
+                    desayuno = 0.0,
+                    comida = 0.0,
+                    cena = 0.0,
+                    dormir = 0.0,
+                    extras = 0.0
+                )
+            } else {
+                // si no, se devuelve tal cual
+                dia
+            }
+        }
+
+        // Recalcular los totales con la nueva lista reseteada
+        val nuevosTotales = TotalsState(
+            totalHoras = diasActualizados.sumOf { it.totalMinutos.toLong() },
+            totalDiasAdr = diasActualizados.count { it.esAdr },
+            totalDesayuno = diasActualizados.sumOf { it.desayuno },
+            totalComida = diasActualizados.sumOf { it.comida },
+            totalCena = diasActualizados.sumOf { it.cena },
+            totalDormir = diasActualizados.sumOf { it.dormir },
+            totalDietas = diasActualizados.sumOf { it.totalDietas },
+            totalExtras = diasActualizados.sumOf { it.extras }
+        )
+
+        // Actualizar el estado de la UI
+        _uiState.update{
             it.copy(
-                dias = diasQueQuedan, // Mostrar la lista sin los días borrados
-                fechasSeleccionadas = emptyList(), // Limpiar la selección
-                // Mostrar el snackbar
-                        showUndoDeleteSnackbar = true,
-                undoMessage = "Se han borrado ${diasBorradosTemporalmente.size} días."
+                dias = diasActualizados,
+                totales = nuevosTotales,
+                fechasSeleccionadas = emptyList(),
+                showUndoDeleteSnackbar = true,
+                undoMessage = "Se han borrado ${diasResetsTemporalmente.size} días."
             )
         }
 
+
         // Lanzar corrutina con delay para el borrado definitivo
-        deleteJob?.cancel() // Cancela el borrado
-        deleteJob = viewModelScope.launch( Dispatchers.IO){
+        resetJob?.cancel() // Cancela el borrado
+        resetJob = viewModelScope.launch(Dispatchers.IO) {
             delay(3000)
 
             // Si no se cancela, ejecutamos el borrado definitivo
-            useCaseDeleteDays(fechasABorrar)
+            useCaseResetDays(fechasAResetear)
         }
     }
+
     /**
      * Cancela el borrado y restaura los días en la UI.
      */
     fun onUndoDelete() {
         // Cancelar el Job de borrado definitivo
-        deleteJob?.cancel()
+        resetJob?.cancel()
 
         // Restaurar los días en la UI
-        val diasActuales = _uiState.value.dias.toMutableList()
-        diasActuales.addAll(diasBorradosTemporalmente)
-        // Volver a ordenar la lista por fecha para que no aparezcan al final
-        diasActuales.sortBy { it.fecha.substring(0, 2).toInt() }
+        val diasRestaurados = _uiState.value.dias.map{diaActual ->
+            diasResetsTemporalmente.find { it.fecha == diaActual.fecha } ?: diaActual
 
+        }
+
+        // Recalcular los totales con la nueva lista restaurada
+        val totalesRestaurados = TotalsState(
+            totalHoras = diasRestaurados.sumOf { it.totalMinutos.toLong() },
+            totalDiasAdr = diasRestaurados.count { it.esAdr },
+            totalDesayuno = diasRestaurados.sumOf { it.desayuno },
+            totalComida = diasRestaurados.sumOf { it.comida },
+            totalCena = diasRestaurados.sumOf { it.cena },
+            totalDormir = diasRestaurados.sumOf { it.dormir },
+            totalDietas = diasRestaurados.sumOf { it.totalDietas },
+            totalExtras = diasRestaurados.sumOf { it.extras }
+        )
+
+        // Actualizar el estado de la UI
         _uiState.update {
             it.copy(
-                dias = diasActuales,
-                // Ocultamos el snackbar
-                showUndoDeleteSnackbar = false
+                dias = diasRestaurados,
+                totales = totalesRestaurados,
+                showUndoDeleteSnackbar = false,
             )
         }
         // Limpiar la copia temporal
-        diasBorradosTemporalmente = emptyList()
+        diasResetsTemporalmente = emptyList()
+
+
     }
 
     /**
      * Ocultar el snackbar después de que se haya mostrado
      */
-    fun onSnackbarShown(){
+    fun onSnackbarShown() {
         _uiState.update { it.copy(showUndoDeleteSnackbar = false, undoMessage = "") }
     }
 
 
-    // =================================================================
+    // ================================================================= 
     // LÓGICA INTERNA (Funciones Privadas)
     // =================================================================
 

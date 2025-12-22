@@ -48,6 +48,27 @@ interface DiaDao {
      */
     @Query("DELETE FROM tabla_mensual WHERE fecha IN (:fechas)")
     suspend fun deleteDiasByFechas(fechas: List<String>)
+
+    /**
+     * Resetea los datos de una lista de días a sus valores por defecto,
+     * manteniendo la fecha y el día de la semana.
+     */
+    @Query("""
+        UPDATE tabla_mensual
+        SET
+        es_adr = 0,
+        hora_inicio = '',
+        hora_final = '',
+        total_minutos = 0,
+        total_dietas = 0.0,
+        desayuno = 0.0,
+        comida = 0.0,
+        cena = 0.0,
+        dormir = 0.0,
+        extras = 0.0
+        WHERE fecha IN (:fechas)
+    """)
+    suspend fun resetDiasByFechas(fechas: List<String>)
 }
 
 

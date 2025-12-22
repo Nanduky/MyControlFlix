@@ -151,7 +151,7 @@ fun NavigationWrapper(
          */
         composable<DrawerDocument> { navBackStackEntry ->
             onComposing { MyAppIconHome(navController = navController) }
-            DocumentScreen(/*navController = navController,*/ onBottomBarChange = onBottomBarChange)
+            DocumentScreen(navController = navController, onBottomBarChange = onBottomBarChange)
         }
 
         /**

@@ -7,8 +7,14 @@ import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -32,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavController
 import com.nanduky.mycontrolflix.data.local.model.DiaEntity
 import com.nanduky.mycontrolflix.domain.model.EnumCabeceraTabla
 import com.nanduky.mycontrolflix.ui.theme.Dimens
@@ -53,7 +60,7 @@ import java.util.Calendar
 
 @Composable
 fun DocumentScreen(
-//    navController: NavController,
+    navController: NavController,
     onBottomBarChange: (@Composable () -> Unit) -> Unit,
     documentViewModel: DocumentViewModel = hiltViewModel(),
 ) {
@@ -71,7 +78,7 @@ fun DocumentScreen(
                     onDeleteClick = { documentViewModel.onDeleteSelected() },
                     onEditClick = {
                         val fechaAEditar =
-                            state.fechasSeleccionadas.first() // -> esta mierda no se usa nunca, igual que su gemela de DocumentViewModel
+                            state.fechasSeleccionadas.first()
                         // navController.navigate(...)
                     },
                     onCancelClick = { documentViewModel.onCancelSelection() }
@@ -83,37 +90,63 @@ fun DocumentScreen(
         }
     )
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-//            .padding(bottom = 50.dp)
-        ,
-        contentAlignment = Alignment.Center
-    ) {
-        when {
-            state.isError -> {
-                Text(
-                    text = "Ha ocurrido un error al cargar los datos",
-                    color = MyTheme.colors.error,
-                    fontSize = Dimens.FontSizeLarge,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(horizontal = Dimens.SpacingExtraLarge)
-                )
-            }
+    // Estado que controla el snackbar
+    val snackbarHostState = remember { SnackbarHostState() }
 
-            state.dias.isNotEmpty() -> {
-                TablaDeDocumentos(
-                    state = state,
-                    onZoomChanged = documentViewModel::onZoomChanged,
-                    onRowLongClick = { fecha -> // <-- La lambda ahora devuelve un String
-                        documentViewModel.onDiaSeleccionado(fecha)
-                    },
-                    fechasSeleccionadas = state.fechasSeleccionadas
-                )
+    // Se lanza cuando el showUndoDeleteSnackbar cambia a true
+    LaunchedEffect(state.showUndoDeleteSnackbar) {
+        if (state.showUndoDeleteSnackbar) {
+            val result = snackbarHostState.showSnackbar(
+                message = state.undoMessage,
+                actionLabel = "Deshacer",
+                duration = SnackbarDuration.Short
+            )
+            // Comprobar si se pulsó el botón "Deshacer"
+            if (result == SnackbarResult.ActionPerformed) {
+                documentViewModel.onUndoDelete()
             }
+            // Volvemos a ocultar el snackbar
+            documentViewModel.onSnackbarShown()
+        }
+    }
 
-            !state.hasData && !state.isLoading -> {
-                Text(text = "No hay datos para mostrar")
+    // Usar un Scaffold tonto para anclar el snackbar
+    Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+    ) { contentPadding ->
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(contentPadding)
+                .padding(bottom = 20.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            when {
+                state.isError -> {
+                    Text(
+                        text = "Ha ocurrido un error al cargar los datos",
+                        color = MyTheme.colors.error,
+                        fontSize = Dimens.FontSizeLarge,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = Dimens.SpacingExtraLarge)
+                    )
+                }
+
+                state.dias.isNotEmpty() -> {
+                    TablaDeDocumentos(
+                        state = state,
+                        onZoomChanged = documentViewModel::onZoomChanged,
+                        onRowLongClick = { fecha -> // <-- La lambda ahora devuelve un String
+                            documentViewModel.onDiaSeleccionado(fecha)
+                        },
+                        fechasSeleccionadas = state.fechasSeleccionadas
+                    )
+                }
+
+                !state.hasData && !state.isLoading -> {
+                    Text(text = "No hay datos para mostrar")
+                }
             }
         }
     }

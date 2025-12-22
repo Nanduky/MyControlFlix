@@ -42,5 +42,9 @@ class HomeRepositoryImpl @Inject constructor(private val diaDao: DiaDao) : HomeR
     override suspend fun deleteDaysByDates(fechas: List<String>) {
         diaDao.deleteDiasByFechas(fechas)
     }
+
+    override suspend fun resetDaysByDates(fechas: List<String>) {
+        diaDao.resetDiasByFechas(fechas)
+    }
 }
 
