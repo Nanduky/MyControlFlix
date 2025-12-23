@@ -23,7 +23,7 @@ import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation
  */
 @Composable
 fun MyAppIconHome(navController: NavController) {
-    IconButton(onClick = { navController.navigate(RutasDeNavigation.Home) }) {
+    IconButton(onClick = { navController.navigate(RutasDeNavigation.Home()) }) {
         Icon(
             painter = painterResource(id = R.drawable.ic_home),
             contentDescription = stringResource(R.string.go_home_icon_description)

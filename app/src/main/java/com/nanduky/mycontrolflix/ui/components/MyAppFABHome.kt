@@ -27,7 +27,7 @@ import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation
 fun MyAppFABHome(modifier: Modifier = Modifier, navController: NavController) {
     FloatingActionButton(
         onClick = {
-            navController.navigate(RutasDeNavigation.Home) {
+            navController.navigate(RutasDeNavigation.Home()) {
                 popUpTo(navController.graph.findStartDestination().id)
                 launchSingleTop = true
             }
