@@ -21,7 +21,8 @@ import com.nanduky.mycontrolflix.data.local.model.DietEntity
 
 @Database(
     entities = [DiaEntity::class, DietEntity::class],
-    version = 1, // version unica para todas las tablas???
+    version = 1, // version de la base de datos
+    exportSchema = false // no se exporta el esquema de la base de datos
 
 )
 abstract class AppDatabase : RoomDatabase() {

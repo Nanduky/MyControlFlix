@@ -79,13 +79,20 @@ fun HomeScreen(
 
     // Dialog para la opciones de guardar si existe o no
     if (uiState.diaDuplicadoParaConfirmar != null) {
+        val titleText = if (uiState.isEditing) "Actualizar Día" else "Día Duplicado"
+        val messageText = if (uiState.isEditing) {
+            "La fecha ${uiState.diaDuplicadoParaConfirmar?.fecha} ya tiene datos. ¿Confirmas la actualización?"
+        } else {
+            "La fecha ${uiState.diaDuplicadoParaConfirmar?.fecha} ya existe. ¿Quieres sobrescribir los datos?"
+        }
+        val confirmButtonText = if (uiState.isEditing) "Actualizar" else "Sobrescribir"
         AlertDialog(
             onDismissRequest = { homeViewModel.onDismissDialog() },
-            title = { Text(text = "Día Duplicado") },
-            text = { Text(text = "La fecha ${uiState.diaDuplicadoParaConfirmar?.fecha} ya existe. ¿Quieres sobrescribir los datos?") },
+            title = { Text(text =titleText) },
+            text = { Text(text = messageText) },
             confirmButton = {
                 Button(onClick = { homeViewModel.onConfirmOverwrite() }) {
-                    Text("Sobrescribir")
+                    Text(confirmButtonText)
                 }
             },
             dismissButton = {
@@ -324,6 +331,7 @@ fun HomeScreen(
             item {
                 ButtonsSaveAndClean(
                     isSaveEnabled = uiState.isEnabledButton,
+                    isEditing = uiState.isEditing,
                     onSaveClick = { homeViewModel.onSaveForm() },
                     onCleanClick = homeViewModel::onCleanForm
                 )

@@ -275,6 +275,7 @@ fun LabelsTotalDiets(totalPrice: Double) {
 @Composable
 fun ButtonsSaveAndClean(
     isSaveEnabled: Boolean,
+    isEditing: Boolean,
     onSaveClick: () -> Unit,
     onCleanClick: () -> Unit
 ) {
@@ -295,8 +296,14 @@ fun ButtonsSaveAndClean(
                     onClick = onSaveClick
                 )
         ) {
+            val buttonText = if (isEditing) {
+                stringResource(R.string.my_homescreen_button_update)
+
+            } else {
+                stringResource(R.string.my_homescreen_button_save)
+            }
             MyAppStyleButtonLarge(
-                text =  stringResource(R.string.my_homescreen_button_save),
+                text = buttonText,
                 enabled = isSaveEnabled
             )
         }

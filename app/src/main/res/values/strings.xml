@@ -37,6 +37,7 @@
     <string name="my_homescreen_label_total_diets">Total dietas:</string>
     <string name="my_homescreen_button_save">Guardar</string>
     <string name="my_homescreen_button_clean">Limpiar</string>
+    <string name="my_homescreen_button_update">Actualizar</string>
 
     // DatasetDrawerMenu.kt
     <string name="dataset_drawer_menu_home">Inicio</string>
