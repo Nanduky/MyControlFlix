@@ -18,6 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.nanduky.mycontrolflix.R
+import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.ui.components.MyAppFABHome
 import com.nanduky.mycontrolflix.ui.components.MyAppStyleButton
 import com.nanduky.mycontrolflix.ui.components.MyAppText
@@ -31,7 +32,6 @@ import com.nanduky.mycontrolflix.ui.theme.MyTheme
  * Composable para recoger los precios de las dietas
  *
  */
-
 /**
  * Composable que muestra una lista de tipos de dieta para que el usuario seleccione una.
  * La UI se actualiza según el estado proporcionado por [SelectedDietsViewModel].
@@ -41,11 +41,9 @@ import com.nanduky.mycontrolflix.ui.theme.MyTheme
 @Composable
 fun SelectedDietScreen(
     navController: NavController,
+    dietType: EnumDietaDetalle,
     dietList: List<String>,
-    onBottomBarChange: (@Composable () -> Unit) -> Unit
 ) {
-
-
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         floatingActionButton = { MyAppFABHome(navController = navController) }
@@ -87,10 +85,17 @@ fun SelectedDietScreen(
                             vertical = Dimens.SpacingSmall
                         )
                         .clickable {
+                            // Le decimos a la pantalla anterior cuál es el TIPO que estábamos editando
+                            navController.previousBackStackEntry?.savedStateHandle?.set(
+                                "diet_type",
+                                dietType // <--- ¡¡¡AÑADE ESTA LÍNEA!!!
+                            )
+                            // Y le decimos el NOMBRE que hemos seleccionado
                             navController.previousBackStackEntry?.savedStateHandle?.set(
                                 "selected_diet_name",
                                 dietName
                             )
+                            // Y ahora sí, volvemos
                             navController.popBackStack()
                         }
                 ) {

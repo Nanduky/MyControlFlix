@@ -3,6 +3,7 @@ package com.nanduky.mycontrolflix.view.screens.home
 import android.app.Application
 import android.icu.util.Calendar
 import androidx.compose.material3.SnackbarDuration
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nanduky.mycontrolflix.R
@@ -42,6 +43,7 @@ import javax.inject.Inject
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     // DEPENDENCIAS INYECTADAS
+    private val savedStateHandle: SavedStateHandle,
     private val application: Application,
     private val horasCalculator: UseCaseHorasCalculator,
     private val userPreferencesRepository: UserPreferencesRepository,
@@ -60,6 +62,13 @@ class HomeViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
+    // Si estamos editando un día o no
+    private var isEditing: Boolean
+        get() = savedStateHandle.get<Boolean>("is_editing") ?: false
+        set(value) = savedStateHandle.set("is_editing", value)
+
+    private var hasLoadedForEditing = false
+
     private val _eventChannel = Channel<HomeViewEvent>()
     val eventFlow = _eventChannel.receiveAsFlow()
 
@@ -67,11 +76,13 @@ class HomeViewModel @Inject constructor(
         // Primero, cargamos la lista de años disponibles
         loadAvailableYears()
 
-        // Al iniciar, nos suscribimos a los cambios de DataStore
+        //viewModelScope.launch {
         userPreferencesRepository.homeUiState
             .onEach { savedState ->
-                // Cuando llega un estado guardado, lo aplicamos
-                // Si es la primera vez, será un HomeUiState() por defecto
+
+                if (isEditing) {
+                    return@onEach
+                }
                 _uiState.value = savedState
 
                 // Si la lista de dietas está vacía (primera vez), la cargamos.
@@ -80,6 +91,7 @@ class HomeViewModel @Inject constructor(
                 }
             }
             .launchIn(viewModelScope)
+        //}
     }
 
     // =================================================================
@@ -118,7 +130,8 @@ class HomeViewModel @Inject constructor(
         val newState =
             currentState.copy(selectedADR = selectedADR, selectedDiets = newSelectedDiets)
         // Actualizamos el estado de la UI con el nuevo estado
-        updateStateAndPersist(newState)
+        updateUiState(newState)
+        persistStateToDataStore()
 
         // Pasamos el mismo estado a recalcular
         recalculateAllDietPrices(stateToCalculate = newState)
@@ -126,7 +139,8 @@ class HomeViewModel @Inject constructor(
 
     // Actualiza el estado de la fecha
     fun onDateChange(selectedDate: String) {
-        updateStateAndPersist(_uiState.value.copy(selectedDate = selectedDate))
+        updateUiState(_uiState.value.copy(selectedDate = selectedDate))
+        persistStateToDataStore()
         recalculateAllDietPrices()
         validateForm()
     }
@@ -134,26 +148,28 @@ class HomeViewModel @Inject constructor(
     // Actualiza el estado de la hora de inicio
     fun onStartTimeChange(startTime: TimeSelected?) {
         val newTotalTime = calcularTotalTime(startTime, uiState.value.endTime)
-        updateStateAndPersist(
+        updateUiState(
             _uiState.value.copy(
                 startTime = startTime,
                 totalMinutes = newTotalTime,
                 totalTimeFormatted = formatTotalMinutes(newTotalTime)
             )
         )
+        persistStateToDataStore()
         validateForm()
     }
 
     // Actualiza el estado de la hora de finalización
     fun onEndTimeChange(endTime: TimeSelected?) {
         val newTotalTime = calcularTotalTime(uiState.value.startTime, endTime)
-        updateStateAndPersist(
+        updateUiState(
             _uiState.value.copy(
                 endTime = endTime,
                 totalMinutes = newTotalTime,
                 totalTimeFormatted = formatTotalMinutes(newTotalTime)
             )
         )
+        persistStateToDataStore()
         validateForm()
     }
 
@@ -189,20 +205,25 @@ class HomeViewModel @Inject constructor(
             extras = currentState.extras,
 
             // Los nombres de la dietas
-            nombreDesayuno = currentState.selectedDiets[EnumDietaDetalle.DESAYUNO]?.name ?:"",
-            nombreComida = currentState.selectedDiets[EnumDietaDetalle.COMIDA]?.name ?:"",
-            nombreCena = currentState.selectedDiets[EnumDietaDetalle.CENA]?.name ?:"",
-            nombreDormir = currentState.selectedDiets[EnumDietaDetalle.DORMIR]?.name ?:"",
+            nombreDesayuno = currentState.selectedDiets[EnumDietaDetalle.DESAYUNO]?.name ?: "",
+            nombreComida = currentState.selectedDiets[EnumDietaDetalle.COMIDA]?.name ?: "",
+            nombreCena = currentState.selectedDiets[EnumDietaDetalle.CENA]?.name ?: "",
+            nombreDormir = currentState.selectedDiets[EnumDietaDetalle.DORMIR]?.name ?: "",
         )
 
         viewModelScope.launch {
             val diaExistente = homeRepository.getDiaByFecha(diaEntity.fecha)
             if (diaExistente != null && diaExistente.totalMinutos > 0) {
                 // Si existe, actualizamos el estado para que la UI muestre el diálogo
-                updateStateAndPersist(currentState.copy(diaDuplicadoParaConfirmar = diaEntity))
+                updateUiState(currentState.copy(diaDuplicadoParaConfirmar = diaEntity))
+                persistStateToDataStore()
             } else {
                 try {
                     homeRepository.saveDay(diaEntity)
+                    isEditing = false
+                    updateUiState(currentState.copy(isEditing = false))
+                    persistStateToDataStore()
+
                     requestShowSnackBar("Datos guardados correctamente")
                     onCleanForm()
                 } catch (e: Exception) {
@@ -222,12 +243,14 @@ class HomeViewModel @Inject constructor(
             try {
                 homeRepository.saveDay(diaAGuardar)
                 requestShowSnackBar("Día actualizado correctamente")
+
                 onCleanForm()
             } catch (e: Exception) {
                 requestShowSnackBar("Error al actualizar: ${e.message}")
-            } finally {
+
                 // Ocultamos el diálogo limpiando el estado, pase lo que pase
-                updateStateAndPersist(uiState.value.copy(diaDuplicadoParaConfirmar = null))
+                updateUiState(uiState.value.copy(diaDuplicadoParaConfirmar = null))
+
             }
         }
     }
@@ -237,7 +260,8 @@ class HomeViewModel @Inject constructor(
      */
     fun onDismissDialog() {
         // Simplemente limpiamos el estado para ocultar el diálogo
-        updateStateAndPersist(uiState.value.copy(diaDuplicadoParaConfirmar = null))
+        updateUiState(uiState.value.copy(diaDuplicadoParaConfirmar = null))
+        persistStateToDataStore()
     }
 
     /**
@@ -245,14 +269,21 @@ class HomeViewModel @Inject constructor(
      * @param fecha La fecha del dia a editar (seleccionada del DocumentScreen)
      */
     fun loadDayToEdit(fecha: String) {
+        // Si ya hemos cargado los datos para editar, no hacemos NADA más.
+        if (hasLoadedForEditing) {
+            return
+        }
+        hasLoadedForEditing = true
+        isEditing = true
+
         viewModelScope.launch {
             val diaAEditar = homeRepository.getDiaByFecha(fecha)
 
-            if(diaAEditar != null){
-                val horaInicio = if (diaAEditar.horaInicio.isNotBlank()){
+            if (diaAEditar != null) {
+                val horaInicio = if (diaAEditar.horaInicio.isNotBlank()) {
                     TimeSelected(
-                        hour = diaAEditar.horaInicio.substring(0,2).toInt(),
-                        minute = diaAEditar.horaInicio.substring(3,5).toInt()
+                        hour = diaAEditar.horaInicio.substring(0, 2).toInt(),
+                        minute = diaAEditar.horaInicio.substring(3, 5).toInt()
                     )
                 } else null
 
@@ -268,14 +299,24 @@ class HomeViewModel @Inject constructor(
 
                 // Cargar el mapa de los nombre de las dietas y su precio
                 val dietasRecuperadas = mutableMapOf<EnumDietaDetalle, SelectedDietInfo?>()
-                if(diaAEditar.nombreDesayuno.isNotBlank()){
-                    dietasRecuperadas[EnumDietaDetalle.DESAYUNO] = SelectedDietInfo(name = diaAEditar.nombreDesayuno, price = diaAEditar.desayuno)}
-                if (diaAEditar.nombreComida.isNotBlank()){
-                    dietasRecuperadas[EnumDietaDetalle.COMIDA] = SelectedDietInfo(name =  diaAEditar.nombreComida, price = diaAEditar.comida)}
-                if(diaAEditar.nombreCena.isNotBlank()){
-                    dietasRecuperadas[EnumDietaDetalle.CENA] = SelectedDietInfo(name =  diaAEditar.nombreCena, price = diaAEditar.cena)}
-                if(diaAEditar.nombreDormir.isNotBlank()){
-                    dietasRecuperadas[EnumDietaDetalle.DORMIR] = SelectedDietInfo(name =  diaAEditar.nombreDormir, price = diaAEditar.dormir)}
+                if (diaAEditar.nombreDesayuno.isNotBlank()) {
+                    dietasRecuperadas[EnumDietaDetalle.DESAYUNO] = SelectedDietInfo(
+                        name = diaAEditar.nombreDesayuno,
+                        price = diaAEditar.desayuno
+                    )
+                }
+                if (diaAEditar.nombreComida.isNotBlank()) {
+                    dietasRecuperadas[EnumDietaDetalle.COMIDA] =
+                        SelectedDietInfo(name = diaAEditar.nombreComida, price = diaAEditar.comida)
+                }
+                if (diaAEditar.nombreCena.isNotBlank()) {
+                    dietasRecuperadas[EnumDietaDetalle.CENA] =
+                        SelectedDietInfo(name = diaAEditar.nombreCena, price = diaAEditar.cena)
+                }
+                if (diaAEditar.nombreDormir.isNotBlank()) {
+                    dietasRecuperadas[EnumDietaDetalle.DORMIR] =
+                        SelectedDietInfo(name = diaAEditar.nombreDormir, price = diaAEditar.dormir)
+                }
 
                 // Creamos un nuevo estado basado en el día cargado
                 val newState = _uiState.value.copy(
@@ -295,8 +336,15 @@ class HomeViewModel @Inject constructor(
 
                     // Pasa a modo edición el homeScreen
                     isEditing = true,
+                    dietsDetallesToShow = listOf(
+                        EnumDietaDetalle.DESAYUNO,
+                        EnumDietaDetalle.COMIDA,
+                        EnumDietaDetalle.CENA,
+                        EnumDietaDetalle.DORMIR
+                    )
                 )
-                updateStateAndPersist(newState)
+                updateUiState(newState)
+
                 // Una vez cargado, recalculamos los precios y validamos e formulario
                 recalculateAllDietPrices(stateToCalculate = newState)
                 validateForm()
@@ -308,8 +356,11 @@ class HomeViewModel @Inject constructor(
 
     // Función para limpiar el formulario
     fun onCleanForm() {
+        isEditing = false
+        hasLoadedForEditing = false
         val initialState = HomeUiState(totalTimeFormatted = "00:00", isEditing = false)
-        updateStateAndPersist(initialState)
+        updateUiState(initialState)
+        persistStateToDataStore()
         loadDietsDetallesToShow()
         validateForm()
         viewModelScope.launch {
@@ -341,11 +392,6 @@ class HomeViewModel @Inject constructor(
         validateForm()
     }
 
-    // --- Eventos de las Dietas ---
-    fun setDietTypeToUpdate(dietType: EnumDietaDetalle) {
-        dietTypeToUpdate = dietType
-    }
-
     // --- Eventos de Navegación y Sistema ---
     // Función pàra controlar si se pulsa dos veces el botón "Atrás" para salir de la app
     fun onNavigateBackAttempt() {
@@ -371,11 +417,10 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    fun onDietResultReturned(selectedDietName: String) {
-        val currentState = uiState.value
-        val dietType = dietTypeToUpdate ?: return
+    fun onDietResultReturned(dietType: EnumDietaDetalle, selectedDietName: String) {
 
         viewModelScope.launch {
+            val currentState = uiState.value
             // Obtener el año
             val yearToUse = getYearForCalculation(currentState.selectedDate)
             val (ambito, esAdr) = determineCalculationParams(selectedDietName)
@@ -408,7 +453,7 @@ class HomeViewModel @Inject constructor(
             val dormirPrice = updateDiets[EnumDietaDetalle.DORMIR]?.price ?: 0.0
 
             // Actualizar el estado con los precios
-            updateStateAndPersist(
+            updateUiState(
                 _uiState.value.copy(
                     selectedDiets = updateDiets,
                     desayuno = desayunoPrice,
@@ -418,6 +463,7 @@ class HomeViewModel @Inject constructor(
                 )
             )
             dietTypeToUpdate = null
+            validateForm()
         }
     }
 
@@ -435,10 +481,15 @@ class HomeViewModel @Inject constructor(
     }
 
     // Cada vez que el estado cambie, lo guardamos en el DataStore
-    private fun updateStateAndPersist(newState: HomeUiState) {
+    private fun updateUiState(newState: HomeUiState) {
         _uiState.value = newState
-        if(!newState.isEditing) {
-            viewModelScope.launch { userPreferencesRepository.saveHomeUiState(newState) }
+    }
+
+    private fun persistStateToDataStore() {
+        if (!isEditing) {
+            viewModelScope.launch {
+                userPreferencesRepository.saveHomeUiState(_uiState.value)
+            }
         }
     }
 
@@ -449,7 +500,8 @@ class HomeViewModel @Inject constructor(
                 currentState.startTime != null &&
                 currentState.endTime != null
 
-        updateStateAndPersist(currentState.copy(isEnabledButton = isFormNowValid))
+        updateUiState(currentState.copy(isEnabledButton = isFormNowValid))
+        persistStateToDataStore()
 
     }
 
@@ -471,12 +523,15 @@ class HomeViewModel @Inject constructor(
             EnumDietaDetalle.CENA,
             EnumDietaDetalle.DORMIR
         )
-        updateStateAndPersist(_uiState.value.copy(dietsDetallesToShow = dietsToShow))
+        updateUiState(_uiState.value.copy(dietsDetallesToShow = dietsToShow))
+        persistStateToDataStore()
     }
 
     private fun recalculateAllDietPrices(stateToCalculate: HomeUiState = uiState.value) {
 
         viewModelScope.launch {
+
+
             val yearToUse = getYearForCalculation(stateToCalculate.selectedDate)
             val recalculatedDiets = stateToCalculate.selectedDiets.toMutableMap()
 
@@ -505,7 +560,7 @@ class HomeViewModel @Inject constructor(
             val cenaPrice = recalculatedDiets[EnumDietaDetalle.CENA]?.price ?: 0.0
             val dormirPrice = recalculatedDiets[EnumDietaDetalle.DORMIR]?.price ?: 0.0
 
-            updateStateAndPersist(
+            updateUiState(
                 stateToCalculate.copy(
                     selectedDiets = recalculatedDiets,
                     desayuno = desayunoPrice,
@@ -516,6 +571,7 @@ class HomeViewModel @Inject constructor(
             )
         }
     }
+
 
     private fun extractAmbitoFromName(dietName: String): String {
         return dietName.uppercase()

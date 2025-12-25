@@ -3,9 +3,11 @@ package com.nanduky.mycontrolflix.view.core.navigation
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -34,7 +36,6 @@ import com.nanduky.mycontrolflix.view.screens.home.HomeViewModel
 import com.nanduky.mycontrolflix.view.screens.home.OthersActivityScreen
 import com.nanduky.mycontrolflix.view.screens.settings.MySettingScreen
 
-
 /*
  * Autor: Fernando Piñón (nanduky)
  * Archivo: NavigationWrapper.kt
@@ -56,33 +57,44 @@ fun NavigationWrapper(
     onComposing: (@Composable RowScope.() -> Unit) -> Unit,
     onBottomBarChange: (@Composable () -> Unit) -> Unit,
 ) {
+
     // Crea el NavHost que contendrá todas las vistas. Al abrir la app se mostrará la pantalla Home
     NavHost(navController = navController, startDestination = Home()) {
 
         composable<Home> { navBackStackEntry ->
-            onComposing {} // Esto "limpia" o "resetea" las acciones de la TopAppBar.
             val homeViewModel: HomeViewModel = hiltViewModel()
+            onComposing {} // Esto "limpia" o "resetea" las acciones de la TopAppBar.
 
             val ruta = navBackStackEntry.toRoute<Home>()
-            LaunchedEffect(ruta.dateToEdit) {
+            LaunchedEffect(Unit) {
                 // Si dateToEdit no es null, se lo pasamos al viewModel
-                ruta.dateToEdit?.let{ fecha ->
+                ruta.dateToEdit?.let { fecha ->
                     homeViewModel.loadDayToEdit(fecha)
                 }
             }
 
-            // Escuchar si llega un resultado
-            LaunchedEffect(Unit) {
-                navBackStackEntry.savedStateHandle.getStateFlow<String?>("selected_diet_name", null)
-                    .collect { selectedDietName ->
-                        if (selectedDietName != null) {
-                            // Si llega un nombre, se lo pasamos al ViewModel
-                            homeViewModel.onDietResultReturned(selectedDietName)
-                            // Limpiamos el valor para no procesarlo de nuevo
-                            navBackStackEntry.savedStateHandle.remove<String>("selected_diet_name")
-                        }
-                    }
+            // Usamos collectAsStateWithLifecycle para observar los cambios de forma segura
+            val dietTypeResult by navBackStackEntry.savedStateHandle
+                .getStateFlow<EnumDietaDetalle?>("diet_type", null)
+                .collectAsStateWithLifecycle()
+
+            val dietNameResult by navBackStackEntry.savedStateHandle
+                .getStateFlow<String?>("selected_diet_name", null)
+                .collectAsStateWithLifecycle()
+
+            // El LaunchedEffect ahora reacciona a los cambios de estas variables de estado
+            LaunchedEffect(dietTypeResult, dietNameResult) {
+                val type = dietTypeResult
+                val name = dietNameResult
+                if (type != null && name != null) {
+                    homeViewModel.onDietResultReturned(type, name)
+
+                    // Limpiamos el estado para que no se vuelva a procesar
+                    navBackStackEntry.savedStateHandle.remove<EnumDietaDetalle>("diet_type")
+                    navBackStackEntry.savedStateHandle.remove<String>("selected_diet_name")
+                }
             }
+
 
             // Obtener el contexto y el texto de "BORRAR DIETA"
             val context = LocalContext.current
@@ -92,7 +104,6 @@ fun NavigationWrapper(
             HomeScreen(
                 homeViewModel = homeViewModel,
                 navigateToOtherActivity = { navController.navigate(OtherActivity) },
-                onBottomBarChange = onBottomBarChange,
                 navigateToSelectedDiet = { enumDietaDetalle, adrValue ->
                     val esAdrActivado = (adrValue == EnumADRStatus.SI.name)
 
@@ -141,7 +152,12 @@ fun NavigationWrapper(
                     dietNamesToShow.add(deleteDietText)
 
                     // Navegamos a la pantalla de selección.
-                    navController.navigate(SelectedDiets(dietNames = dietNamesToShow))
+                    navController.navigate(
+                        SelectedDiets(
+                            dietType = enumDietaDetalle,
+                            dietNames = dietNamesToShow
+                        )
+                    )
                 }
             )
         }
@@ -151,7 +167,10 @@ fun NavigationWrapper(
          * Ruta para la pantalla de "Otras Actividades".
          */
         composable<OtherActivity> {
-            OthersActivityScreen(navController = navController, onBottomBarChange = onBottomBarChange)
+            OthersActivityScreen(
+                navController = navController,
+                onBottomBarChange = onBottomBarChange
+            )
         }
 
         /**
@@ -173,7 +192,7 @@ fun NavigationWrapper(
          * Ruta para la pantalla de "Ajustes".
          */
         composable<SettingsObj> {
-            MySettingScreen( navController = navController,onBottomBarChange = onBottomBarChange)
+            MySettingScreen(navController = navController, onBottomBarChange = onBottomBarChange)
         }
 
         /**
@@ -199,7 +218,7 @@ fun NavigationWrapper(
          * Recibe el año como argumento a través de la ruta [Diets].
          */
         composable<Diets> { navBackStackEntry ->
-            onComposing {  }
+            onComposing { }
             DietsScreen(navController = navController, onBottomBarChange = onBottomBarChange)
         }
 
@@ -211,8 +230,8 @@ fun NavigationWrapper(
 
             SelectedDietScreen(
                 navController = navController,
+                dietType = ruta.dietType,
                 dietList = ruta.dietNames,
-                onBottomBarChange = onBottomBarChange
             )
         }
     }

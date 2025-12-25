@@ -39,7 +39,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nanduky.mycontrolflix.MainActivity
 import com.nanduky.mycontrolflix.R
@@ -56,10 +55,9 @@ import kotlinx.coroutines.flow.collectLatest
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    homeViewModel: HomeViewModel = hiltViewModel(),
+    homeViewModel: HomeViewModel ,
     navigateToOtherActivity: () -> Unit,
     navigateToSelectedDiet: (EnumDietaDetalle, adr: String) -> Unit,
-    onBottomBarChange: (@Composable () -> Unit) -> Unit
 ) {
 
     // Recoge el estado del ViewModel como un estado de Compose
@@ -88,7 +86,7 @@ fun HomeScreen(
         val confirmButtonText = if (uiState.isEditing) "Actualizar" else "Sobrescribir"
         AlertDialog(
             onDismissRequest = { homeViewModel.onDismissDialog() },
-            title = { Text(text =titleText) },
+            title = { Text(text = titleText) },
             text = { Text(text = messageText) },
             confirmButton = {
                 Button(onClick = { homeViewModel.onConfirmOverwrite() }) {
@@ -296,7 +294,7 @@ fun HomeScreen(
             item { LabelTitle(stringResource(R.string.homescreen_header_diets)) }
 
             // Tipos de dieta, botones y precios
-            items(uiState.dietsDetallesToShow, key = {it.name}) { dieta ->
+            items(uiState.dietsDetallesToShow, key = { it.name }) { dieta ->
 
                 val selectedDietInfo = uiState.selectedDiets[dieta]
                 val buttonText =
@@ -308,7 +306,7 @@ fun HomeScreen(
                     btnSelectedText = buttonText
                 ) {
                     // Guarda la dieta seleccionada en el ViewModel
-                    homeViewModel.setDietTypeToUpdate(dieta)
+//                    homeViewModel.setDietTypeToUpdate(dieta)
                     // Navega a la pantalla de dietas
                     navigateToSelectedDiet(dieta, uiState.selectedADR.name)
                 }

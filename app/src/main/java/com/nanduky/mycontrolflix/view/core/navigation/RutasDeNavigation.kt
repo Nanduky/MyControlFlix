@@ -1,5 +1,6 @@
 package com.nanduky.mycontrolflix.view.core.navigation
 
+import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import kotlinx.serialization.Serializable
 
 /*
@@ -54,9 +55,11 @@ sealed interface RutasDeNavigation {
 
      */
     @Serializable
-    data class SelectedDiets(val dietNames: List<String>) : RutasDeNavigation
+    data class SelectedDiets(val dietType: EnumDietaDetalle, val dietNames: List<String>) :
+        RutasDeNavigation
 
 
 }
+
 
 
