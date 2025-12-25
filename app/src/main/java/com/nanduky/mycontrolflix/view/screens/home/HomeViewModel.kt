@@ -467,6 +467,34 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    // FALTA EL COMENTARIO
+    fun onEvent(event: HomeUiEvent) { // nunca usada
+        when (event) {
+            is HomeUiEvent.OnADRChange -> onADRChange(event.status)
+            is HomeUiEvent.OnDateChange -> onDateChange(event.date)
+            is HomeUiEvent.OnSaveForm -> onSaveForm()
+            is HomeUiEvent.OnCleanForm -> onCleanForm()
+            // ...
+        }
+    }
+
+    // FALTA EL COMENTARIO
+    fun handleAction(action: HomeAction) {
+        when (action) {
+            is HomeAction.OnADRChange -> onADRChange(action.selectedADR)
+            is HomeAction.OnDateChange -> onDateChange(action.date)
+            is HomeAction.OnStartTimeChange -> onStartTimeChange(action.time)
+            is HomeAction.OnEndTimeChange -> onEndTimeChange(action.time)
+            HomeAction.OnSaveForm -> onSaveForm()
+            HomeAction.OnCleanForm -> onCleanForm()
+            HomeAction.OnConfirmOverwrite -> onConfirmOverwrite()
+            HomeAction.OnDismissDialog -> onDismissDialog()
+            HomeAction.OnTodaySelected -> onTodaySelected()
+            is HomeAction.OnOtherDaySelected -> onOtherDaySelected(action.day, action.month, action.year)
+            HomeAction.OnNavigateBackAttempt -> onNavigateBackAttempt()
+        }
+    }
+
     // =================================================================
     // LÓGICA INTERNA (Funciones Privadas)
     // =================================================================
@@ -641,5 +669,13 @@ data class SelectedDietInfo(val name: String, val price: Double)
 
 // Estados del ADR
 enum class EnumADRStatus { SI, NO }
+
+sealed class HomeUiEvent {
+    data class OnADRChange(val status: EnumADRStatus) : HomeUiEvent()
+    data class OnDateChange(val date: String) : HomeUiEvent()
+    // ... añade un evento para cada función pública ...
+    object OnSaveForm : HomeUiEvent()
+    object OnCleanForm : HomeUiEvent()
+}
 
 

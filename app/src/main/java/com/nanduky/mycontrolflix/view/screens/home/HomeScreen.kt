@@ -8,7 +8,6 @@ package com.nanduky.mycontrolflix.view.screens.home
  * Revisado
  */
 
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,8 +19,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -32,15 +31,9 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.nanduky.mycontrolflix.MainActivity
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.ui.components.MyAppDivider
@@ -49,27 +42,22 @@ import com.nanduky.mycontrolflix.ui.composables.TimePickerBridge
 import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.utils.HandleDoubleBackToExit
 import com.nanduky.mycontrolflix.utils.formatTime
-import kotlinx.coroutines.flow.collectLatest
 
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    homeViewModel: HomeViewModel ,
+    uiState: HomeUiState,
+    snackBarHostState: SnackbarHostState,
+    listState: LazyListState,
+    onAction: (HomeAction) -> Unit,
     navigateToOtherActivity: () -> Unit,
     navigateToSelectedDiet: (EnumDietaDetalle, adr: String) -> Unit,
 ) {
 
-    // Recoge el estado del ViewModel como un estado de Compose
-    val uiState by homeViewModel.uiState.collectAsStateWithLifecycle()
-    // Variable para volver al inicio del formulario
-    val listState = rememberLazyListState()
+
     // Atajo para los colores del tema.
     val myColors = MaterialTheme.colorScheme
-    // Para el finish()
-    val context = LocalContext.current
-    // Estado del Snackbar. ( Antigüo Toast)
-    val snackBarHostState = remember { SnackbarHostState() }
 
     // Recursos de string para valores por defecto.
     val hoursZeroText = stringResource(R.string.my_homescreen_label_hours_zero)
@@ -79,53 +67,32 @@ fun HomeScreen(
     if (uiState.diaDuplicadoParaConfirmar != null) {
         val titleText = if (uiState.isEditing) "Actualizar Día" else "Día Duplicado"
         val messageText = if (uiState.isEditing) {
-            "La fecha ${uiState.diaDuplicadoParaConfirmar?.fecha} ya tiene datos. ¿Confirmas la actualización?"
+            "La fecha ${uiState.diaDuplicadoParaConfirmar.fecha} ya tiene datos. ¿Confirmas la actualización?"
         } else {
-            "La fecha ${uiState.diaDuplicadoParaConfirmar?.fecha} ya existe. ¿Quieres sobrescribir los datos?"
+            "La fecha ${uiState.diaDuplicadoParaConfirmar.fecha} ya existe. ¿Quieres sobrescribir los datos?"
         }
-        val confirmButtonText = if (uiState.isEditing) "Actualizar" else "Sobrescribir"
+        val confirmButtonText = if (uiState.isEditing) "Actualizar" else "Sobrescribir" //74
         AlertDialog(
-            onDismissRequest = { homeViewModel.onDismissDialog() },
+            onDismissRequest = { onAction(HomeAction.OnDismissDialog) },
             title = { Text(text = titleText) },
             text = { Text(text = messageText) },
             confirmButton = {
-                Button(onClick = { homeViewModel.onConfirmOverwrite() }) {
+                Button(onClick = { onAction(HomeAction.OnConfirmOverwrite) }) {
                     Text(confirmButtonText)
                 }
             },
             dismissButton = {
-                Button(onClick = { homeViewModel.onDismissDialog() }) {
+                Button(onClick = { onAction(HomeAction.OnDismissDialog) }) {
                     Text("Cancelar")
                 }
             }
         )
     }
 
-    // Recoge los eventos del ViewModel y los procesa
-    LaunchedEffect(key1 = Unit) {
-        homeViewModel.eventFlow.collectLatest { event ->
-            when (event) {
-                is HomeViewEvent.ShowSnackbar -> {
-                    snackBarHostState.currentSnackbarData?.dismiss()
-                    snackBarHostState.showSnackbar(
-                        message = event.message,
-                        duration = event.duration
-                    )
-                }
-
-                is HomeViewEvent.ExitApp -> (context as? MainActivity)?.finishAffinity()
-                is HomeViewEvent.ScrollToTop -> listState.animateScrollToItem(0)
-
-                is HomeViewEvent.ShowToast -> {
-                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
-                }
-            }
-        }
-    }
 
     // Controla si se ha pulsado dos veces el botón "Atrás" para salir de la app
     HandleDoubleBackToExit(
-        onBackPressed = homeViewModel::onNavigateBackAttempt
+        onBackPressed = { onAction(HomeAction.OnNavigateBackAttempt) }
     )
 
     Scaffold(
@@ -165,7 +132,7 @@ fun HomeScreen(
                 ) {
                     // ✅ BOTÓN "HOY": selecciona directamente la fecha de hoy sin abrir el calendario
                     Box(modifier = Modifier.weight(1f)) {
-                        ButtonToday(homeViewModel::onTodaySelected)
+                        ButtonToday { onAction(HomeAction.OnTodaySelected) }
                     }
                     // Espacio horizontal entre los botones
                     Spacer(Modifier.width(15.dp))
@@ -174,7 +141,9 @@ fun HomeScreen(
                     Box(modifier = Modifier.weight(1f)) {
                         // Muestra el dialogo para seleccionar una fecha
                         DataPickerBridge(
-                            onDateChange = homeViewModel::onOtherDaySelected
+                            onDateChange = { day, month, year ->
+                                onAction(HomeAction.OnOtherDaySelected(day, month, year))
+                            },
                         ) { onClick ->
                             ButtonOtherDay(onOtherDayClick = onClick)
                         }
@@ -210,7 +179,7 @@ fun HomeScreen(
                             strValue = stringResource(R.string.homescreen_radiobutton_yes),
                             state = EnumADRStatus.SI,
                             selectedADR = uiState.selectedADR,
-                            onSelectedName = homeViewModel::onADRChange
+                            onSelectedName = { status -> onAction(HomeAction.OnADRChange(status)) }
                         )
                     }
 
@@ -220,7 +189,7 @@ fun HomeScreen(
                             strValue = stringResource(R.string.homescreen_radiobutton_no),
                             state = EnumADRStatus.NO,
                             selectedADR = uiState.selectedADR,
-                            onSelectedName = homeViewModel::onADRChange
+                            onSelectedName = { status -> onAction(HomeAction.OnADRChange(status)) }
                         )
                     }
                 }
@@ -244,7 +213,7 @@ fun HomeScreen(
                 TimePickerBridge(
                     title = stringResource(R.string.home_screen_select_start_time),
                     initialTime = uiState.startTime,
-                    onTimeChange = homeViewModel::onStartTimeChange
+                    onTimeChange = { status -> onAction(HomeAction.OnStartTimeChange(status)) }
                 ) { onClickLambda ->
                     SelectedHours(
                         hourSelected = stringResource(R.string.homescreen_button_hour_start),
@@ -267,7 +236,7 @@ fun HomeScreen(
                 TimePickerBridge(
                     title = stringResource(R.string.home_screen_select_end_time),
                     initialTime = uiState.endTime,
-                    onTimeChange = homeViewModel::onEndTimeChange
+                    onTimeChange = { status -> onAction(HomeAction.OnEndTimeChange(status)) }
                 ) { onClickLambda ->
                     SelectedHours(
                         hourSelected = stringResource(R.string.homescreen_button_hour_end),
@@ -305,8 +274,7 @@ fun HomeScreen(
                     price = uiState.selectedDiets[dieta]?.price,
                     btnSelectedText = buttonText
                 ) {
-                    // Guarda la dieta seleccionada en el ViewModel
-//                    homeViewModel.setDietTypeToUpdate(dieta)
+
                     // Navega a la pantalla de dietas
                     navigateToSelectedDiet(dieta, uiState.selectedADR.name)
                 }
@@ -330,13 +298,29 @@ fun HomeScreen(
                 ButtonsSaveAndClean(
                     isSaveEnabled = uiState.isEnabledButton,
                     isEditing = uiState.isEditing,
-                    onSaveClick = { homeViewModel.onSaveForm() },
-                    onCleanClick = homeViewModel::onCleanForm
+                    onSaveClick = { onAction(HomeAction.OnSaveForm) },
+                    onCleanClick = { onAction(HomeAction.OnCleanForm) },
                 )
             }
             // Spacer
             item { Spacer(modifier = Modifier.height(15.dp)) }
         }
     }
+}
+
+
+// FALTA EL COMENTARIO
+sealed interface HomeAction {
+    data class OnADRChange(val selectedADR: EnumADRStatus) : HomeAction
+    data class OnDateChange(val date: String) : HomeAction
+    data class OnStartTimeChange(val time: TimeSelected?) : HomeAction
+    data class OnEndTimeChange(val time: TimeSelected?) : HomeAction
+    object OnSaveForm : HomeAction
+    object OnCleanForm : HomeAction
+    object OnConfirmOverwrite : HomeAction
+    object OnDismissDialog : HomeAction
+    object OnTodaySelected : HomeAction
+    data class OnOtherDaySelected(val day: Int, val month: Int, val year: Int) : HomeAction
+    object OnNavigateBackAttempt : HomeAction
 }
 

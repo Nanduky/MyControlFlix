@@ -1,6 +1,9 @@
 package com.nanduky.mycontrolflix.view.core.navigation
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -12,6 +15,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
+import com.nanduky.mycontrolflix.MainActivity
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.domain.model.EnumDietaGeneral
@@ -32,9 +36,11 @@ import com.nanduky.mycontrolflix.view.screens.diets.SelectedDietScreen
 import com.nanduky.mycontrolflix.view.screens.documents.DocumentScreen
 import com.nanduky.mycontrolflix.view.screens.home.EnumADRStatus
 import com.nanduky.mycontrolflix.view.screens.home.HomeScreen
+import com.nanduky.mycontrolflix.view.screens.home.HomeViewEvent
 import com.nanduky.mycontrolflix.view.screens.home.HomeViewModel
 import com.nanduky.mycontrolflix.view.screens.home.OthersActivityScreen
 import com.nanduky.mycontrolflix.view.screens.settings.MySettingScreen
+import kotlinx.coroutines.flow.collectLatest
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -95,14 +101,45 @@ fun NavigationWrapper(
                 }
             }
 
+            val uiState by homeViewModel.uiState.collectAsStateWithLifecycle()
 
             // Obtener el contexto y el texto de "BORRAR DIETA"
             val context = LocalContext.current
+            // Estado del Snackbar.
+            val snackBarHostState = remember { SnackbarHostState() }
+            val listState = rememberLazyListState() // Mueve estos estados aquí
+
             val deleteDietText =
                 remember { context.getString(R.string.selected_diets_viewmodel_delete_diet) }
 
+
+            // Recoge los eventos del ViewModel y los procesa
+            LaunchedEffect(key1 = homeViewModel) {
+                homeViewModel.eventFlow.collectLatest { event -> // ¿este que hago?
+                    when (event) {
+                        is HomeViewEvent.ShowSnackbar -> {
+                            snackBarHostState.currentSnackbarData?.dismiss()
+                            snackBarHostState.showSnackbar(
+                                message = event.message,
+                                duration = event.duration
+                            )
+                        }
+
+                        is HomeViewEvent.ExitApp -> (context as? MainActivity)?.finishAffinity()
+                        is HomeViewEvent.ScrollToTop -> listState.animateScrollToItem(0)
+                        is HomeViewEvent.ShowToast -> {
+                            Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+            }
+
+
             HomeScreen(
-                homeViewModel = homeViewModel,
+                uiState = uiState,
+                snackBarHostState = snackBarHostState,
+                listState = listState,
+                onAction = homeViewModel::handleAction,
                 navigateToOtherActivity = { navController.navigate(OtherActivity) },
                 navigateToSelectedDiet = { enumDietaDetalle, adrValue ->
                     val esAdrActivado = (adrValue == EnumADRStatus.SI.name)
