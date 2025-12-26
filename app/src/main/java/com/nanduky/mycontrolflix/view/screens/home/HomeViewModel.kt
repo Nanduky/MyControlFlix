@@ -52,25 +52,43 @@ class HomeViewModel @Inject constructor(
     private val homeRepository: HomeRepository
 ) : ViewModel() {
 
-    // --- PROPIEDADES DE CLASE ---
-    private var dietTypeToUpdate: EnumDietaDetalle? = null
-    private var lastBackPressTime = 0L
-    private val doubleBackPressExitDelay = 2000L // 2 segundos
-    private var availableYears: List<Int> = emptyList()
+    //================================================================================
+    // (1) ESTADO DE LA UI Y CANAL DE EVENTOS
+    //
+    // Aquí se define el StateFlow que la UI observa y el Channel para eventos
+    // de un solo uso (como mostrar un Snackbar o navegar).
+    //================================================================================
 
-    // --- ESTADO Y EVENTOS ---
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
-    // Si estamos editando un día o no
+    private val _eventChannel = Channel<HomeViewEvent>()
+    val eventFlow = _eventChannel.receiveAsFlow()
+
+    //================================================================================
+    // (2) PROPIEDADES INTERNAS DEL VIEWMODEL
+    //
+    // Variables de estado y configuración que no forman parte del UiState,
+    // pero que el ViewModel necesita para su lógica interna.
+    //================================================================================
+
     private var isEditing: Boolean
         get() = savedStateHandle.get<Boolean>("is_editing") ?: false
         set(value) = savedStateHandle.set("is_editing", value)
 
     private var hasLoadedForEditing = false
+    private var lastBackPressTime = 0L
+    private val doubleBackPressExitDelay = 2000L // 2 segundos
 
-    private val _eventChannel = Channel<HomeViewEvent>()
-    val eventFlow = _eventChannel.receiveAsFlow()
+    private var dietTypeToUpdate: EnumDietaDetalle? = null
+    private var availableYears: List<Int> = emptyList()
+
+
+    //================================================================================
+    // (3) BLOQUE DE INICIALIZACIÓN
+    //
+    // Lógica que se ejecuta una sola vez cuando el ViewModel es creado.
+    //================================================================================
 
     init {
         // Primero, cargamos la lista de años disponibles
@@ -94,13 +112,40 @@ class HomeViewModel @Inject constructor(
         //}
     }
 
-    // =================================================================
-    // GESTORES DE EVENTOS DE LA UI (Funciones Públicas)
-    // =================================================================
+    //================================================================================
+    // (4) GESTOR PRINCIPAL DE ACCIONES DE LA UI (PÚBLICO)
+    //
+    // El ÚNICO punto de entrada público para que la UI notifique acciones.
+    // Delega el trabajo a los manejadores de acciones privados.
+    //================================================================================
 
-    // --- Eventos del formulario principal ---
+    fun handleAction(action: HomeAction) {
+        when (action) {
+            is HomeAction.OnADRChange -> onADRChange(action.selectedADR)
+            is HomeAction.OnDateChange -> onDateChange(action.date)
+            is HomeAction.OnStartTimeChange -> onStartTimeChange(action.time)
+            is HomeAction.OnEndTimeChange -> onEndTimeChange(action.time)
+            HomeAction.OnSaveForm -> onSaveForm()
+            HomeAction.OnCleanForm -> onCleanForm()
+            HomeAction.OnConfirmOverwrite -> onConfirmOverwrite()
+            HomeAction.OnDismissDialog -> onDismissDialog()
+            HomeAction.OnTodaySelected -> onTodaySelected()
+            is HomeAction.OnOtherDaySelected -> onOtherDaySelected(action.day, action.month, action.year)
+            HomeAction.OnNavigateBackAttempt -> onNavigateBackAttempt()
+    }
+        }
+
+    //================================================================================
+    // (5) MANEJADORES DE ACCIONES (PRIVADOS)
+    //
+    // Funciones privadas que implementan la lógica para cada acción recibida
+    // en handleAction.
+    //================================================================================
+
+    // --- Acciones del formulario ---
+
     // Actualiza el estado del ADR
-    fun onADRChange(selectedADR: EnumADRStatus) {
+    private fun onADRChange(selectedADR: EnumADRStatus) {
         val currentState = uiState.value
         val newSelectedDiets = currentState.selectedDiets.toMutableMap()
 
@@ -138,7 +183,7 @@ class HomeViewModel @Inject constructor(
     }
 
     // Actualiza el estado de la fecha
-    fun onDateChange(selectedDate: String) {
+    private fun onDateChange(selectedDate: String) {
         updateUiState(_uiState.value.copy(selectedDate = selectedDate))
         persistStateToDataStore()
         recalculateAllDietPrices()
@@ -146,7 +191,7 @@ class HomeViewModel @Inject constructor(
     }
 
     // Actualiza el estado de la hora de inicio
-    fun onStartTimeChange(startTime: TimeSelected?) {
+    private fun onStartTimeChange(startTime: TimeSelected?) {
         val newTotalTime = calcularTotalTime(startTime, uiState.value.endTime)
         updateUiState(
             _uiState.value.copy(
@@ -160,7 +205,7 @@ class HomeViewModel @Inject constructor(
     }
 
     // Actualiza el estado de la hora de finalización
-    fun onEndTimeChange(endTime: TimeSelected?) {
+    private fun onEndTimeChange(endTime: TimeSelected?) {
         val newTotalTime = calcularTotalTime(uiState.value.startTime, endTime)
         updateUiState(
             _uiState.value.copy(
@@ -174,7 +219,7 @@ class HomeViewModel @Inject constructor(
     }
 
     // Función para guardar los datos del form
-    fun onSaveForm() {
+    private fun onSaveForm() {
 
         if (!uiState.value.isEnabledButton) {
             requestShowSnackBar("Faltan datos por rellenar")
@@ -234,10 +279,26 @@ class HomeViewModel @Inject constructor(
 
     }
 
+    // Función para limpiar el formulario
+    private fun onCleanForm() {
+        isEditing = false
+        hasLoadedForEditing = false
+        val initialState = HomeUiState(totalTimeFormatted = "00:00", isEditing = false)
+        updateUiState(initialState)
+        persistStateToDataStore()
+        loadDietsDetallesToShow()
+        validateForm()
+        viewModelScope.launch {
+            _eventChannel.send(HomeViewEvent.ScrollToTop)
+        }
+    }
+
+    // --- Acciones de diálogo ---
+
     /**
      * Se llama cuando el usuario confirma que quiere sobreescribir el día duplicado.
      */
-    fun onConfirmOverwrite() {
+    private fun onConfirmOverwrite() {
         viewModelScope.launch {
             val diaAGuardar = uiState.value.diaDuplicadoParaConfirmar ?: return@launch
             try {
@@ -258,11 +319,58 @@ class HomeViewModel @Inject constructor(
     /**
      * Se llama cuando el usuario cancela la sobreescritura (o cierra el diálogo).
      */
-    fun onDismissDialog() {
+    private fun onDismissDialog() {
         // Simplemente limpiamos el estado para ocultar el diálogo
         updateUiState(uiState.value.copy(diaDuplicadoParaConfirmar = null))
         persistStateToDataStore()
     }
+
+    // --- Acciones del selector de fecha ---
+
+    // Función para seleccionar la fecha de Hoy
+    private fun onTodaySelected() {
+        val today = Calendar.getInstance()
+        val day = today.get(Calendar.DAY_OF_MONTH)
+        val month = today.get(Calendar.MONTH) + 1
+        val year = today.get(Calendar.YEAR)
+        val formattedDate = String.format(
+            Locale.ROOT, "%02d/%02d/%d", day, month, year
+        )
+        onDateChange(formattedDate)
+        validateForm()
+    }
+
+    // Función para seleccionar otra fecha
+    private fun onOtherDaySelected(day: Int, month: Int, year: Int) {
+        val formattedDate = String.format(
+            Locale.ROOT, "%02d/%02d/%d", day, month, year
+        )
+        onDateChange(formattedDate)
+        validateForm()
+    }
+
+    // --- Acciones de sistema/navegación ---
+
+    // Función pàra controlar si se pulsa dos veces el botón "Atrás" para salir de la app
+    private fun onNavigateBackAttempt() {
+        val currentTime = System.currentTimeMillis()
+        if (currentTime - lastBackPressTime < doubleBackPressExitDelay) {
+            viewModelScope.launch {
+                _eventChannel.send(HomeViewEvent.ExitApp)
+            }
+            lastBackPressTime = 0L
+        } else {
+            lastBackPressTime = currentTime
+            requestShowSnackBar(application.getString(R.string.home_view_model_press_again_to_exit))
+        }
+    }
+
+    //================================================================================
+    // (6) FUNCIONES PÚBLICAS EXPUESTAS (No controladas por HomeAction)
+    //
+    // Funciones que deben ser públicas porque son llamadas desde fuera del
+    // flujo normal de la UI (ej. desde el NavigationWrapper).
+    //================================================================================
 
     /**
      * Carga los datos de un día existente en el formulario para su edición.
@@ -354,69 +462,6 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    // Función para limpiar el formulario
-    fun onCleanForm() {
-        isEditing = false
-        hasLoadedForEditing = false
-        val initialState = HomeUiState(totalTimeFormatted = "00:00", isEditing = false)
-        updateUiState(initialState)
-        persistStateToDataStore()
-        loadDietsDetallesToShow()
-        validateForm()
-        viewModelScope.launch {
-            _eventChannel.send(HomeViewEvent.ScrollToTop)
-        }
-    }
-
-
-    // --- Eventos del DatePicker ---
-    // Función para seleccionar la fecha de Hoy
-    fun onTodaySelected() {
-        val today = Calendar.getInstance()
-        val day = today.get(Calendar.DAY_OF_MONTH)
-        val month = today.get(Calendar.MONTH) + 1
-        val year = today.get(Calendar.YEAR)
-        val formattedDate = String.format(
-            Locale.ROOT, "%02d/%02d/%d", day, month, year
-        )
-        onDateChange(formattedDate)
-        validateForm()
-    }
-
-    // Función para seleccionar otra fecha
-    fun onOtherDaySelected(day: Int, month: Int, year: Int) {
-        val formattedDate = String.format(
-            Locale.ROOT, "%02d/%02d/%d", day, month, year
-        )
-        onDateChange(formattedDate)
-        validateForm()
-    }
-
-    // --- Eventos de Navegación y Sistema ---
-    // Función pàra controlar si se pulsa dos veces el botón "Atrás" para salir de la app
-    fun onNavigateBackAttempt() {
-        val currentTime = System.currentTimeMillis()
-        if (currentTime - lastBackPressTime < doubleBackPressExitDelay) {
-            viewModelScope.launch {
-                _eventChannel.send(HomeViewEvent.ExitApp)
-            }
-            lastBackPressTime = 0L
-        } else {
-            lastBackPressTime = currentTime
-            requestShowSnackBar(application.getString(R.string.home_view_model_press_again_to_exit))
-        }
-    }
-
-    // --- Función para solicitar mostrar un SnackBar ---
-    fun requestShowSnackBar(
-        message: String,
-        duration: SnackbarDuration = SnackbarDuration.Short
-    ) {
-        viewModelScope.launch {
-            _eventChannel.send(HomeViewEvent.ShowSnackbar(message, duration))
-        }
-    }
-
     fun onDietResultReturned(dietType: EnumDietaDetalle, selectedDietName: String) {
 
         viewModelScope.launch {
@@ -467,59 +512,21 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    // FALTA EL COMENTARIO
-    fun onEvent(event: HomeUiEvent) { // nunca usada
-        when (event) {
-            is HomeUiEvent.OnADRChange -> onADRChange(event.status)
-            is HomeUiEvent.OnDateChange -> onDateChange(event.date)
-            is HomeUiEvent.OnSaveForm -> onSaveForm()
-            is HomeUiEvent.OnCleanForm -> onCleanForm()
-            // ...
+    fun requestShowSnackBar(
+        message: String,
+        duration: SnackbarDuration = SnackbarDuration.Short
+    ) {
+        viewModelScope.launch {
+            _eventChannel.send(HomeViewEvent.ShowSnackbar(message, duration))
         }
     }
 
-    // FALTA EL COMENTARIO
-    fun handleAction(action: HomeAction) {
-        when (action) {
-            is HomeAction.OnADRChange -> onADRChange(action.selectedADR)
-            is HomeAction.OnDateChange -> onDateChange(action.date)
-            is HomeAction.OnStartTimeChange -> onStartTimeChange(action.time)
-            is HomeAction.OnEndTimeChange -> onEndTimeChange(action.time)
-            HomeAction.OnSaveForm -> onSaveForm()
-            HomeAction.OnCleanForm -> onCleanForm()
-            HomeAction.OnConfirmOverwrite -> onConfirmOverwrite()
-            HomeAction.OnDismissDialog -> onDismissDialog()
-            HomeAction.OnTodaySelected -> onTodaySelected()
-            is HomeAction.OnOtherDaySelected -> onOtherDaySelected(action.day, action.month, action.year)
-            HomeAction.OnNavigateBackAttempt -> onNavigateBackAttempt()
-        }
-    }
-
-    // =================================================================
-    // LÓGICA INTERNA (Funciones Privadas)
-    // =================================================================
-
-    private fun determineCalculationParams(dietName: String): Pair<String, Boolean> {
-        val ambito = dietName.uppercase()
-
-        // El Booleano esAdr solo es true si el ambito PLAZA está en SI
-        val esAdr = (ambito == EnumDietaGeneral.ADR.name) ||
-                (ambito == EnumDietaGeneral.PLAZA.name && _uiState.value.selectedADR == EnumADRStatus.SI)
-        return Pair(ambito, esAdr)
-    }
-
-    // Cada vez que el estado cambie, lo guardamos en el DataStore
-    private fun updateUiState(newState: HomeUiState) {
-        _uiState.value = newState
-    }
-
-    private fun persistStateToDataStore() {
-        if (!isEditing) {
-            viewModelScope.launch {
-                userPreferencesRepository.saveHomeUiState(_uiState.value)
-            }
-        }
-    }
+    //================================================================================
+    // (7) LÓGICA DE NEGOCIO INTERNA (PRIVADA)
+    //
+    // Funciones de ayuda, cálculos y lógica interna que soportan a los
+    // manejadores de acciones.
+    //================================================================================
 
     private fun validateForm() {
         val currentState = _uiState.value
@@ -533,6 +540,19 @@ class HomeViewModel @Inject constructor(
 
     }
 
+    private fun persistStateToDataStore() {
+        if (!isEditing) {
+            viewModelScope.launch {
+                userPreferencesRepository.saveHomeUiState(_uiState.value)
+            }
+        }
+    }
+
+    // Cada vez que el estado cambie, lo guardamos en el DataStore
+    private fun updateUiState(newState: HomeUiState) {
+        _uiState.value = newState
+    }
+
     //Función para calcular el tiempo de trabajo formateado
     private fun calcularTotalTime(startTime: TimeSelected?, endTime: TimeSelected?): Long {
         return horasCalculator.getTotalMinutesAsLong(
@@ -541,18 +561,6 @@ class HomeViewModel @Inject constructor(
             horaFin = endTime?.hour,
             minutoFin = endTime?.minute,
         )
-    }
-
-    private fun loadDietsDetallesToShow() {
-        // La lista de dietas depende del estado del ADR
-        val dietsToShow = listOf(
-            EnumDietaDetalle.DESAYUNO,
-            EnumDietaDetalle.COMIDA,
-            EnumDietaDetalle.CENA,
-            EnumDietaDetalle.DORMIR
-        )
-        updateUiState(_uiState.value.copy(dietsDetallesToShow = dietsToShow))
-        persistStateToDataStore()
     }
 
     private fun recalculateAllDietPrices(stateToCalculate: HomeUiState = uiState.value) {
@@ -600,6 +608,26 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    private fun determineCalculationParams(dietName: String): Pair<String, Boolean> {
+        val ambito = dietName.uppercase()
+
+        // El Booleano esAdr solo es true si el ambito PLAZA está en SI
+        val esAdr = (ambito == EnumDietaGeneral.ADR.name) ||
+                (ambito == EnumDietaGeneral.PLAZA.name && _uiState.value.selectedADR == EnumADRStatus.SI)
+        return Pair(ambito, esAdr)
+    }
+
+    private fun loadDietsDetallesToShow() {
+        // La lista de dietas depende del estado del ADR
+        val dietsToShow = listOf(
+            EnumDietaDetalle.DESAYUNO,
+            EnumDietaDetalle.COMIDA,
+            EnumDietaDetalle.CENA,
+            EnumDietaDetalle.DORMIR
+        )
+        updateUiState(_uiState.value.copy(dietsDetallesToShow = dietsToShow))
+        persistStateToDataStore()
+    }
 
     private fun extractAmbitoFromName(dietName: String): String {
         return dietName.uppercase()
@@ -670,12 +698,5 @@ data class SelectedDietInfo(val name: String, val price: Double)
 // Estados del ADR
 enum class EnumADRStatus { SI, NO }
 
-sealed class HomeUiEvent {
-    data class OnADRChange(val status: EnumADRStatus) : HomeUiEvent()
-    data class OnDateChange(val date: String) : HomeUiEvent()
-    // ... añade un evento para cada función pública ...
-    object OnSaveForm : HomeUiEvent()
-    object OnCleanForm : HomeUiEvent()
-}
 
 
