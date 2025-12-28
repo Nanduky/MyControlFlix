@@ -17,12 +17,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavController
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.domain.model.MenuItemSettings
 import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.ui.theme.SetStatusBarColor
-import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation
 
 
 /*
@@ -39,25 +37,26 @@ import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation
 @Composable
 // Barra de navegación superior
 fun MyAppTopAppBar(
-    navController: NavController,
-    onNavSelected: () -> Unit,
+    title: String,
+    onOpenDrawer: () -> Unit,
+    navigationIcon: @Composable (() -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {},
     onOpenSettings: () -> Unit,
+    onNavigateToSettings: () -> Unit,
     expandedSettings: Boolean,
     onDismissSettings: () -> Unit,
-    actions: @Composable RowScope.() -> Unit = {}
 ) {
 
 
     // Variable que contendrá los colores de MaterialTheme
     val myColors = MaterialTheme.colorScheme
-
     SetStatusBarColor(color = myColors.background, darkIcons = false)
 
     val menuItemSettings = listOf(
         MenuItemSettings(
             text = stringResource(R.string.appbar_item_settings),
             icon = Icons.Default.ChevronRight,
-            onClick = { navController.navigate(RutasDeNavigation.SettingsObj) }
+            onClick = onNavigateToSettings
         )
     )
 
@@ -65,19 +64,24 @@ fun MyAppTopAppBar(
     TopAppBar(
         title = {
             MyAppText(
-                text = stringResource(R.string.appbar_header_title),
+                text = title,
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold
             )
         },
         navigationIcon = {
-            Icon(
-                painter = painterResource(R.drawable.ic_menu),
-                contentDescription = stringResource(R.string.appbar_description_menu),
-                modifier = Modifier
-                    .clickable { onNavSelected() }
-                    .padding(start = Dimens.SpacingNormal, end = Dimens.SpacingNormal)
-            )
+            if (navigationIcon != null) {
+                navigationIcon()
+            } else {
+
+                Icon(
+                    painter = painterResource(R.drawable.ic_menu),
+                    contentDescription = stringResource(R.string.appbar_description_menu),
+                    modifier = Modifier
+                        .clickable { onOpenDrawer() }
+                        .padding(start = Dimens.SpacingNormal, end = Dimens.SpacingNormal)
+                )
+            }
         },
         actions = {
             actions() // Acciones que vienen de fuera del top app bar
@@ -94,7 +98,7 @@ fun MyAppTopAppBar(
                 MyAppMenuAjustes(
                     modifier = Modifier,
                     expandedSettings = expandedSettings,
-                    onDismiss = { onDismissSettings() },
+                    onDismiss = onDismissSettings,
                     menuList = menuItemSettings,
                 )
             }

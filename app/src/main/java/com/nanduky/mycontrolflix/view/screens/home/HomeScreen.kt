@@ -322,5 +322,6 @@ sealed interface HomeAction {
     object OnTodaySelected : HomeAction
     data class OnOtherDaySelected(val day: Int, val month: Int, val year: Int) : HomeAction
     object OnNavigateBackAttempt : HomeAction
+    object OnCancelEdit : HomeAction
 }
 

@@ -131,10 +131,12 @@
     <string name="header_dormir">DORMIR</string>
     <string name="header_extras">EXTRAS</string>
 
-    MyAppIconHome.kt
+    // MyAppIconHome.kt
     <string name="go_home_icon_description">Ir a inicio</string>
 
-
+   // NavigationWrapper.kt
+    <string name="edit_name">Editando día</string>
+    <string name="edit_cancel">Cancelar Edición</string>
 
 </resources>
 

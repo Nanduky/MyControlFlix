@@ -130,10 +130,16 @@ class HomeViewModel @Inject constructor(
             HomeAction.OnConfirmOverwrite -> onConfirmOverwrite()
             HomeAction.OnDismissDialog -> onDismissDialog()
             HomeAction.OnTodaySelected -> onTodaySelected()
-            is HomeAction.OnOtherDaySelected -> onOtherDaySelected(action.day, action.month, action.year)
+            is HomeAction.OnOtherDaySelected -> onOtherDaySelected(
+                action.day,
+                action.month,
+                action.year
+            )
+
             HomeAction.OnNavigateBackAttempt -> onNavigateBackAttempt()
-    }
+            is HomeAction.OnCancelEdit -> onCleanForm()
         }
+    }
 
     //================================================================================
     // (5) MANEJADORES DE ACCIONES (PRIVADOS)

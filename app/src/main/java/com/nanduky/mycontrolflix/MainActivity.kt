@@ -15,7 +15,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,7 +26,6 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.toRoute
 import com.nanduky.mycontrolflix.ui.components.MyAppTopAppBar
 import com.nanduky.mycontrolflix.ui.composables.MyModalDrawer
 import com.nanduky.mycontrolflix.ui.theme.MyControlFlixTheme
@@ -50,39 +48,35 @@ class MainActivity : ComponentActivity() {
                 CompositionLocalProvider(
                     LocalViewModelStoreOwner provides viewModelStoreOwner
                 ) {
-
                     // Estado del menú lateral (drawer), inicialmente cerrado
                     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
                     // Crea un ámbito de corrutinas para abrir y cerrar el menú lateral
                     val scope = rememberCoroutineScope()
                     // Crea el controlador de navegación
                     val navController = rememberNavController()
-                    var expandedSettings by remember { mutableStateOf(false) }
 
-                    // Variable para almacenar las acciones de la barra superior
-                    var topAppBarActions by remember {
-                        mutableStateOf<@Composable RowScope.() -> Unit>({}) // Un Composable vacío
-                    }
+                    // --- ESTADOS DE LA UI ---
+                    var expandedSettings by remember { mutableStateOf(false) }
 
                     // Variable para almacenar las acciones de la barra inferior
                     var bottomBar by remember {
                         mutableStateOf<@Composable () -> Unit>({})
                     }
 
-                    // Obtener la entrada actual de la pila de navegación
-                    val navBackStackEntry by navController.currentBackStackEntryAsState()
-
-                    //  Este LaunchedEffect se ejecutará CADA VEZ que navBackStackEntry cambie
-                    LaunchedEffect(navBackStackEntry) {
-                        val currentRoute = try {
-                            navBackStackEntry?.toRoute<RutasDeNavigation>()
-                        } catch (_: IllegalArgumentException) { null }
-
-                        // Si la ruta actual NO ES DrawerDocument, nos aseguramos de limpiar la barra.
-                        if (currentRoute !is RutasDeNavigation.DrawerDocument) {
-                            bottomBar = {}
-                        }
+                    // --- NUEVOS ESTADOS PARA LA TOPAPPBAR (EL BUENO) ---
+                    var topAppBarTitle by remember { mutableStateOf(getString(R.string.app_name)) }
+                    var topAppBarNavIcon by remember {
+                        mutableStateOf<(@Composable () -> Unit)?>(
+                            null
+                        )
                     }
+                    // Variable para almacenar las acciones de la barra superior
+                    var topAppBarActions by remember {
+                        mutableStateOf<@Composable RowScope.() -> Unit>({})
+                    }
+
+                    // Obtener la entrada actual de la pila de navegación
+                    val navBackStackEntry by navController.currentBackStackEntryAsState() // nunca usado
 
                     // Crea el menú lateral deslizante
                     MyModalDrawer(
@@ -99,7 +93,6 @@ class MainActivity : ComponentActivity() {
                                 drawerState.close()
                             }
                         }
-
                     ) {
                         // Crea el andamiaje visual (barra superior, contenido, etc.)
                         Scaffold(
@@ -107,23 +100,23 @@ class MainActivity : ComponentActivity() {
                             // Añade una barra superior personalizada
                             topBar = {
                                 MyAppTopAppBar(
-                                    navController = navController,
-                                    onNavSelected = {
-                                        // Al hacer click en el icono del AppBar, lanza una corrutina...
-                                        scope.launch {
-                                            // ...que abre el menú lateral
-                                            drawerState.open()
-                                        }
-                                    },
+                                    title = topAppBarTitle,
+                                    onOpenDrawer = { scope.launch { drawerState.open() } },
+                                    navigationIcon = topAppBarNavIcon,
+                                    actions = topAppBarActions,
                                     // Al hacer click en el icono de ajustes, abre el menú de ajustes
                                     onOpenSettings = { expandedSettings = true },
+                                    onNavigateToSettings = {
+                                        navController.navigate(
+                                            RutasDeNavigation.SettingsObj
+                                        )
+                                    },
                                     expandedSettings = expandedSettings,
                                     onDismissSettings = { expandedSettings = false },
-                                    actions = topAppBarActions
                                 )
                             },
                             // Añade una barra inferior personalizada
-                            bottomBar =  bottomBar
+                            bottomBar = { bottomBar() }
                         ) { innerPadding ->
                             Box(
                                 modifier = Modifier
@@ -135,12 +128,12 @@ class MainActivity : ComponentActivity() {
                                 // Contenedor de navegación donde están las vistas
                                 NavigationWrapper(
                                     navController = navController,
-                                    onComposing = { newActions ->
+                                    onTitleChange = { newTitle -> topAppBarTitle = newTitle },
+                                    onNavIconChange = { newIcon -> topAppBarNavIcon = newIcon },
+                                    onActionsChange = { newActions ->
                                         topAppBarActions = newActions
                                     },
-                                    onBottomBarChange = { newBottomBar ->
-                                        bottomBar = newBottomBar
-                                    }
+                                    onBottomBarChange = { newBottomBar -> bottomBar = newBottomBar }
                                 )
                             }
                         }
