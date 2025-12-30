@@ -101,6 +101,7 @@ class HomeViewModel @Inject constructor(
                 if (isEditing) {
                     return@onEach
                 }
+
                 _uiState.value = savedState
 
                 // Si la lista de dietas está vacía (primera vez), la cargamos.
@@ -135,9 +136,15 @@ class HomeViewModel @Inject constructor(
                 action.month,
                 action.year
             )
-
             HomeAction.OnNavigateBackAttempt -> onNavigateBackAttempt()
-            is HomeAction.OnCancelEdit -> onCleanForm()
+            HomeAction.OnCancelEdit -> {
+                // Cuando cancela, simplemente queremos volver atrás.
+                isEditing = false // Reseteamos el estado interno
+                hasLoadedForEditing = false
+                viewModelScope.launch {
+                    _eventChannel.send(HomeViewEvent.NavigateBack)
+                }
+            }
         }
     }
 
@@ -264,21 +271,32 @@ class HomeViewModel @Inject constructor(
 
         viewModelScope.launch {
             val diaExistente = homeRepository.getDiaByFecha(diaEntity.fecha)
-            if (diaExistente != null && diaExistente.totalMinutos > 0) {
-                // Si existe, actualizamos el estado para que la UI muestre el diálogo
-                updateUiState(currentState.copy(diaDuplicadoParaConfirmar = diaEntity))
-                persistStateToDataStore()
-            } else {
+
+            if(isEditing){
+                // Si estamos editando, actualizamos el día existente
                 try {
                     homeRepository.saveDay(diaEntity)
+                    requestShowSnackBar("Día actualizado correctamente")
                     isEditing = false
-                    updateUiState(currentState.copy(isEditing = false))
-                    persistStateToDataStore()
-
-                    requestShowSnackBar("Datos guardados correctamente")
-                    onCleanForm()
-                } catch (e: Exception) {
-                    requestShowSnackBar("Error al guardar en la BBDD: ${e.message}")
+                    hasLoadedForEditing = false
+//                    savedStateHandle["edit_success"] = true
+                    _eventChannel.send(HomeViewEvent.NavigateBack)
+                }catch (e: Exception) {
+                    requestShowSnackBar("Error al actualizar: ${e.message}")
+                }
+            } else {
+                // Si no estamos editando, comprobamos si el día ya existe
+                if (diaExistente != null && diaExistente.totalMinutos > 0) {
+                    // Si existe, actualizamos el estado para que la UI muestre el diálogo
+                    updateUiState(currentState.copy(diaDuplicadoParaConfirmar = diaEntity))
+                } else {
+                    try{
+                        homeRepository.saveDay(diaEntity)
+                        requestShowSnackBar("Día guardado correctamente")
+                        onCleanForm()
+                    } catch (e: Exception){
+                        requestShowSnackBar("Error al guardar: ${e.message}")
+                    }
                 }
             }
         }
@@ -384,9 +402,7 @@ class HomeViewModel @Inject constructor(
      */
     fun loadDayToEdit(fecha: String) {
         // Si ya hemos cargado los datos para editar, no hacemos NADA más.
-        if (hasLoadedForEditing) {
-            return
-        }
+        if (hasLoadedForEditing) return
         hasLoadedForEditing = true
         isEditing = true
 
@@ -450,6 +466,7 @@ class HomeViewModel @Inject constructor(
 
                     // Pasa a modo edición el homeScreen
                     isEditing = true,
+                    isEnabledButton = true,
                     dietsDetallesToShow = listOf(
                         EnumDietaDetalle.DESAYUNO,
                         EnumDietaDetalle.COMIDA,
@@ -461,7 +478,6 @@ class HomeViewModel @Inject constructor(
 
                 // Una vez cargado, recalculamos los precios y validamos e formulario
                 recalculateAllDietPrices(stateToCalculate = newState)
-                validateForm()
             } else {
                 requestShowSnackBar("Error: No se encontró el día a editar.")
             }
@@ -537,13 +553,22 @@ class HomeViewModel @Inject constructor(
     private fun validateForm() {
         val currentState = _uiState.value
 
-        val isFormNowValid = currentState.selectedDate.isNotBlank() &&
-                currentState.startTime != null &&
-                currentState.endTime != null
+        if (_uiState.value.isEditing) {
+            // NO HACEMOS NADA. No tocamos el estado del botón.
+            return
+        }
+        val isFormNowValid = _uiState.value.selectedDate.isNotBlank() &&
+                _uiState.value.startTime != null &&
+                _uiState.value.endTime != null
 
+/*        val isFormNowValid = if(currentState.isEditing){
+            true
+        } else {
+            currentState.selectedDate.isNotBlank() &&
+                    currentState.startTime != null &&
+                    currentState.endTime != null
+        }*/
         updateUiState(currentState.copy(isEnabledButton = isFormNowValid))
-        persistStateToDataStore()
-
     }
 
     private fun persistStateToDataStore() {

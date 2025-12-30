@@ -55,6 +55,189 @@ class DocumentViewModel @Inject constructor(
 
 
     init {
+        // Carga inicial de datos
+        loadLastRegisteredMonth()
+        /*
+                // Observador para refrescar datos tras una edición
+                savedStateHandle.getLiveData<Boolean>("edit_success")
+                    .observeForever { success ->
+                        if (success == true) {
+                            // Si volvemos de editar, recargamos los datos
+                            loadLastRegisteredMonth()
+                            // Limpiamos la señal
+                            savedStateHandle["edit_success"] = false
+                        }
+                    }
+                */
+    }
+
+    // =================================================================
+    // GESTORES DE EVENTOS DE LA UI (Funciones Públicas)
+    // =================================================================
+
+    /**
+     * Actualiza el nivel de zoom de la pantalla.     *
+     * @param newZoomLevel El nuevo nivel de zoom.
+     */
+    fun onZoomChanged(newZoomLevel: Float) {
+        updateStateAndPersist(_uiState.value.copy(zoomLevel = newZoomLevel))
+    }
+
+    // Función para los dias seleccionados
+    fun onDiaSeleccionado(fecha: String) {
+        _uiState.update { currentState ->
+            val seleccionActual = currentState.fechasSeleccionadas.toMutableList()
+            if (seleccionActual.contains(fecha)) {
+                seleccionActual.remove(fecha) // Si ya estaba, la quita
+            } else {
+                seleccionActual.add(fecha) // Si no estaba, la añade
+            }
+            currentState.copy(fechasSeleccionadas = seleccionActual)
+        }
+    }
+
+    /** Cancela el modo selección, limpiando la lista. */
+    fun onCancelSelection() {
+        _uiState.update { it.copy(fechasSeleccionadas = emptyList()) }
+    }
+
+    /** Selecciona o deselecciona todos los días del mes. */
+    fun onSelectAll() {
+        _uiState.update { currentState ->
+            val todasLasFechas = currentState.dias.map { it.fecha }
+            // Si ya están todas seleccionadas, deselecciona. Si no, selecciona todas.
+            val nuevasSelecciones =
+                if (currentState.fechasSeleccionadas.size == todasLasFechas.size) {
+                    emptyList()
+                } else {
+                    todasLasFechas
+                }
+            currentState.copy(fechasSeleccionadas = nuevasSelecciones)
+        }
+    }
+
+    /**
+     * Resetea los datos de los días seleccionados con opción a deshacer.
+     */
+    fun onDeleteSelected() {
+        val currentState = _uiState.value
+        val fechasAResetear = currentState.fechasSeleccionadas
+        if (fechasAResetear.isEmpty()) return
+
+        // Guardar una copia de los días a borrar
+        diasResetsTemporalmente = currentState.dias.filter { it.fecha in fechasAResetear }
+
+        // Resetear los días seleccionados
+        val diasActualizados = currentState.dias.map { dia ->
+            if (dia.fecha in fechasAResetear) {
+                // Si está en la lista, se resetea
+                dia.copy(
+                    esAdr = false,
+                    horaInicio = "",
+                    horaFinal = "",
+                    totalMinutos = 0,
+                    totalDietas = 0.0,
+                    desayuno = 0.0,
+                    comida = 0.0,
+                    cena = 0.0,
+                    dormir = 0.0,
+                    extras = 0.0
+                )
+            } else {
+                // si no, se devuelve tal cual
+                dia
+            }
+        }
+
+        // Recalcular los totales con la nueva lista reseteada
+        val nuevosTotales = TotalsState(
+            totalHoras = diasActualizados.sumOf { it.totalMinutos.toLong() },
+            totalDiasAdr = diasActualizados.count { it.esAdr },
+            totalDesayuno = diasActualizados.sumOf { it.desayuno },
+            totalComida = diasActualizados.sumOf { it.comida },
+            totalCena = diasActualizados.sumOf { it.cena },
+            totalDormir = diasActualizados.sumOf { it.dormir },
+            totalDietas = diasActualizados.sumOf { it.totalDietas },
+            totalExtras = diasActualizados.sumOf { it.extras }
+        )
+
+        // Actualizar el estado de la UI
+        _uiState.update {
+            it.copy(
+                dias = diasActualizados,
+                totales = nuevosTotales,
+                fechasSeleccionadas = emptyList(),
+                showUndoDeleteSnackbar = true,
+                undoMessage = "Se han borrado ${diasResetsTemporalmente.size} días."
+            )
+        }
+
+
+        // Lanzar corrutina con delay para el borrado definitivo
+        resetJob?.cancel() // Cancela el borrado
+        resetJob = viewModelScope.launch(Dispatchers.IO) {
+            delay(3000)
+
+            // Si no se cancela, ejecutamos el borrado definitivo
+            useCaseResetDays(fechasAResetear)
+        }
+    }
+
+    /**
+     * Cancela el borrado y restaura los días en la UI.
+     */
+    fun onUndoDelete() {
+        // Cancelar el Job de borrado definitivo
+        resetJob?.cancel()
+
+        // Restaurar los días en la UI
+        val diasRestaurados = _uiState.value.dias.map { diaActual ->
+            diasResetsTemporalmente.find { it.fecha == diaActual.fecha } ?: diaActual
+
+        }
+
+        // Recalcular los totales con la nueva lista restaurada
+        val totalesRestaurados = TotalsState(
+            totalHoras = diasRestaurados.sumOf { it.totalMinutos.toLong() },
+            totalDiasAdr = diasRestaurados.count { it.esAdr },
+            totalDesayuno = diasRestaurados.sumOf { it.desayuno },
+            totalComida = diasRestaurados.sumOf { it.comida },
+            totalCena = diasRestaurados.sumOf { it.cena },
+            totalDormir = diasRestaurados.sumOf { it.dormir },
+            totalDietas = diasRestaurados.sumOf { it.totalDietas },
+            totalExtras = diasRestaurados.sumOf { it.extras }
+        )
+
+        // Actualizar el estado de la UI
+        _uiState.update {
+            it.copy(
+                dias = diasRestaurados,
+                totales = totalesRestaurados,
+                showUndoDeleteSnackbar = false,
+            )
+        }
+        // Limpiar la copia temporal
+        diasResetsTemporalmente = emptyList()
+
+
+    }
+
+    /**
+     * Ocultar el snackbar después de que se haya mostrado
+     */
+    fun onSnackbarShown() {
+        _uiState.update { it.copy(showUndoDeleteSnackbar = false, undoMessage = "") }
+    }
+
+
+    // ================================================================= 
+    // LÓGICA INTERNA (Funciones Privadas)
+    // =================================================================
+
+    /**
+     * Carga y procesa los datos del último mes registrado y actualiza el estado de la UI.
+     */
+    fun loadLastRegisteredMonth() {
         viewModelScope.launch {
             // No ponemos isLoading a true. Queremos que la tabla aparezca de golpe.
 
@@ -154,169 +337,6 @@ class DocumentViewModel @Inject constructor(
             _uiState.value = finalState
         }
     }
-
-    // =================================================================
-    // GESTORES DE EVENTOS DE LA UI (Funciones Públicas)
-    // =================================================================
-
-    /**
-     * Actualiza el nivel de zoom de la pantalla.     *
-     * @param newZoomLevel El nuevo nivel de zoom.
-     */
-    fun onZoomChanged(newZoomLevel: Float) {
-        updateStateAndPersist(_uiState.value.copy(zoomLevel = newZoomLevel))
-    }
-
-    // Función para los dias seleccionados
-    fun onDiaSeleccionado(fecha: String) {
-        _uiState.update { currentState ->
-            val seleccionActual = currentState.fechasSeleccionadas.toMutableList()
-            if (seleccionActual.contains(fecha)) {
-                seleccionActual.remove(fecha) // Si ya estaba, la quita
-            } else {
-                seleccionActual.add(fecha) // Si no estaba, la añade
-            }
-            currentState.copy(fechasSeleccionadas = seleccionActual)
-        }
-    }
-
-    /** Cancela el modo selección, limpiando la lista. */
-    fun onCancelSelection() {
-        _uiState.update { it.copy(fechasSeleccionadas = emptyList()) }
-    }
-
-    /** Selecciona o deselecciona todos los días del mes. */
-    fun onSelectAll() {
-        _uiState.update { currentState ->
-            val todasLasFechas = currentState.dias.map { it.fecha }
-            // Si ya están todas seleccionadas, deselecciona. Si no, selecciona todas.
-            val nuevasSelecciones =
-                if (currentState.fechasSeleccionadas.size == todasLasFechas.size) {
-                    emptyList()
-                } else {
-                    todasLasFechas
-                }
-            currentState.copy(fechasSeleccionadas = nuevasSelecciones)
-        }
-    }
-
-    /**
-     * Resetea los datos de los días seleccionados con opción a deshacer.
-     */
-    fun onDeleteSelected() {
-        val currentState = _uiState.value
-        val fechasAResetear = currentState.fechasSeleccionadas
-        if (fechasAResetear.isEmpty()) return
-
-        // Guardar una copia de los días a borrar
-        diasResetsTemporalmente = currentState.dias.filter { it.fecha in fechasAResetear }
-
-        // Resetear los días seleccionados
-        val diasActualizados = currentState.dias.map { dia ->
-            if (dia.fecha in fechasAResetear) {
-                // Si está en la lista, se resetea
-                dia.copy(
-                    esAdr = false,
-                    horaInicio = "",
-                    horaFinal = "",
-                    totalMinutos = 0,
-                    totalDietas = 0.0,
-                    desayuno = 0.0,
-                    comida = 0.0,
-                    cena = 0.0,
-                    dormir = 0.0,
-                    extras = 0.0
-                )
-            } else {
-                // si no, se devuelve tal cual
-                dia
-            }
-        }
-
-        // Recalcular los totales con la nueva lista reseteada
-        val nuevosTotales = TotalsState(
-            totalHoras = diasActualizados.sumOf { it.totalMinutos.toLong() },
-            totalDiasAdr = diasActualizados.count { it.esAdr },
-            totalDesayuno = diasActualizados.sumOf { it.desayuno },
-            totalComida = diasActualizados.sumOf { it.comida },
-            totalCena = diasActualizados.sumOf { it.cena },
-            totalDormir = diasActualizados.sumOf { it.dormir },
-            totalDietas = diasActualizados.sumOf { it.totalDietas },
-            totalExtras = diasActualizados.sumOf { it.extras }
-        )
-
-        // Actualizar el estado de la UI
-        _uiState.update{
-            it.copy(
-                dias = diasActualizados,
-                totales = nuevosTotales,
-                fechasSeleccionadas = emptyList(),
-                showUndoDeleteSnackbar = true,
-                undoMessage = "Se han borrado ${diasResetsTemporalmente.size} días."
-            )
-        }
-
-
-        // Lanzar corrutina con delay para el borrado definitivo
-        resetJob?.cancel() // Cancela el borrado
-        resetJob = viewModelScope.launch(Dispatchers.IO) {
-            delay(3000)
-
-            // Si no se cancela, ejecutamos el borrado definitivo
-            useCaseResetDays(fechasAResetear)
-        }
-    }
-
-    /**
-     * Cancela el borrado y restaura los días en la UI.
-     */
-    fun onUndoDelete() {
-        // Cancelar el Job de borrado definitivo
-        resetJob?.cancel()
-
-        // Restaurar los días en la UI
-        val diasRestaurados = _uiState.value.dias.map{diaActual ->
-            diasResetsTemporalmente.find { it.fecha == diaActual.fecha } ?: diaActual
-
-        }
-
-        // Recalcular los totales con la nueva lista restaurada
-        val totalesRestaurados = TotalsState(
-            totalHoras = diasRestaurados.sumOf { it.totalMinutos.toLong() },
-            totalDiasAdr = diasRestaurados.count { it.esAdr },
-            totalDesayuno = diasRestaurados.sumOf { it.desayuno },
-            totalComida = diasRestaurados.sumOf { it.comida },
-            totalCena = diasRestaurados.sumOf { it.cena },
-            totalDormir = diasRestaurados.sumOf { it.dormir },
-            totalDietas = diasRestaurados.sumOf { it.totalDietas },
-            totalExtras = diasRestaurados.sumOf { it.extras }
-        )
-
-        // Actualizar el estado de la UI
-        _uiState.update {
-            it.copy(
-                dias = diasRestaurados,
-                totales = totalesRestaurados,
-                showUndoDeleteSnackbar = false,
-            )
-        }
-        // Limpiar la copia temporal
-        diasResetsTemporalmente = emptyList()
-
-
-    }
-
-    /**
-     * Ocultar el snackbar después de que se haya mostrado
-     */
-    fun onSnackbarShown() {
-        _uiState.update { it.copy(showUndoDeleteSnackbar = false, undoMessage = "") }
-    }
-
-
-    // ================================================================= 
-    // LÓGICA INTERNA (Funciones Privadas)
-    // =================================================================
 
     /**
      * Genera la lista completa de días para un mes, rellenando los días que faltan.
