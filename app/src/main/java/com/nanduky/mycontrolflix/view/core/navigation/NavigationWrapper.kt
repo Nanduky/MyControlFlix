@@ -1,5 +1,6 @@
 package com.nanduky.mycontrolflix.view.core.navigation
 
+
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.RowScope
@@ -43,6 +44,7 @@ import com.nanduky.mycontrolflix.view.screens.diets.DietsAniosViewModel
 import com.nanduky.mycontrolflix.view.screens.diets.DietsScreen
 import com.nanduky.mycontrolflix.view.screens.diets.SelectedDietScreen
 import com.nanduky.mycontrolflix.view.screens.documents.DocumentScreen
+import com.nanduky.mycontrolflix.view.screens.documents.DocumentViewModel
 import com.nanduky.mycontrolflix.view.screens.home.EnumADRStatus
 import com.nanduky.mycontrolflix.view.screens.home.HomeAction
 import com.nanduky.mycontrolflix.view.screens.home.HomeScreen
@@ -91,9 +93,9 @@ fun NavigationWrapper(
             val cancelDescription = stringResource(R.string.edit_cancel)
 
             // Se ejecuta al entrar el la pantalla Home
-            LaunchedEffect(navBackStackEntry,uiState.isEditing) {
+            LaunchedEffect(navBackStackEntry, uiState.isEditing) {
                 // --- MODO EDICIÓN ---
-                if(uiState.isEditing){
+                if (uiState.isEditing) {
                     onTitleChange(appNameTitleEditing)
 
                     onNavIconChange {
@@ -108,7 +110,7 @@ fun NavigationWrapper(
                         )
                     }
                     // En el modo edición no hay acciones
-                    onActionsChange{}
+                    onActionsChange {}
                 } else {
                     // --- MODO NORMAL ---
                     onTitleChange(appNameTitleNormal)
@@ -181,6 +183,14 @@ fun NavigationWrapper(
                         is HomeViewEvent.ScrollToTop -> listState.animateScrollToItem(0)
                         is HomeViewEvent.ShowToast -> {
                             Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                        }
+
+                        is HomeViewEvent.NavigateBack -> {
+                            // Le decimos a la pantalla anterior ('DocumentScreen') que la edición fue un éxito.
+                            navController.previousBackStackEntry
+                                ?.savedStateHandle
+                                ?.set("edit_success", true)
+                            navController.popBackStack()
                         }
                     }
                 }
@@ -269,7 +279,7 @@ fun NavigationWrapper(
                     )
                 }
 
-                onActionsChange {  }
+                onActionsChange { }
             }
 
             OthersActivityScreen(
@@ -282,6 +292,24 @@ fun NavigationWrapper(
          * Ruta para la pantalla de documentos (ej. Hoja Mensual).
          */
         composable<DrawerDocument> { navBackStackEntry ->
+            //Obtener el viewModel
+            val documentViewModel: DocumentViewModel = hiltViewModel()
+            // Recogemos el resultado que nos manda la pantalla Home.
+            val editSuccess by navBackStackEntry.savedStateHandle
+                .getStateFlow("edit_success", false) // Valor inicial 'false'
+                .collectAsStateWithLifecycle()
+
+
+            LaunchedEffect(editSuccess) {
+                if (editSuccess) {
+                    // Si el resultado es 'true', le decimos al ViewModel que recargue.
+                    documentViewModel.loadLastRegisteredMonth()
+                    // Y MUY IMPORTANTE: reseteamos el estado para que no se vuelva
+                    // a ejecutar si solo hay una recomposición.
+                    navBackStackEntry.savedStateHandle["edit_success"] = false
+                }
+            }
+
             // Configuración para Documentos
             LaunchedEffect(Unit) {
                 onTitleChange("Mes actual")
@@ -296,7 +324,11 @@ fun NavigationWrapper(
                 }
                 onActionsChange { MyAppIconHome(navController = navController) }
             }
-            DocumentScreen(navController = navController, onBottomBarChange = onBottomBarChange)
+            DocumentScreen(
+                documentViewModel = documentViewModel,
+                navController = navController,
+                onBottomBarChange = onBottomBarChange
+            )
         }
 
         /**
@@ -400,7 +432,7 @@ fun NavigationWrapper(
          */
         composable<SelectedDiets> { navBackStackEntry ->
             val ruta = navBackStackEntry.toRoute<SelectedDiets>()
-            //¿aqui no es neceario el LaunchedEffect?
+            //¿aquí no es necesario el LaunchedEffect?
             SelectedDietScreen(
                 navController = navController,
                 dietType = ruta.dietType,

@@ -24,7 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.navigation.NavGraph.Companion.findStartDestination
-import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.nanduky.mycontrolflix.ui.components.MyAppTopAppBar
 import com.nanduky.mycontrolflix.ui.composables.MyModalDrawer
@@ -74,9 +73,6 @@ class MainActivity : ComponentActivity() {
                     var topAppBarActions by remember {
                         mutableStateOf<@Composable RowScope.() -> Unit>({})
                     }
-
-                    // Obtener la entrada actual de la pila de navegación
-                    val navBackStackEntry by navController.currentBackStackEntryAsState() // nunca usado
 
                     // Crea el menú lateral deslizante
                     MyModalDrawer(

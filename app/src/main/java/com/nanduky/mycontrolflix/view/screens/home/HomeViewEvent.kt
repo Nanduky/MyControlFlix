@@ -40,7 +40,16 @@ sealed interface HomeViewEvent {
      */
     object ScrollToTop : HomeViewEvent
 
+    /**
+     * Evento para mostrar un Toast en la UI.
+     * @property message El texto que se mostrará en el Toast.
+     */
     data class ShowToast(val message: String) : HomeViewEvent
+
+    /**
+     * Evento para navegar hacia atrás y volver a la pantalla anterior.
+     */
+    object NavigateBack : HomeViewEvent
 
 }
 
