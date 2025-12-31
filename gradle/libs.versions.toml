@@ -4,7 +4,7 @@
 agp = "8.12.3"
 kotlin = "2.2.21"
 kotlinParcelize = "2.2.21"
-ksp = "2.2.20-2.0.2"
+ksp = "2.2.21-2.0.4"
 
 # --- Grupo de AndroidX Core y Jetpack ---
 coreKtx = "1.17.0"
