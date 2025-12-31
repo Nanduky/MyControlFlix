@@ -29,7 +29,7 @@ import com.nanduky.mycontrolflix.ui.components.MyAppTopAppBar
 import com.nanduky.mycontrolflix.ui.composables.MyModalDrawer
 import com.nanduky.mycontrolflix.ui.theme.MyControlFlixTheme
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationWrapper
-import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation
+import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -104,7 +104,7 @@ class MainActivity : ComponentActivity() {
                                     onOpenSettings = { expandedSettings = true },
                                     onNavigateToSettings = {
                                         navController.navigate(
-                                            RutasDeNavigation.SettingsObj
+                                            NavigationDestinations.SettingsObj
                                         )
                                     },
                                     expandedSettings = expandedSettings,

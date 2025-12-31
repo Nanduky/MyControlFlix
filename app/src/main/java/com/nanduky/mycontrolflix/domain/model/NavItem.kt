@@ -2,7 +2,7 @@ package com.nanduky.mycontrolflix.domain.model
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation
+import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations
 
 /*
 * Autor: Fernando Piñón (nanduky)
@@ -21,7 +21,7 @@ import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation
  * @param iconResId El ID del recurso de drawable para el icono (ej. R.drawable.ic_home).
  */
 data class NavItem(
-    val route: RutasDeNavigation,
+    val route: NavigationDestinations,
     @param:StringRes val labelResId: Int,
     @param:DrawableRes val iconResId: Int
 )

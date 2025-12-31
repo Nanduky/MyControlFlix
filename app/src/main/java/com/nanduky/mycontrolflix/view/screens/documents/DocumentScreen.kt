@@ -45,7 +45,7 @@ import com.nanduky.mycontrolflix.ui.theme.MyTheme
 import com.nanduky.mycontrolflix.utils.dosDecimales
 import com.nanduky.mycontrolflix.utils.formatTotalMinutes
 import com.nanduky.mycontrolflix.utils.getDayOfWeekAsInt
-import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation
+import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations
 import com.nanduky.mycontrolflix.view.screens.documents.components.DocumentActionsBottomBar
 import java.util.Calendar
 
@@ -79,7 +79,7 @@ fun DocumentScreen(
                     onEditClick = {
                         val fechaAEditar = state.fechasSeleccionadas.first()
                         // Navegamos a la ruta Home, pasándole la fecha a editar
-                        navController.navigate(RutasDeNavigation.Home(dateToEdit = fechaAEditar))
+                        navController.navigate(NavigationDestinations.Home(dateToEdit = fechaAEditar))
                     },
                     onCancelClick = { documentViewModel.onCancelSelection() }
                 )

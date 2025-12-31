@@ -7,7 +7,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import com.nanduky.mycontrolflix.R
-import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation
+import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations
 
 
 /*
@@ -23,7 +23,7 @@ import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation
  */
 @Composable
 fun MyAppIconHome(navController: NavController) {
-    IconButton(onClick = { navController.navigate(RutasDeNavigation.Home()) }) {
+    IconButton(onClick = { navController.navigate(NavigationDestinations.Home()) }) {
         Icon(
             painter = painterResource(id = R.drawable.ic_home),
             contentDescription = stringResource(R.string.go_home_icon_description)

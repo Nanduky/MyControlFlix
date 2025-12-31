@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 
 /*
  * Autor: Fernando Piñón (nanduky)
- * Archivo: RutasDeNavigation.kt
+ * Archivo: NavigationDestinations.kt
  * Fecha de creación: 12/10/2025 a las 22:04
  *
  */
@@ -18,36 +18,36 @@ import kotlinx.serialization.Serializable
  * de Navigation Compose los pase como argumentos.
  */
 @Serializable
-sealed interface RutasDeNavigation {
+sealed interface NavigationDestinations {
     /**
      * Ruta para la pantalla principal (Home).
      * @param dateToEdit La fecha del día a editar (ej: "25/12/2025").
      *                   Es opcional (nullable) para cuando se crea un día nuevo.
      */
     @Serializable
-    data class Home(val dateToEdit: String? = null) : RutasDeNavigation
+    data class Home(val dateToEdit: String? = null) : NavigationDestinations
 
     @Serializable
-    data object OtherActivity : RutasDeNavigation
+    data object OtherActivity : NavigationDestinations
 
     @Serializable
-    data object DrawerDocument : RutasDeNavigation
+    data object DrawerDocument : NavigationDestinations
 
     @Serializable
-    data object DrawerArchive : RutasDeNavigation
+    data object DrawerArchive : NavigationDestinations
 
     @Serializable
-    data object SettingsObj : RutasDeNavigation
+    data object SettingsObj : NavigationDestinations
 
     @Serializable
-    data object DrawerDietsAnios : RutasDeNavigation
+    data object DrawerDietsAnios : NavigationDestinations
 
     /**
      * Ruta para la pantalla que muestra las dietas de un año específico.
      * @property anio El año del que se quieren mostrar las dietas.
      */
     @Serializable
-    data class Diets(val anio: Int) : RutasDeNavigation
+    data class Diets(val anio: Int) : NavigationDestinations
 
 
     /**
@@ -56,7 +56,7 @@ sealed interface RutasDeNavigation {
      */
     @Serializable
     data class SelectedDiets(val dietType: EnumDietaDetalle, val dietNames: List<String>) :
-        RutasDeNavigation
+        NavigationDestinations
 
 
 }

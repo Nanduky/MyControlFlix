@@ -30,14 +30,14 @@ import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.domain.model.EnumDietaGeneral
 import com.nanduky.mycontrolflix.ui.components.MyAppIconHome
-import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.Diets
-import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.DrawerArchive
-import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.DrawerDietsAnios
-import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.DrawerDocument
-import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.Home
-import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.OtherActivity
-import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.SelectedDiets
-import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation.SettingsObj
+import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.Diets
+import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.DrawerArchive
+import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.DrawerDietsAnios
+import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.DrawerDocument
+import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.Home
+import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.OtherActivity
+import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.SelectedDiets
+import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.SettingsObj
 import com.nanduky.mycontrolflix.view.screens.archive.ArchiveScreen
 import com.nanduky.mycontrolflix.view.screens.diets.DietasAniosList
 import com.nanduky.mycontrolflix.view.screens.diets.DietsAniosViewModel
@@ -65,7 +65,7 @@ import kotlinx.coroutines.flow.collectLatest
  *
  * Este `NavHost` contiene todas las rutas y las asocia con sus respectivas pantallas (Composables).
  * Utiliza la navegación de tipo seguro (`type-safe navigation`) con objetos serializables
- * definidos en [RutasDeNavigation], estableciendo [Home] como la pantalla de inicio.
+ * definidos en [NavigationDestinations], estableciendo [Home] como la pantalla de inicio.
  *
  * @param navController El controlador de navegación que gestiona el estado y la pila de retroceso.
  */

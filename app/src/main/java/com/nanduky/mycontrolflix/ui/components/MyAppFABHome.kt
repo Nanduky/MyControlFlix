@@ -10,7 +10,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import com.nanduky.mycontrolflix.R
-import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation
+import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations
 
 
 /*
@@ -27,7 +27,7 @@ import com.nanduky.mycontrolflix.view.core.navigation.RutasDeNavigation
 fun MyAppFABHome(modifier: Modifier = Modifier, navController: NavController) {
     FloatingActionButton(
         onClick = {
-            navController.navigate(RutasDeNavigation.Home()) {
+            navController.navigate(NavigationDestinations.Home()) {
                 popUpTo(navController.graph.findStartDestination().id)
                 launchSingleTop = true
             }
