@@ -30,7 +30,7 @@ interface DiaDao {
     suspend fun upsertDia(dia: DiaEntity)
 
     /** Busca la fecha más reciente de la DB */
-    @Query("SELECT * FROM tabla_mensual ORDER BY SUBSTR(fecha, 7, 4) DESC, " +
+    @Query("SELECT * FROM tabla_mensual WHERE total_minutos > 0 ORDER BY SUBSTR(fecha, 7, 4) DESC, " +
             "SUBSTR(fecha, 4, 2) DESC, SUBSTR(fecha, 1, 2) DESC LIMIT 1")
     suspend fun getUltimaFecha(): DiaEntity?
 
