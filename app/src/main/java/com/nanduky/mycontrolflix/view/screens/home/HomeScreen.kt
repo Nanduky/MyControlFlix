@@ -42,6 +42,7 @@ import com.nanduky.mycontrolflix.ui.composables.TimePickerBridge
 import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.utils.HandleDoubleBackToExit
 import com.nanduky.mycontrolflix.utils.formatTime
+import com.nanduky.mycontrolflix.utils.formatTotalMinutes
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -254,7 +255,7 @@ fun HomeScreen(
             item { Spacer(Modifier.height(5.dp)) }
 
             // Horas trabajadas
-            item { LabelTotalHoras(uiState.totalTimeFormatted) }
+            item { LabelTotalHoras(formatTotalMinutes(uiState.totalMinutes)) }
 
             // Spacer separator ************************ FIN HORAS DE TRABAJO **********************
             item { MyAppDivider() }

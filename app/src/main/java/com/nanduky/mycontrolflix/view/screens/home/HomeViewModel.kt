@@ -15,7 +15,6 @@ import com.nanduky.mycontrolflix.domain.repository.HomeRepository
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseCalculateDietPrice
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseGetAniosDisponibles
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseHorasCalculator
-import com.nanduky.mycontrolflix.utils.formatTotalMinutes
 import com.nanduky.mycontrolflix.utils.toDayOfWeekName
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
@@ -210,7 +209,6 @@ class HomeViewModel @Inject constructor(
             _uiState.value.copy(
                 startTime = startTime,
                 totalMinutes = newTotalTime,
-                totalTimeFormatted = formatTotalMinutes(newTotalTime)
             )
         )
         persistStateToDataStore()
@@ -224,7 +222,6 @@ class HomeViewModel @Inject constructor(
             _uiState.value.copy(
                 endTime = endTime,
                 totalMinutes = newTotalTime,
-                totalTimeFormatted = formatTotalMinutes(newTotalTime)
             )
         )
         persistStateToDataStore()
@@ -307,7 +304,7 @@ class HomeViewModel @Inject constructor(
     private fun onCleanForm() {
         isEditing = false
         hasLoadedForEditing = false
-        val initialState = HomeUiState(totalTimeFormatted = "00:00", isEditing = false)
+        val initialState = HomeUiState( isEditing = false)
         updateUiState(initialState)
         persistStateToDataStore()
         loadDietsDetallesToShow()
@@ -424,9 +421,6 @@ class HomeViewModel @Inject constructor(
                     )
                 } else null
 
-                // El total de minutos ya calculados
-                val totalMinutosCalculados = calcularTotalTime(horaInicio, horaFinal)
-
                 // Cargar el mapa de los nombre de las dietas y su precio
                 val dietasRecuperadas = mutableMapOf<EnumDietaDetalle, SelectedDietInfo?>()
                 if (diaAEditar.nombreDesayuno.isNotBlank()) {
@@ -460,8 +454,6 @@ class HomeViewModel @Inject constructor(
                     cena = diaAEditar.cena,
                     dormir = diaAEditar.dormir,
                     extras = diaAEditar.extras,
-                    totalMinutes = totalMinutosCalculados,
-                    totalTimeFormatted = formatTotalMinutes(totalMinutosCalculados),
                     selectedDiets = dietasRecuperadas,
 
                     // Pasa a modo edición el homeScreen
@@ -561,13 +553,6 @@ class HomeViewModel @Inject constructor(
                 _uiState.value.startTime != null &&
                 _uiState.value.endTime != null
 
-/*        val isFormNowValid = if(currentState.isEditing){
-            true
-        } else {
-            currentState.selectedDate.isNotBlank() &&
-                    currentState.startTime != null &&
-                    currentState.endTime != null
-        }*/
         updateUiState(currentState.copy(isEnabledButton = isFormNowValid))
     }
 
@@ -708,7 +693,6 @@ data class HomeUiState(
 
     // Otros campos
     val totalMinutes: Long = 0L,
-    val totalTimeFormatted: String = "",
     val dietsDetallesToShow: List<EnumDietaDetalle> = emptyList(),
     val selectedDiets: Map<EnumDietaDetalle, SelectedDietInfo?> = emptyMap(),
     val isEnabledButton: Boolean = false,
