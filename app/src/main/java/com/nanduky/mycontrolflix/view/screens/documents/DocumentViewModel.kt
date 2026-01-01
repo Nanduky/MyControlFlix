@@ -57,18 +57,6 @@ class DocumentViewModel @Inject constructor(
     init {
         // Carga inicial de datos
         loadLastRegisteredMonth()
-        /*
-                // Observador para refrescar datos tras una edición
-                savedStateHandle.getLiveData<Boolean>("edit_success")
-                    .observeForever { success ->
-                        if (success == true) {
-                            // Si volvemos de editar, recargamos los datos
-                            loadLastRegisteredMonth()
-                            // Limpiamos la señal
-                            savedStateHandle["edit_success"] = false
-                        }
-                    }
-                */
     }
 
     // =================================================================
@@ -126,6 +114,7 @@ class DocumentViewModel @Inject constructor(
 
         // Guardar una copia de los días a borrar
         diasResetsTemporalmente = currentState.dias.filter { it.fecha in fechasAResetear }
+
 
         // Resetear los días seleccionados
         val diasActualizados = currentState.dias.map { dia ->
@@ -255,6 +244,7 @@ class DocumentViewModel @Inject constructor(
                     null
                 }
 
+
                 // Procesamiento de datos USANDO .copy()
                 when {
                     diasFromDb == null -> {
@@ -263,7 +253,8 @@ class DocumentViewModel @Inject constructor(
                             isLoading = false,
                             isError = true,
                             hasData = false, // Si hay error, no hay datos
-                            zoomLevel = savedZoom
+                            zoomLevel = savedZoom,
+                            dias = emptyList(),
                         )
                     }
 
@@ -272,7 +263,8 @@ class DocumentViewModel @Inject constructor(
                             isLoading = false,
                             isError = false,
                             hasData = false, // Lista vacía significa "sin datos"
-                            zoomLevel = savedZoom
+                            zoomLevel = savedZoom,
+                            dias = emptyList(),
                         )
                     }
 
