@@ -188,7 +188,6 @@ class HomeViewModel @Inject constructor(
             currentState.copy(selectedADR = selectedADR, selectedDiets = newSelectedDiets)
         // Actualizamos el estado de la UI con el nuevo estado
         updateUiState(newState)
-        persistStateToDataStore()
 
         // Pasamos el mismo estado a recalcular
         recalculateAllDietPrices(stateToCalculate = newState)
@@ -197,7 +196,6 @@ class HomeViewModel @Inject constructor(
     // Actualiza el estado de la fecha
     private fun onDateChange(selectedDate: String) {
         updateUiState(_uiState.value.copy(selectedDate = selectedDate))
-        persistStateToDataStore()
         recalculateAllDietPrices()
         validateForm()
     }
@@ -211,7 +209,6 @@ class HomeViewModel @Inject constructor(
                 totalMinutes = newTotalTime,
             )
         )
-        persistStateToDataStore()
         validateForm()
     }
 
@@ -224,7 +221,6 @@ class HomeViewModel @Inject constructor(
                 totalMinutes = newTotalTime,
             )
         )
-        persistStateToDataStore()
         validateForm()
     }
 
@@ -621,6 +617,7 @@ class HomeViewModel @Inject constructor(
                     dormir = dormirPrice,
                 )
             )
+            persistStateToDataStore()
         }
     }
 
