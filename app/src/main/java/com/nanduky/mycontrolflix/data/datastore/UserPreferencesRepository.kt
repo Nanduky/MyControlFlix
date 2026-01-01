@@ -31,7 +31,7 @@ import javax.inject.Singleton
 private const val USER_PREFERENCES_NAME = "user_preferences"
 
 // Crea una extensión para el Context que nos de acceso al DataStore.
-private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
+internal val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
     name = USER_PREFERENCES_NAME
 )
 
