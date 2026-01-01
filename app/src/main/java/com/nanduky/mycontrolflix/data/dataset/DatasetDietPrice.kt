@@ -41,12 +41,12 @@ val defaultDietPricesByYearMap = mapOf(
     ),
 
     2026 to DesgloseDetallesDietas(
-        plaNor = 00.00, plaAdr = 00.00,
-        nacCom = 00.00, nacCen = 00.00, nacDor = 00.00, nacDes = 00.00,
-        adrCom = 00.00, adrCen = 00.00, adrDor = 00.00, adrDes = 00.00,
-        tirCom = 00.00, tirCen = 00.00, tirDor = 00.00, tirDes = 00.00,
-        itaCom = 00.00, itaCen = 00.00, itaDor = 00.00, itaDes = 00.00,
-        aleCom = 00.00, aleCen = 00.00, aleDor = 00.00, aleDes = 00.00
+        plaNor = 12.54, plaAdr = 12.84,
+        nacCom = 17.15, nacCen = 17.15, nacDor = 16.15, nacDes = 6.47,
+        adrCom = 17.56, adrCen = 17.56, adrDor = 16.54, adrDes = 6.62,
+        tirCom = 27.92, tirCen = 25.76, tirDor = 24.05, tirDes = 9.88,
+        itaCom = 29.86, itaCen = 27.55, itaDor = 25.72, itaDes = 10.57,
+        aleCom = 34.94, aleCen = 32.24, aleDor = 30.10, aleDes = 12.36
     ),
 )
 
