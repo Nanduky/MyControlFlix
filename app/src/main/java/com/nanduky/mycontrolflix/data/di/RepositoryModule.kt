@@ -33,19 +33,11 @@ import dagger.hilt.components.SingletonComponent
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {
-    /*
-            @Binds
-            abstract fun bindsDietasRepository(dietasRepositoryImpl: DietasRepositoryImpl): DietasRepository*/
 
     @Binds
     abstract fun bindsDietsRepository(dietRepositoryImpl: DietsRepositoryImpl): DietsRepository
 
     @Binds
     abstract fun bindsHomeRepository(homeRepositoryImpl: HomeRepositoryImpl): HomeRepository
-
-
-    // TODO: para borrar cuando esté la DB 
-    /*    @Binds
-        abstract fun bindsDataSourceDietLocal(dataSourceDietLocalImpl: DataSourceDietLocalImpl): DataSourceDietLocal*/
 
 }
