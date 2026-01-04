@@ -29,13 +29,13 @@ interface DiaDao {
     @Upsert
     suspend fun upsertDia(dia: DiaEntity)
 
-    /** Busca la fecha más reciente de la DB */
+    /** Busca la fecha más reciente de la DB con minutos trabajados */
     @Query("SELECT * FROM tabla_mensual WHERE total_minutos > 0 ORDER BY SUBSTR(fecha, 7, 4) DESC, " +
             "SUBSTR(fecha, 4, 2) DESC, SUBSTR(fecha, 1, 2) DESC LIMIT 1")
     suspend fun getUltimaFecha(): DiaEntity?
 
-    /** Obtiene todos los días del mes y año últimos añadidos. */
-    @Query("SELECT * FROM tabla_mensual WHERE fecha LIKE '%' || :month || '/' || :year")
+    /** Obtiene todos los días de un mes y año específicos. */
+    @Query("SELECT * FROM tabla_mensual WHERE fecha LIKE '%/' || printf('%02d', :month) || '/' || :year")
     fun getDiasDelMes(month: Int, year: Int): Flow<List<DiaEntity>>
 
     /** Comprueba si un día existe en la base de datos. */
