@@ -16,23 +16,32 @@ import kotlinx.coroutines.flow.Flow
 /**
  * Data Access Object (DAO) para la entidad DietEntity.
  *
+ * Proporciona los métodos para gestionar la tabla de precios de dietas ('tabla_precios_dietas').
+ * Permite insertar, leer y buscar precios de dietas por diferentes criterios.
  */
-
 @Dao
 interface DietDao {
+
+    /** Inserta o actualiza una dieta en la base de datos.*/
     @Upsert
-    suspend fun upsertDiet (diet: DietEntity)
+    suspend fun upsertDiet(diet: DietEntity)
 
+    /** Recupera todos los años disponibles en la base de datos. */
     @Query("SELECT DISTINCT anio FROM tabla_precios_dietas ORDER BY anio DESC")
-     fun getAvailableYears(): Flow<List<Int>>
+    fun getAvailableYears(): Flow<List<Int>>
 
-    @Query("SELECT precio FROM tabla_precios_dietas WHERE anio = :anio " +
-            "AND ambito = :ambito AND tipo_dieta = :tipoDieta AND es_adr = :esAdr")
+    /** Recupera el precio de una dieta específica. */
+    @Query(
+        "SELECT precio FROM tabla_precios_dietas WHERE anio = :anio " +
+                "AND ambito = :ambito AND tipo_dieta = :tipoDieta AND es_adr = :esAdr"
+    )
     suspend fun getPrice(anio: Int, ambito: String, tipoDieta: String, esAdr: Boolean): Double?
 
+    /** Recupera todas las dietas de un año específico. */
     @Query("SELECT * FROM tabla_precios_dietas WHERE anio = :year")
     fun getDietsByYear(year: Int): Flow<List<DietEntity>>
 
+    /** Inserta o actualiza una lista de dietas en la base de datos. */
     @Upsert
     suspend fun upsertAll(diets: List<DietEntity>)
 
