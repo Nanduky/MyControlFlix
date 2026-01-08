@@ -15,14 +15,13 @@ import com.nanduky.mycontrolflix.data.local.model.DietEntity
  */
 
 /**
- * Clase abstracta que representa la base de datos de la aplicación.
- *
+ * Clase principal de la base de datos de la aplicación, implementada con Room.
+ * Define las entidades (tablas) y proporciona acceso a los DAOs.
  */
-
 @Database(
     entities = [DiaEntity::class, DietEntity::class],
     version = 1, // version de la base de datos
-    exportSchema = false // no se exporta el esquema de la base de datos
+    exportSchema = true // para que se pueda exportar el esquema de la base de datos
 
 )
 abstract class AppDatabase : RoomDatabase() {
