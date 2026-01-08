@@ -81,13 +81,13 @@ class DietDaoTest {
         // Recuperarlo de la db virtual
         val dietaUnica = dietDao.getDietsByYear(year = 2026).first()
         val dietaVarias = dietDao.getDietsByYear(year = 2025).first()
-        val dietaVacia = dietDao.getDietsByYear(year = 2024).first()
+        val dietaEmpty = dietDao.getDietsByYear(year = 2024).first()
 
         // --- 3. VERIFICAR (Assert) ---
         // Comprobamos que son iguales
         assertEquals("El número de dietas recuperadas es incorrecto", 1, dietaUnica.size)
         assertEquals("El número de dietas recuperadas es incorrecto", 2, dietaVarias.size)
-        assertEquals("El número de dietas recuperadas es incorrecto", 0, dietaVacia.size)
+        assertEquals("El número de dietas recuperadas es incorrecto", 0, dietaEmpty.size)
     }
 
     /**
