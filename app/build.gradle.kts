@@ -81,8 +81,6 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     // Room (para la base de datos local)
     implementation(libs.androidx.room.ktx)
-    testImplementation(libs.junit.junit)
-    testImplementation(libs.junit.junit)
     ksp(libs.androidx.room.compiler)
     // DI Hilt (para la Inyección de Dependencias)
     implementation(libs.hilt.android)
@@ -91,8 +89,13 @@ dependencies {
     //  Grupo de Dependencias de DB
     implementation(libs.androidx.datastore.preferences)
 
-    // --- Grupo de Testing ---
+    // ---  Unit tests (test/)---
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.truth)
+    testImplementation(libs.mockk)
+
+    // --- Instrumented tests (androidTest/) ---
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     // El BOM de Compose también debe aplicarse a los tests de instrumentación.
