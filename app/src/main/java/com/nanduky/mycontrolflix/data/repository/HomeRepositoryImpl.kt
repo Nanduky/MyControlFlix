@@ -21,6 +21,7 @@ import javax.inject.Inject
  */
 class HomeRepositoryImpl @Inject constructor(private val diaDao: DiaDao) : HomeRepository {
 
+    /** Guarda un nuevo día o lo actualiza si ya existe. */
     override suspend fun saveDay(dia: DiaEntity) {
         diaDao.upsertDia(dia)
     }
@@ -29,10 +30,8 @@ class HomeRepositoryImpl @Inject constructor(private val diaDao: DiaDao) : HomeR
         return diaDao.getUltimaFecha()
     }
 
-
     override fun getDiasDelMes(mes: Int, anio: Int): Flow<List<DiaEntity>> {
         return diaDao.getDiasDelMes(mes, anio)
-
     }
 
     override suspend fun getDiaByFecha(fecha: String): DiaEntity? {
