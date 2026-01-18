@@ -1,6 +1,8 @@
 package com.nanduky.mycontrolflix.data.dataset
 
 import com.nanduky.mycontrolflix.domain.model.DesgloseDetallesDietas
+import com.nanduky.mycontrolflix.domain.model.PreciosGrupoGeneral
+import com.nanduky.mycontrolflix.domain.model.PreciosPlaza
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -14,39 +16,41 @@ import com.nanduky.mycontrolflix.domain.model.DesgloseDetallesDietas
 // Variable que contiene los precios de las dietas por año
 val defaultDietPricesByYearMap = mapOf(
     2023 to DesgloseDetallesDietas(
-        plaNor = 11.15, plaAdr = 11.41,
-        nacCom = 15.26, nacCen = 15.26, nacDor = 14.36, nacDes = 5.76,
-        adrCom = 15.62, adrCen = 15.62, adrDor = 14.70, adrDes = 5.90,
-        tirCom = 24.84, tirCen = 22.92, tirDor = 21.40, tirDes = 8.79,
-        itaCom = 26.55, itaCen = 24.50, itaDor = 22.88, itaDes = 9.40,
-        aleCom = 31.08, aleCen = 28.67, aleDor = 26.77, aleDes = 11.00
+        plaza = PreciosPlaza(normal = 11.15, adr = 11.41),
+        nacional = PreciosGrupoGeneral(comida = 15.26, cena = 15.26, dormir = 14.36, desayuno = 5.76),
+        adr = PreciosGrupoGeneral(comida = 15.62, cena = 15.62, dormir = 14.70, desayuno = 5.90),
+        tir = PreciosGrupoGeneral(comida = 24.84, cena = 22.92, dormir = 21.40, desayuno = 8.79),
+        italiana = PreciosGrupoGeneral(comida = 26.55, cena = 24.50, dormir = 22.88, desayuno = 9.40),
+        alemana = PreciosGrupoGeneral(comida = 31.08, cena = 28.67, dormir = 26.77, desayuno = 11.00),
     ),
 
     2024 to DesgloseDetallesDietas(
-        plaNor = 12.03, plaAdr = 12.32,
-        nacCom = 16.45, nacCen = 16.45, nacDor = 15.49, nacDes = 6.21,
-        adrCom = 16.84, adrCen = 16.84, adrDor = 15.86, adrDes = 6.36,
-        tirCom = 26.78, tirCen = 24.71, tirDor = 23.07, tirDes = 9.48,
-        itaCom = 28.64, itaCen = 26.42, itaDor = 24.67, itaDes = 10.14,
-        aleCom = 33.51, aleCen = 30.92, aleDor = 28.87, aleDes = 11.86
+        plaza = PreciosPlaza(normal = 12.03, adr = 12.32),
+        nacional = PreciosGrupoGeneral(comida = 16.45, cena = 16.45, dormir = 15.49, desayuno = 6.21),
+        adr = PreciosGrupoGeneral(comida = 16.84, cena = 16.84, dormir = 15.86, desayuno = 6.36),
+        tir = PreciosGrupoGeneral(comida = 26.78, cena = 24.71, dormir = 23.07, desayuno = 9.48),
+        italiana = PreciosGrupoGeneral(comida = 28.64, cena = 26.42, dormir = 24.67, desayuno = 10.14),
+        alemana = PreciosGrupoGeneral(comida = 33.51, cena = 30.92, dormir = 28.87, desayuno = 11.86),
     ),
 
     2025 to DesgloseDetallesDietas(
-        plaNor = 12.54, plaAdr = 12.84,
-        nacCom = 17.15, nacCen = 17.15, nacDor = 16.15, nacDes = 6.47,
-        adrCom = 17.56, adrCen = 17.56, adrDor = 16.54, adrDes = 6.62,
-        tirCom = 27.92, tirCen = 25.76, tirDor = 24.05, tirDes = 9.88,
-        itaCom = 29.86, itaCen = 27.55, itaDor = 25.72, itaDes = 10.57,
-        aleCom = 34.94, aleCen = 32.24, aleDor = 30.10, aleDes = 12.36
+        plaza = PreciosPlaza(normal = 12.54, adr = 12.84),
+        nacional = PreciosGrupoGeneral(comida = 17.15, cena = 17.15, dormir = 16.15, desayuno = 6.47),
+        adr = PreciosGrupoGeneral(comida = 17.56, cena = 17.56, dormir = 16.54, desayuno = 6.62),
+        tir = PreciosGrupoGeneral(comida = 27.92, cena = 25.76, dormir = 24.05, desayuno = 9.88),
+        italiana = PreciosGrupoGeneral(comida = 29.86, cena = 27.55, dormir = 25.72, desayuno = 10.57),
+        alemana = PreciosGrupoGeneral(comida = 34.94, cena = 32.24, dormir = 30.10, desayuno = 12.36)
     ),
 
     2026 to DesgloseDetallesDietas(
-        plaNor = 12.54, plaAdr = 12.84,
-        nacCom = 17.15, nacCen = 17.15, nacDor = 16.15, nacDes = 6.47,
-        adrCom = 17.56, adrCen = 17.56, adrDor = 16.54, adrDes = 6.62,
-        tirCom = 27.92, tirCen = 25.76, tirDor = 24.05, tirDes = 9.88,
-        itaCom = 29.86, itaCen = 27.55, itaDor = 25.72, itaDes = 10.57,
-        aleCom = 34.94, aleCen = 32.24, aleDor = 30.10, aleDes = 12.36
+        plaza = PreciosPlaza(normal = 12.54, adr = 12.84),
+        nacional = PreciosGrupoGeneral(comida = 17.15, cena = 17.15, dormir = 16.15, desayuno = 6.47),
+        adr = PreciosGrupoGeneral(comida = 17.56, cena = 17.56, dormir = 16.54, desayuno = 6.62),
+        tir = PreciosGrupoGeneral(comida = 27.92, cena = 25.76, dormir = 24.05, desayuno = 9.88),
+        italiana = PreciosGrupoGeneral(comida = 29.86, cena = 27.55, dormir = 25.72, desayuno = 10.57),
+        alemana = PreciosGrupoGeneral(comida = 34.94, cena = 32.24, dormir = 30.10, desayuno = 12.36)
     ),
 )
+
+
 

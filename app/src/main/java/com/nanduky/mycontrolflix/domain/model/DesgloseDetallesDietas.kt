@@ -4,23 +4,52 @@ package com.nanduky.mycontrolflix.domain.model
  * Autor: Fernando Piñón (nanduky)
  * Archivo: DesgloseDetallesDietas
  * Fecha de creación: 27/08/2025 a las 12:53
- * data class con las variables de los precios de
- * las dietas
+ *
+ * --- OPERACIÓN FÉNIX (Refactorizado) ---
+ * La estructura ha sido refactorizada para agrupar los precios por ámbito,
+ * mejorando la claridad, mantenibilidad y preparación para futuras versiones.
  *
  * Revisado
  */
 
 /**
- * Clase que contiene las variables de precios de las dietas
+ * Contiene el desglose estructurado de los precios de todas las dietas para un año específico.
  *
+ * Esta estructura anidada facilita la comprensión y el acceso a los precios,
+ * eliminando la ambigüedad de las abreviaturas en una lista plana.
  */
-
-// Clase que contiene las variables de precios de las dietas
 data class DesgloseDetallesDietas(
-    val plaNor: Double, val plaAdr: Double,
-    val nacCom: Double, val nacCen: Double, val nacDor: Double, val nacDes: Double,
-    val adrCom: Double, val adrCen: Double, val adrDor: Double, val adrDes: Double,
-    val tirCom: Double, val tirCen: Double, val tirDor: Double, val tirDes: Double,
-    val itaCom: Double, val itaCen: Double, val itaDor: Double, val itaDes: Double,
-    val aleCom: Double, val aleCen: Double, val aleDor: Double, val aleDes: Double
+    val plaza: PreciosPlaza,
+    val nacional: PreciosGrupoGeneral,
+    val adr: PreciosGrupoGeneral,
+    val tir: PreciosGrupoGeneral,
+    val italiana: PreciosGrupoGeneral,
+    val alemana: PreciosGrupoGeneral
 )
+
+/**
+ * Define los precios para las dietas de ámbito "Plaza".
+ * @property normal Precio de la dieta de plaza sin ADR.
+ * @property adr Precio de la dieta de plaza con ADR.
+ */
+data class PreciosPlaza(
+    val normal: Double,
+    val adr: Double
+)
+
+/**
+ * Define la estructura de precios para un grupo general de dietas (Nacional, Internacional, etc.).
+ * @property comida Precio de la comida.
+ * @property cena Precio de la cena.
+ * @property dormir Precio por pernoctar.
+ * @property desayuno Precio del desayuno.
+ */
+data class PreciosGrupoGeneral(
+    val comida: Double,
+    val cena: Double,
+    val dormir: Double,
+    val desayuno: Double
+)
+
+
+
