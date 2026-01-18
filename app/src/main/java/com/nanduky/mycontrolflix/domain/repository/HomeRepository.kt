@@ -23,7 +23,7 @@ interface HomeRepository {
     suspend fun getUltimaFecha(): DiaEntity?
 
 
-    /** Recupera todos los días del último mes del último año de la base de datos. */
+    /** Recupera todos los días de un mes y año específicos. */
     fun getDiasDelMes(mes: Int, anio: Int): Flow<List<DiaEntity>>
 
     /** Obtiene un único día basado en su fecha para comprobar si un registro ya existe. */
