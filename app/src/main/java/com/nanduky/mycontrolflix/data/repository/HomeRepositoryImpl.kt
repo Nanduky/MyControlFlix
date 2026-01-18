@@ -26,22 +26,27 @@ class HomeRepositoryImpl @Inject constructor(private val diaDao: DiaDao) : HomeR
         diaDao.upsertDia(dia)
     }
 
+    /** Recupera la fecha más reciente de la base de datos. */
     override suspend fun getUltimaFecha(): DiaEntity? {
         return diaDao.getUltimaFecha()
     }
 
+    /** Recupera todos los días de un mes y año específicos. */
     override fun getDiasDelMes(mes: Int, anio: Int): Flow<List<DiaEntity>> {
         return diaDao.getDiasDelMes(mes, anio)
     }
 
+    /** Obtiene un único día basado en su fecha para comprobar si un registro ya existe. */
     override suspend fun getDiaByFecha(fecha: String): DiaEntity? {
         return diaDao.getDiaByFecha(fecha)
     }
 
+    /** Borra días de la base de datos basándose en una lista de fechas. */
     override suspend fun deleteDaysByDates(fechas: List<String>) {
         diaDao.deleteDiasByFechas(fechas)
     }
 
+    /** Resetea los datos de una lista de días. */
     override suspend fun resetDaysByDates(fechas: List<String>) {
         diaDao.resetDiasByFechas(fechas)
     }
