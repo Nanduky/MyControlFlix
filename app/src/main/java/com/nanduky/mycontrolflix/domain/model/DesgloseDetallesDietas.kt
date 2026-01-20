@@ -9,7 +9,6 @@ package com.nanduky.mycontrolflix.domain.model
  * La estructura ha sido refactorizada para agrupar los precios por ámbito,
  * mejorando la claridad, mantenibilidad y preparación para futuras versiones.
  *
- * Revisado
  */
 
 /**
