@@ -9,7 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
-import com.nanduky.mycontrolflix.domain.model.MenuItemSettings
+import com.nanduky.mycontrolflix.ui.model.MenuItemSettings
 import com.nanduky.mycontrolflix.ui.theme.Dimens
 
 /*

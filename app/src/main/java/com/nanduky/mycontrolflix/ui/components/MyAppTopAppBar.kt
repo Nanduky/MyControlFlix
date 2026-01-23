@@ -18,7 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.nanduky.mycontrolflix.R
-import com.nanduky.mycontrolflix.domain.model.MenuItemSettings
+import com.nanduky.mycontrolflix.ui.model.MenuItemSettings
 import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.ui.theme.SetStatusBarColor
 
