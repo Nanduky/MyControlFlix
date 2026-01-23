@@ -1,7 +1,8 @@
-package com.nanduky.mycontrolflix.domain.model
+package com.nanduky.mycontrolflix.ui.model
 
 import androidx.annotation.StringRes
 import com.nanduky.mycontrolflix.R
+
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -11,8 +12,7 @@ import com.nanduky.mycontrolflix.R
  */
 
 /**
- * Enumeración que define las cabeceras de la tabla de datos.
- *
+ * Asocia cada columna de la tabla principal con su correspondiente recurso de texto para el encabezado.
  */
 enum class EnumCabeceraTabla(@param:StringRes val stringResId: Int) {
     FECHA(stringResId = R.string.header_fecha),

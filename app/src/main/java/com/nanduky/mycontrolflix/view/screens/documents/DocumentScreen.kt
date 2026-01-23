@@ -39,7 +39,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.nanduky.mycontrolflix.data.local.model.DiaEntity
-import com.nanduky.mycontrolflix.domain.model.EnumCabeceraTabla
+import com.nanduky.mycontrolflix.ui.model.EnumCabeceraTabla
 import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.ui.theme.MyTheme
 import com.nanduky.mycontrolflix.utils.dosDecimales
@@ -204,20 +204,20 @@ fun rememberTablaCanvasState(
 private fun getCabeceraTextos(context: android.content.Context): List<String> {
     return listOf(
         context.getString(EnumCabeceraTabla.FECHA.stringResId),
-        "DÍA",
-        "INICIO",
-        "FINAL",
-        "TOTAL",
+        context.getString(EnumCabeceraTabla.DIA.stringResId),
+        context.getString(EnumCabeceraTabla.HORA_INICIO.stringResId),
+        context.getString(EnumCabeceraTabla.HORA_FINAL.stringResId),
+        context.getString(EnumCabeceraTabla.TOTAL.stringResId),
         "",
-        "ADR",
+        context.getString(EnumCabeceraTabla.ADR.stringResId),
         "",
-        "DESAYUNO",
-        "COMIDA",
-        "CENA",
-        "DORMIR",
-        "TOTAL",
+        context.getString(EnumCabeceraTabla.DESAYUNO.stringResId),
+        context.getString(EnumCabeceraTabla.COMIDA.stringResId),
+        context.getString(EnumCabeceraTabla.CENA.stringResId),
+        context.getString(EnumCabeceraTabla.DORMIR.stringResId),
+        context.getString(EnumCabeceraTabla.TOTAL.stringResId),
         "",
-        "EXTRAS"
+        context.getString(EnumCabeceraTabla.EXTRAS.stringResId),
     )
 }
 
