@@ -32,13 +32,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.nanduky.mycontrolflix.R
-import com.nanduky.mycontrolflix.domain.model.DrawerItem
+import com.nanduky.mycontrolflix.view.core.navigation.NavigationDrawerItem
 import com.nanduky.mycontrolflix.ui.components.MyAppFABDrawer
 import com.nanduky.mycontrolflix.ui.components.MyAppText
 import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.ui.theme.MyTheme
 import com.nanduky.mycontrolflix.ui.theme.botonDrawerEnd
-import com.nanduky.mycontrolflix.view.core.navigation.DefaultDrawerItems
+import com.nanduky.mycontrolflix.view.core.navigation.NavigationDrawerItems
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations
 import kotlinx.coroutines.launch
 
@@ -100,10 +100,10 @@ private fun DrawerHeader() {
 
 
 @Composable
-private fun DrawerContent(selectedIndex: Int, onItemSelected: (DrawerItem) -> Unit) {
+private fun DrawerContent(selectedIndex: Int, onItemSelected: (NavigationDrawerItem) -> Unit) {
 
     // Lista de los elementos que se mostrarán en el menú lateral
-    val myItems = DefaultDrawerItems.mainMenuItems
+    val myItems = NavigationDrawerItems.menuItems
 
     // Columna que contiene la lista de opciones del menú lateral
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -113,7 +113,7 @@ private fun DrawerContent(selectedIndex: Int, onItemSelected: (DrawerItem) -> Un
             NavigationDrawerItem(
                 label = {
                     MyAppText(
-                        text = stringResource(drawerItem.title),
+                        text = stringResource(drawerItem.titleResId),
                         fontWeight = FontWeight.Normal
                     )
                 }, // Muestra el título del elemento
@@ -125,7 +125,7 @@ private fun DrawerContent(selectedIndex: Int, onItemSelected: (DrawerItem) -> Un
                 icon = {
                     Icon(
                         painter = painterResource(id = drawerItem.iconResId),
-                        contentDescription = "Ir a ${stringResource(drawerItem.title)}",
+                        contentDescription = "Ir a ${stringResource(drawerItem.titleResId)}",
                     )
                 },
                 shape = botonDrawerEnd,
@@ -196,7 +196,7 @@ fun MyModalDrawer(
                             .background(myColors.secondary)
                     ) {
                         DrawerContent(selectedIndex) { selectedItem ->
-                            selectedIndex = DefaultDrawerItems.mainMenuItems.indexOf(selectedItem)
+                            selectedIndex = NavigationDrawerItems.menuItems.indexOf(selectedItem)
                             scope.launch { drawerState.close() }
                             onNavigate(selectedItem.destination)
 //                            // Navega a la pantalla seleccionada

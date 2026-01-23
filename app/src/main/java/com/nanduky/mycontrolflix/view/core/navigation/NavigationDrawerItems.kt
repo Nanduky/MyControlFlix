@@ -1,39 +1,53 @@
 package com.nanduky.mycontrolflix.view.core.navigation
 
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import com.nanduky.mycontrolflix.R
-import com.nanduky.mycontrolflix.domain.model.DrawerItem
 
 /*
- * Autor: Fernando Piñón (nanduky)
+ * @author Fernando Piñón (nanduky)
  * Archivo: NavigationDrawerItems.kt
  * Fecha de creación: 27/08/2025 a las 16:46
  *
  */
+
+
+/**
+ * Clase que representa un item del menú lateral deslizante
+ * @property destination Destino de navegación asociado al item
+ * @property titleResId Título del item
+ * @property iconResId Icono del item
+ */
+data class NavigationDrawerItem(
+    val destination: NavigationDestinations,
+    @param:StringRes val titleResId: Int,
+    @param:DrawableRes val iconResId: Int
+)
+
 /**
  * Contiene los datos estáticos para los elementos del menú de navegación lateral (Drawer).
  */
-
 // Lista de los elementos del menú lateral
-object DefaultDrawerItems {
-    val mainMenuItems = listOf(
-        DrawerItem(
+object NavigationDrawerItems {
+    val menuItems = listOf(
+        NavigationDrawerItem(
             destination = NavigationDestinations.Home(),
-            title = R.string.dataset_drawer_menu_home,
+            titleResId = R.string.dataset_drawer_menu_home,
             iconResId = R.drawable.ic_home
         ),
-        DrawerItem(
+        NavigationDrawerItem(
             destination = NavigationDestinations.DrawerDocument,
-            title = R.string.dataset_drawer_menu_document,
+            titleResId = R.string.dataset_drawer_menu_document,
             iconResId = R.drawable.ic_document
         ),
-        DrawerItem(
+        NavigationDrawerItem(
             destination = NavigationDestinations.DrawerArchive,
-            title = R.string.dataset_drawer_menu_archive,
+            titleResId = R.string.dataset_drawer_menu_archive,
             iconResId = R.drawable.ic_archive
         ),
-        DrawerItem(
+        NavigationDrawerItem(
             destination = NavigationDestinations.DrawerDietsAnios,
-            title = R.string.dataset_drawer_menu_price_diets,
+            titleResId = R.string.dataset_drawer_menu_price_diets,
             iconResId = R.drawable.ic_dinner
         )
     )
