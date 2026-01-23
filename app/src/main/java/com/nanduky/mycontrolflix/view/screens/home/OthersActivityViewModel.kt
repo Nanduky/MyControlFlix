@@ -1,7 +1,7 @@
 package com.nanduky.mycontrolflix.view.screens.home
 
 import androidx.lifecycle.ViewModel
-import com.nanduky.mycontrolflix.domain.model.EnumOthersActivityOptions
+import com.nanduky.mycontrolflix.ui.model.EnumOthersActivityOptions
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,7 +14,6 @@ import javax.inject.Inject
  * Archivo: OthersActivityViewModel.kt
  * Fecha de creación: 02/10/2025 a las 22:27
  *
- * Revisado
  */
 
 data class OthersActivityUiState(

@@ -16,7 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import com.nanduky.mycontrolflix.domain.model.EnumOthersActivityOptions
+import com.nanduky.mycontrolflix.ui.model.EnumOthersActivityOptions
 import com.nanduky.mycontrolflix.ui.components.MyAppFABHome
 import com.nanduky.mycontrolflix.ui.components.MyAppStyleButton
 import com.nanduky.mycontrolflix.ui.theme.Dimens
@@ -27,7 +27,6 @@ import com.nanduky.mycontrolflix.ui.theme.MyTheme
  * Archivo: OthersActivityScreen
  * Fecha de creación: 26/07/2025 a las 11:19
  *
- * Revisado
  */
 
 
@@ -80,7 +79,7 @@ fun OthersActivityScreen(
                         .clickable(onClick = { othersActivityViewModel.onItemSelectedChange(itemEnum) })
                 ) {
                     MyAppStyleButton(
-                        text = stringResource(itemEnum.stringRes),
+                        text = stringResource(itemEnum.stringResId),
                         textColor = textColor,
                         backgroundColor = colorDeFondo
                     )
@@ -89,5 +88,6 @@ fun OthersActivityScreen(
         }
     }
 }
+
 
 
