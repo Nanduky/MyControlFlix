@@ -15,7 +15,7 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.toRoute
 import com.nanduky.mycontrolflix.R
-import com.nanduky.mycontrolflix.domain.model.NavItem
+import com.nanduky.mycontrolflix.ui.model.NavItem
 import com.nanduky.mycontrolflix.ui.components.MyAppText
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.DrawerDietsAnios
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.Home
