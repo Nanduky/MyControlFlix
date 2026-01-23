@@ -1,6 +1,6 @@
 package com.nanduky.mycontrolflix.view.core.navigation
 
-import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
+import com.nanduky.mycontrolflix.ui.model.EnumDietaDetalle
 import kotlinx.serialization.Serializable
 
 /*

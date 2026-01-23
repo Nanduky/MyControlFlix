@@ -5,7 +5,6 @@ package com.nanduky.mycontrolflix.view.screens.home
  * Archivo: HomeScreen.kt
  * Fecha de creación: 26/07/2025 a las 9:54
  *
- * Revisado
  */
 
 import androidx.compose.foundation.background
@@ -35,7 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.nanduky.mycontrolflix.R
-import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
+import com.nanduky.mycontrolflix.ui.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.ui.components.MyAppDivider
 import com.nanduky.mycontrolflix.ui.composables.DataPickerBridge
 import com.nanduky.mycontrolflix.ui.composables.TimePickerBridge
@@ -325,4 +324,6 @@ sealed interface HomeAction {
     object OnNavigateBackAttempt : HomeAction
     object OnCancelEdit : HomeAction
 }
+
+
 

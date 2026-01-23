@@ -27,7 +27,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.nanduky.mycontrolflix.MainActivity
 import com.nanduky.mycontrolflix.R
-import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
+import com.nanduky.mycontrolflix.ui.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.domain.model.EnumDietaGeneral
 import com.nanduky.mycontrolflix.ui.components.MyAppIconHome
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.Diets

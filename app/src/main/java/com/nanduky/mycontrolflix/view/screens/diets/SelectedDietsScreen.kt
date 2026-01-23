@@ -18,7 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.nanduky.mycontrolflix.R
-import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
+import com.nanduky.mycontrolflix.ui.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.ui.components.MyAppFABHome
 import com.nanduky.mycontrolflix.ui.components.MyAppStyleButton
 import com.nanduky.mycontrolflix.ui.components.MyAppText

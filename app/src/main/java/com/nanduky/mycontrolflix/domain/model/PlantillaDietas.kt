@@ -1,5 +1,7 @@
 package com.nanduky.mycontrolflix.domain.model
 
+import com.nanduky.mycontrolflix.ui.model.EnumDietaDetalle
+
 /*
  * Autor: Fernando Piñón (nanduky)
  * Archivo: PlantillaDietas
@@ -7,9 +9,9 @@ package com.nanduky.mycontrolflix.domain.model
  * Variable que contiene un plantilla de como
  * se distribuyen las dietas según el tipo
  *
- * Revisado
  */
 
+//TODO: archivo huérfano por la operación Fenix.
 
 // Plantilla de dietas y sus conceptos --> capa domain
 object PlantillaDietas {
@@ -30,3 +32,5 @@ object PlantillaDietas {
     )
 
 }
+
+

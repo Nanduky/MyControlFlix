@@ -1,15 +1,17 @@
-package com.nanduky.mycontrolflix.domain.model
+package com.nanduky.mycontrolflix.ui.model
 
 import androidx.annotation.StringRes
 import com.nanduky.mycontrolflix.R
+
 
 /*
  * Autor: Fernando Piñón (nanduky)
  * Archivo: EnumDietaDetalle.kt
  * Fecha de creación: 08/09/2025 a las 21:23
  *
- * Enum con los nombres de las dietas detalle
  */
+
+
 /**
  * Enum con los nombres de las dietas detalle
  */
@@ -22,4 +24,5 @@ enum class EnumDietaDetalle(@param:StringRes val stringResId: Int) {
     CENA(stringResId = R.string.enum_dieta_detalle_dinner),
     DORMIR(stringResId = R.string.enum_dieta_detalle_sleep)
 }
+
 
