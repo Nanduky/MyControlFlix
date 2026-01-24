@@ -10,8 +10,8 @@ package com.nanduky.mycontrolflix.domain.model
 /**
  * Define los tipos de dietas principales (o generales) que existen en el dominio de la aplicación.
  *
- *  * A diferencia de otros enums, este representa un concepto puro de la lógica de negocio,
- *  * sin dependencias de la capa de UI como los recursos de texto.
+ * A diferencia de otros enums, este representa un concepto puro de la lógica de negocio,
+ * sin dependencias de la capa de UI como los recursos de texto.
  */
 enum class EnumDietaGeneral {
     PLAZA,
