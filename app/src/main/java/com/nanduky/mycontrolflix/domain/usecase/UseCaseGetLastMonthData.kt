@@ -1,6 +1,6 @@
 package com.nanduky.mycontrolflix.domain.usecase
 
-import com.nanduky.mycontrolflix.data.local.model.DiaEntity
+import com.nanduky.mycontrolflix.domain.model.Dia
 import com.nanduky.mycontrolflix.domain.repository.HomeRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -28,7 +28,7 @@ class UseCaseGetLastMonthData @Inject constructor(
     private val repository: HomeRepository
 ) {
 
-    operator fun invoke(): Flow<List<DiaEntity>?> = flow {
+    operator fun invoke(): Flow<List<Dia>?> = flow {
         // Obtener la fecha más reciente de la base de datos
         val ultimaEntidad = repository.getUltimaFecha()
 

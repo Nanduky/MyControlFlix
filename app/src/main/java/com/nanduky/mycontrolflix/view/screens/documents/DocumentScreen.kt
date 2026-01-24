@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import com.nanduky.mycontrolflix.data.local.model.DiaEntity
+import com.nanduky.mycontrolflix.domain.model.Dia
 import com.nanduky.mycontrolflix.ui.model.EnumCabeceraTabla
 import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.ui.theme.MyTheme
@@ -545,7 +545,7 @@ private fun dibujarFila(
     textPaint: Paint,
     rowIndex: Int,
     totalFilasDeDatos: Int,
-    dia: DiaEntity?,
+    dia: Dia?,
     anchosPx: List<Float>,
     cellHeightPx: Float,
     baseFontSizePx: Float,

@@ -8,7 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.data.datastore.UserPreferencesRepository
-import com.nanduky.mycontrolflix.data.local.model.DiaEntity
+import com.nanduky.mycontrolflix.domain.model.Dia
 import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.domain.model.EnumDietaGeneral
 import com.nanduky.mycontrolflix.domain.repository.HomeRepository
@@ -236,7 +236,7 @@ class HomeViewModel @Inject constructor(
         // Obtener el nombre del día de la semana
         val dayOfWeekName = currentState.selectedDate.toDayOfWeekName()
 
-        val diaEntity = DiaEntity(
+        val diaDominio = Dia(
             fecha = currentState.selectedDate,
             diaSemana = dayOfWeekName, // Aquí tiene que venir el nombre del día de la semana
             esAdr = currentState.selectedADR == EnumADRStatus.SI,
@@ -262,17 +262,18 @@ class HomeViewModel @Inject constructor(
             nombreDormir = currentState.selectedDiets[EnumDietaDetalle.DORMIR]?.name ?: "",
         )
 
+
+
         viewModelScope.launch {
-            val diaExistente = homeRepository.getDiaByFecha(diaEntity.fecha)
+            val diaExistente = homeRepository.getDiaByFecha(diaDominio.fecha)
 
             if(isEditing){
                 // Si estamos editando, actualizamos el día existente
                 try {
-                    homeRepository.saveDay(diaEntity)
+                    homeRepository.saveDay(diaDominio)
                     requestShowSnackBar("Día actualizado correctamente")
                     isEditing = false
                     hasLoadedForEditing = false
-//                    savedStateHandle["edit_success"] = true
                     _eventChannel.send(HomeViewEvent.NavigateBack)
                 }catch (e: Exception) {
                     requestShowSnackBar("Error al actualizar: ${e.message}")
@@ -281,10 +282,10 @@ class HomeViewModel @Inject constructor(
                 // Si no estamos editando, comprobamos si el día ya existe
                 if (diaExistente != null && diaExistente.totalMinutos > 0) {
                     // Si existe, actualizamos el estado para que la UI muestre el diálogo
-                    updateUiState(currentState.copy(diaDuplicadoParaConfirmar = diaEntity))
+                    updateUiState(currentState.copy(diaDuplicadoParaConfirmar = diaDominio))
                 } else {
                     try{
-                        homeRepository.saveDay(diaEntity)
+                        homeRepository.saveDay(diaDominio)
                         requestShowSnackBar("Día guardado correctamente")
                         onCleanForm()
                     } catch (e: Exception){
@@ -694,7 +695,7 @@ data class HomeUiState(
     val selectedDiets: Map<EnumDietaDetalle, SelectedDietInfo?> = emptyMap(),
     val isEnabledButton: Boolean = false,
     val dietNamesForSelection: List<String> = emptyList(),
-    val diaDuplicadoParaConfirmar: DiaEntity? = null,
+    val diaDuplicadoParaConfirmar: Dia? = null,
 
     // Modo edición del día seleccionado
     val isEditing: Boolean = false,

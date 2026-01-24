@@ -4,7 +4,7 @@ package com.nanduky.mycontrolflix.view.screens.documents
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nanduky.mycontrolflix.data.datastore.UserPreferencesRepository
-import com.nanduky.mycontrolflix.data.local.model.DiaEntity
+import com.nanduky.mycontrolflix.domain.model.Dia
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseGetLastMonthData
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseResetDays
 import com.nanduky.mycontrolflix.utils.getDayOfWeekAsInt
@@ -25,6 +25,8 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 import javax.inject.Inject
+import kotlin.collections.find
+import kotlin.collections.map
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -50,7 +52,7 @@ class DocumentViewModel @Inject constructor(
     val uiState: StateFlow<DocumentState> = _uiState.asStateFlow()
 
     // -- Variables para la lógica Undo ---
-    private var diasResetsTemporalmente: List<DiaEntity> = emptyList()
+    private var diasResetsTemporalmente: List<Dia> = emptyList()
     private var resetJob: Job? = null
 
 
@@ -333,7 +335,7 @@ class DocumentViewModel @Inject constructor(
     /**
      * Genera la lista completa de días para un mes, rellenando los días que faltan.
      */
-    private fun generateFullMonthList(diasTrabajados: List<DiaEntity>): List<DiaEntity> {
+    private fun generateFullMonthList(diasTrabajados: List<Dia>): List<Dia> {
         // Extraer la fecha del último mes registrado y el número de días
         val fechaDeReferencia = diasTrabajados.first().fecha
         // Comprobar si la fecha el valida, Si no, devolver una lista vacía
@@ -349,16 +351,33 @@ class DocumentViewModel @Inject constructor(
     }
 
     /**
-     * Crea una entidad `DiaEntity` de relleno para un día no trabajado.
+     * Crea una entidad `Dia` de relleno para un día no trabajado.
      */
-    private fun createFillerDay(diaDelMes: Int, mesYAnio: String): DiaEntity {
+    private fun createFillerDay(diaDelMes: Int, mesYAnio: String): Dia {
 
         val diaFormateado = String.format(Locale.ROOT, "%02d", diaDelMes)
         val fechaRelleno = "$diaFormateado/$mesYAnio"
         val dayOfWeekName = fechaRelleno.toDayOfWeekName()
 
         // El resto de campos usan sus valores por defecto (0, 0.0, "", false)
-        return DiaEntity(fecha = fechaRelleno, diaSemana = dayOfWeekName)
+        return Dia(
+            fecha = fechaRelleno,
+            diaSemana = dayOfWeekName,
+            esAdr = false,
+            horaInicio = "",
+            horaFinal = "",
+            totalMinutos = 0,
+            totalDietas = 0.0,
+            desayuno = 0.0,
+            comida = 0.0,
+            cena = 0.0,
+            dormir = 0.0,
+            extras = 0.0,
+            nombreDesayuno = "",
+            nombreComida = "",
+            nombreCena = "",
+            nombreDormir = ""
+        )
     }
 
     /** Extraer el número de días del último mes registrado. Devuelve null si la fecha es inválida */
@@ -402,7 +421,7 @@ class DocumentViewModel @Inject constructor(
 data class DocumentState(
     val isLoading: Boolean = false,
     val isError: Boolean = false,
-    val dias: List<DiaEntity> = emptyList(),
+    val dias: List<Dia> = emptyList(),
     val hasData: Boolean = true,
     val numDiasMes: Int = 0,
     val zoomLevel: Float = 1.5f,
