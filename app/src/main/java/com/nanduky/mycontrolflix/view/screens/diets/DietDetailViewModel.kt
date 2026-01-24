@@ -3,7 +3,7 @@ package com.nanduky.mycontrolflix.view.screens.diets
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.nanduky.mycontrolflix.data.local.model.DietEntity
+import com.nanduky.mycontrolflix.domain.model.Diet
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseGetDietsByYear
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -52,9 +52,9 @@ class DietDetailViewModel @Inject constructor(
     // Función para cargar detalles de dietas
     private fun loadDietDetails(year: Int) {
         useCaseGetDietsByYear(year)
-            .onEach { dietEntities ->
-                // Transformamos la lista plana de DietEntity en una lista agrupada para la UI
-                val groupedDiets = groupDietsForUi(dietEntities)
+            .onEach { diets ->
+                // Transformamos la lista plana de Diet en una lista agrupada para la UI
+                val groupedDiets = groupDietsForUi(diets)
                 _uiState.update {
                     it.copy(
                         dietGroups = groupedDiets,
@@ -75,7 +75,7 @@ class DietDetailViewModel @Inject constructor(
     }
 
     // Esta función hace la magia: agrupa las dietas por ámbito (PLAZA, NACIONAL, etc.)
-    private fun groupDietsForUi(diets: List<DietEntity>): List<DietGroupUiModel> {
+    private fun groupDietsForUi(diets: List<Diet>): List<DietGroupUiModel> {
         // Definir el orden del ambito
         val customGroupOrder = listOf(
             "PLAZA", "NACIONAL", "ADR", "TIR", "ITALIANA", "ALEMANA"
@@ -98,7 +98,7 @@ class DietDetailViewModel @Inject constructor(
 // Representa un grupo, ej: "NACIONAL"
 data class DietGroupUiModel(
     val groupName: String,
-    val dietItems: List<DietEntity> // La lista de dietas de ese grupo
+    val dietItems: List<Diet> // La lista de dietas de ese grupo
 )
 
 

@@ -1,6 +1,6 @@
 package com.nanduky.mycontrolflix.domain.usecase
 
-import com.nanduky.mycontrolflix.data.local.model.DietEntity
+import com.nanduky.mycontrolflix.domain.model.Diet
 import com.nanduky.mycontrolflix.domain.repository.DietsRepository
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
@@ -15,7 +15,7 @@ import javax.inject.Inject
 class UseCaseGetDietsByYear @Inject constructor(
     private val dietsRepository: DietsRepository
 ) {
-    operator fun invoke(year:Int): Flow<List<DietEntity>>{
+    operator fun invoke(year:Int): Flow<List<Diet>>{
         return dietsRepository.getDietsByYear(year)
     }
 }
