@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.Flow
  * Interfaz que define las operaciones de datos para la capa de dominio.
  */
 interface HomeRepository {
-    /** @param dia La entidad del día a guardar. */
+    /** @param dia El día (modelo de dominio) a guardar. */
     suspend fun saveDay(dia: Dia)
 
     /** Recupera la fecha más reciente de la base de datos. */
