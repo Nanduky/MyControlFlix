@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -34,7 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.nanduky.mycontrolflix.R
-import com.nanduky.mycontrolflix.ui.model.EnumDietaDetalle
+import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.ui.components.MyAppDivider
 import com.nanduky.mycontrolflix.ui.composables.DataPickerBridge
 import com.nanduky.mycontrolflix.ui.composables.TimePickerBridge
@@ -42,6 +41,7 @@ import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.utils.HandleDoubleBackToExit
 import com.nanduky.mycontrolflix.utils.formatTime
 import com.nanduky.mycontrolflix.utils.formatTotalMinutes
+import com.nanduky.mycontrolflix.ui.model.mappers.toStringResId
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -263,14 +263,18 @@ fun HomeScreen(
             item { LabelTitle(stringResource(R.string.homescreen_header_diets)) }
 
             // Tipos de dieta, botones y precios
-            items(uiState.dietsDetallesToShow, key = { it.name }) { dieta ->
+            items(
+                count = uiState.dietsDetallesToShow.size,
+                 { index -> uiState.dietsDetallesToShow[index].name }
+            ) { index ->
 
+                val dieta = uiState.dietsDetallesToShow[index]
                 val selectedDietInfo = uiState.selectedDiets[dieta]
                 val buttonText =
                     selectedDietInfo?.name ?: stringResource(R.string.my_homescreen_button_select)
 
                 TipoDieta(
-                    tipo = stringResource(dieta.stringResId),
+                    tipo = stringResource(dieta.toStringResId()),
                     price = uiState.selectedDiets[dieta]?.price,
                     btnSelectedText = buttonText
                 ) {

@@ -1,6 +1,5 @@
 package com.nanduky.mycontrolflix.domain.model
 
-import com.nanduky.mycontrolflix.ui.model.EnumDietaDetalle
 
 /*
  * Autor: Fernando Piñón (nanduky)

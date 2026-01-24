@@ -9,7 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.data.datastore.UserPreferencesRepository
 import com.nanduky.mycontrolflix.data.local.model.DiaEntity
-import com.nanduky.mycontrolflix.ui.model.EnumDietaDetalle
+import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.domain.model.EnumDietaGeneral
 import com.nanduky.mycontrolflix.domain.repository.HomeRepository
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseCalculateDietPrice
@@ -28,6 +28,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import java.util.Locale
 import javax.inject.Inject
+import kotlin.collections.toMutableMap
 
 /*
  * Autor: Fernando Piñón (nanduky)
