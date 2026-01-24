@@ -22,8 +22,16 @@ interface DietsRepository {
     /** Devuelve todas las dietas de un año concreto. */
     fun getDietsByYear(year: Int): Flow<List<Diet>>
 
-    /** Busca el precio de una dieta específica. */
-    suspend fun getPrice(anio: Int, ambito: String, tipoDieta: String, esAdr: Boolean): Double?
+    /** Devuelve el precio de una dieta específica. */
+    suspend fun getPrice(query: DietPriceQuery): Double?
+
+    /** Representa una consulta de precio de dieta. */
+    data class DietPriceQuery(
+        val anio: Int,
+        val ambito: String,
+        val tipoDieta: String,
+        val esAdr: Boolean
+    )
 }
 
 

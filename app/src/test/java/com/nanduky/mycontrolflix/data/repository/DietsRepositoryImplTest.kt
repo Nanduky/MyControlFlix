@@ -3,6 +3,7 @@ package com.nanduky.mycontrolflix.data.repository
 import com.nanduky.mycontrolflix.data.local.dao.FakeDietDao
 import com.google.common.truth.Truth.assertThat
 import com.nanduky.mycontrolflix.data.local.model.DietEntity
+import com.nanduky.mycontrolflix.domain.repository.DietsRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
@@ -60,7 +61,8 @@ class DietsRepositoryImplTest {
         fakeDietDao.upsertDiet(dietaBuscada)
 
         // Act.
-        val precio = repository.getPrice(2026, "TIR", "CENA", true)
+        val query = DietsRepository.DietPriceQuery(anio = 2026, ambito = "TIR", tipoDieta = "CENA", esAdr = true)
+        val precio = repository.getPrice(query)
 
         // Assert
         assertThat(precio).isEqualTo(99.99)
@@ -69,7 +71,8 @@ class DietsRepositoryImplTest {
     @Test
     fun `getPrice, cuando la dieta NO existe, devuelve null`() = runTest {
         // Act
-        val precio = repository.getPrice(2099,"LUNA", "QUESO", false)
+        val query = DietsRepository.DietPriceQuery(anio = 2099, ambito = "LUNA", tipoDieta = "QUESO", esAdr = false)
+        val precio = repository.getPrice(query)
 
         // Assert
         assertThat(precio).isNull()

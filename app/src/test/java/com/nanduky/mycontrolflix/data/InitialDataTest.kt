@@ -31,8 +31,7 @@ class InitialDataTest {
     fun `getDiets, los datos de una dieta especifica son correctos`() {
         // Arrange
         val anioParaTest = 2026 // Puedes cambiarlo por cualquier año que exista
-        val precioEsperado =
-            defaultDietPricesByYearMap[anioParaTest]!!.adrCom // Precio de Comida ADR de 2026
+        val precioEsperado =28.16
 
         // Act
         val listaDeDietas = InitialData.getDiets()

@@ -32,10 +32,12 @@ class UseCaseCalculateDietPrice @Inject constructor(
         esAdr: Boolean
     ): Double? {
         return dietsRepository.getPrice(
-            anio = anio,
-            ambito = ambito,
-            tipoDieta = tipoDieta,
-            esAdr = esAdr
+            DietsRepository.DietPriceQuery(
+                anio = anio,
+                ambito = ambito,
+                tipoDieta = tipoDieta,
+                esAdr = esAdr
+            )
         )
     }
 
