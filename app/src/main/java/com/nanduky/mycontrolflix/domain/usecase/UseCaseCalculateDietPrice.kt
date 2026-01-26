@@ -14,7 +14,6 @@ import javax.inject.Inject
  * utilizando el repositorio conectado a la base de datos.
  */
 class UseCaseCalculateDietPrice @Inject constructor(
-//    private val application: Application,
     private val dietsRepository: DietsRepository
 ) {
     /**
