@@ -47,6 +47,7 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+        isCoreLibraryDesugaringEnabled = true
     }
     kotlin {
         compilerOptions {
@@ -60,6 +61,8 @@ android {
 
 dependencies {
 
+    // --- Herramienta de Desazucarización para APIs de Java 8+ ---
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
 
     // --- Grupo de AndroidX Core y Jetpack ---
     implementation(libs.androidx.core.ktx)

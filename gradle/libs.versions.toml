@@ -1,4 +1,7 @@
 [versions]
+# --- Herramienta de Desazucarización para APIs de Java 8+ ---
+desugar_jdk_libs = "2.1.5"
+
 # --- Grupo de Kotlin y Herramientas de Build ---
 # (Regla: kotlinParcelize siempre debe tener la misma versión que kotlin)
 agp = "8.12.3"
@@ -36,6 +39,8 @@ hilt-navigation = "1.3.0"
 datastorePreferences = "1.2.0"
 
 [libraries]
+# --- Herramienta de Desazucarización para APIs de Java 8+ ---
+desugar_jdk_libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugar_jdk_libs" }
 
 # --- Grupo de AndroidX Core y Jetpack ---
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
