@@ -1,5 +1,6 @@
 package com.nanduky.mycontrolflix.domain.usecase
 
+import android.util.Log
 import com.nanduky.mycontrolflix.domain.model.Dia
 import com.nanduky.mycontrolflix.domain.repository.HomeRepository
 import kotlinx.coroutines.Dispatchers
@@ -7,9 +8,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Locale
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -27,7 +27,17 @@ import kotlin.coroutines.cancellation.CancellationException
 class UseCaseGetLastMonthData @Inject constructor(
     private val repository: HomeRepository
 ) {
-
+    /**
+     * Ejecuta el caso de uso.
+     *
+     * Este méto.do recupera la fecha del último día registrado y, basándose en ella,
+     * obtiene y emite todos los días correspondientes a ese mismo mes y año.
+     *
+     * @return Un [Flow] que emite:
+     *         - Una `List<Dia>` si se encuentran datos para el último mes.
+     *         - `null` si no hay ningún día registrado en la base de datos o si
+     *           ocurre un error durante el proceso (ej. formato de fecha inválido).
+     */
     operator fun invoke(): Flow<List<Dia>?> = flow {
         // Obtener la fecha más reciente de la base de datos
         val ultimaEntidad = repository.getUltimaFecha()
@@ -40,17 +50,14 @@ class UseCaseGetLastMonthData @Inject constructor(
             val fechaString = ultimaEntidad.fecha
 
             try {
-                // Convertir la fecha a un objeto Date
-                val sdf = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
-                val fechaConvertida = sdf.parse(fechaString)!!
+                // Definir el formateador
+                val formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+                // 2. Convertir el String a un objeto LocalDate
+                val ultimaFecha = LocalDate.parse(fechaString, formatter)
 
-                // Para extraer el mes y año de la fecha
-                val calendar = Calendar.getInstance()
-                calendar.time = (fechaConvertida)
-
-                // Obtener el mes y año
-                val mes = calendar.get(Calendar.MONTH) + 1
-                val anio = calendar.get(Calendar.YEAR)
+                // 3. Extraer mes y año directamente
+                val mes = ultimaFecha.monthValue
+                val anio = ultimaFecha.year
 
 
                 // Obtener los días del mes
@@ -66,7 +73,7 @@ class UseCaseGetLastMonthData @Inject constructor(
             } catch (e: Exception) {
                 // Para CUALQUIER OTRA excepción (SQLite, ParseException, etc.),
                 // la consideramos un error de carga de datos.
-                e.printStackTrace() // Imprimimos el error para depurar
+                Log.e("UseCaseGetLastMonthData", "Error al procesar la fecha", e)
                 emit(null)          // Emitimos null para que la UI muestre el error
             }
         }
