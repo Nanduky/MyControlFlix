@@ -7,10 +7,9 @@ import kotlinx.coroutines.flow.Flow
  * Archivo: UseCaseGetAniosDisponibles.kt
  * Fecha de creación: 27/09/2025 a las 23:44
  *
- *
- * Revisado
  */
 
+/** Obtiene un flujo con la lista de años únicos para los que hay datos. */
 interface UseCaseGetAniosDisponibles {
     operator fun invoke(): Flow<List<Int>>
 }
