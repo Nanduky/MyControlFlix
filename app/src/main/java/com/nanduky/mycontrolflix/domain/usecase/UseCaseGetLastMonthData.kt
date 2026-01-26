@@ -1,6 +1,5 @@
 package com.nanduky.mycontrolflix.domain.usecase
 
-import android.util.Log
 import com.nanduky.mycontrolflix.domain.model.Dia
 import com.nanduky.mycontrolflix.domain.repository.HomeRepository
 import kotlinx.coroutines.Dispatchers
@@ -73,7 +72,7 @@ class UseCaseGetLastMonthData @Inject constructor(
             } catch (e: Exception) {
                 // Para CUALQUIER OTRA excepción (SQLite, ParseException, etc.),
                 // la consideramos un error de carga de datos.
-                Log.e("UseCaseGetLastMonthData", "Error al procesar la fecha", e)
+                println("Error en el caso de uso al parsear la fecha: ${e.message}")
                 emit(null)          // Emitimos null para que la UI muestre el error
             }
         }
