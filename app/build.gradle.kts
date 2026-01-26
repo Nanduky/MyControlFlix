@@ -94,6 +94,7 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.truth)
     testImplementation(libs.mockk)
+    testImplementation(libs.turbine)
 
     // --- Instrumented tests (androidTest/) ---
     androidTestImplementation(libs.androidx.junit)
@@ -104,7 +105,8 @@ dependencies {
 
     // --- Grupo de Dependencias de DEBUG ---
     // Herramientas de Previsualización y testeo de UI (solo para builds de debug)
-    debugImplementation(libs.androidx.ui.tooling)
-    debugImplementation(libs.androidx.ui.tooling.preview)
-    debugImplementation(libs.androidx.ui.test.manifest)
+    debugImplementation(libs.bundles.compose.debug)
+//    debugImplementation(libs.androidx.ui.tooling)
+//    debugImplementation(libs.androidx.ui.tooling.preview)
+//    debugImplementation(libs.androidx.ui.test.manifest)
 }
