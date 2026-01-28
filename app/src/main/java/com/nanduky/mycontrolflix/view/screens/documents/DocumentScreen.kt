@@ -75,7 +75,7 @@ fun DocumentScreen(
                     fechasSeleccionadas = state.fechasSeleccionadas,
                     totalDias = state.numDiasMes, // Le pasamos el total de días
                     onSelectAllClick = { documentViewModel.onSelectAll() },
-                    onDeleteClick = { documentViewModel.onDeleteSelected() },
+                    onDeleteClick = { documentViewModel.onResetSelected() },
                     onEditClick = {
                         val fechaAEditar = state.fechasSeleccionadas.first()
                         // Navegamos a la ruta Home, pasándole la fecha a editar
@@ -103,7 +103,7 @@ fun DocumentScreen(
             )
             // Comprobar si se pulsó el botón "Deshacer"
             if (result == SnackbarResult.ActionPerformed) {
-                documentViewModel.onUndoDelete()
+                documentViewModel.onUndoReset()
             }
             // Volvemos a ocultar el snackbar
             documentViewModel.onSnackbarShown()

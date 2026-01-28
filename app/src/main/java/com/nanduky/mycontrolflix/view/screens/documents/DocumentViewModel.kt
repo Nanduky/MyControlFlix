@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nanduky.mycontrolflix.data.datastore.UserPreferencesRepository
 import com.nanduky.mycontrolflix.domain.model.Dia
+import com.nanduky.mycontrolflix.domain.model.toResetState
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseGetLastMonthData
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseResetDays
 import com.nanduky.mycontrolflix.utils.getDayOfWeekAsInt
@@ -109,7 +110,7 @@ class DocumentViewModel @Inject constructor(
     /**
      * Resetea los datos de los días seleccionados con opción a deshacer.
      */
-    fun onDeleteSelected() {
+    fun onResetSelected() {
         val currentState = _uiState.value
         val fechasAResetear = currentState.fechasSeleccionadas
         if (fechasAResetear.isEmpty()) return
@@ -122,18 +123,7 @@ class DocumentViewModel @Inject constructor(
         val diasActualizados = currentState.dias.map { dia ->
             if (dia.fecha in fechasAResetear) {
                 // Si está en la lista, se resetea
-                dia.copy(
-                    esAdr = false,
-                    horaInicio = "",
-                    horaFinal = "",
-                    totalMinutos = 0,
-                    totalDietas = 0.0,
-                    desayuno = 0.0,
-                    comida = 0.0,
-                    cena = 0.0,
-                    dormir = 0.0,
-                    extras = 0.0
-                )
+                dia.toResetState()
             } else {
                 // si no, se devuelve tal cual
                 dia
@@ -177,7 +167,7 @@ class DocumentViewModel @Inject constructor(
     /**
      * Cancela el borrado y restaura los días en la UI.
      */
-    fun onUndoDelete() {
+    fun onUndoReset() {
         // Cancelar el Job de borrado definitivo
         resetJob?.cancel()
 

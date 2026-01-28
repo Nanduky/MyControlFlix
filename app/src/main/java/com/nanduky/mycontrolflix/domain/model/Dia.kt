@@ -34,3 +34,29 @@ data class Dia(
     val nombreCena: String,
     val nombreDormir: String
 )
+
+/**
+ * Devuelve una nueva instancia de `Dia` con todos sus valores reseteados,
+ * conservando únicamente la información estructural (fecha y día de la semana).
+ * Esta es la ÚNICA fuente de verdad para la lógica de reseteo en el dominio.
+ */
+fun Dia.toResetState(): Dia {
+    return this.copy(
+        esAdr = false,
+        horaInicio = "",
+        horaFinal = "",
+        totalMinutos = 0,
+        totalDietas = 0.0,
+        desayuno = 0.0,
+        comida = 0.0,
+        cena = 0.0,
+        dormir = 0.0,
+        extras = 0.0,
+        nombreDesayuno = "",
+        nombreComida = "",
+        nombreCena = "",
+        nombreDormir = ""
+    )
+}
+
+
