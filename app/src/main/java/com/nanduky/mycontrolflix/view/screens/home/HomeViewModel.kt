@@ -14,7 +14,8 @@ import com.nanduky.mycontrolflix.domain.model.EnumDietaGeneral
 import com.nanduky.mycontrolflix.domain.repository.HomeRepository
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseCalculateDietPrice
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseGetAniosDisponibles
-import com.nanduky.mycontrolflix.domain.usecase.UseCaseHorasCalculator
+import com.nanduky.mycontrolflix.domain.util.HorasCalculator
+import com.nanduky.mycontrolflix.utils.formatTime
 import com.nanduky.mycontrolflix.utils.toDayOfWeekName
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
@@ -28,7 +29,6 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import java.util.Locale
 import javax.inject.Inject
-import kotlin.collections.toMutableMap
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -44,7 +44,7 @@ class HomeViewModel @Inject constructor(
     // DEPENDENCIAS INYECTADAS
     private val savedStateHandle: SavedStateHandle,
     private val application: Application,
-    private val horasCalculator: UseCaseHorasCalculator,
+    private val horasCalculator: HorasCalculator,
     private val userPreferencesRepository: UserPreferencesRepository,
     private val useCaseCalculateDietPrice: UseCaseCalculateDietPrice,
     private val useCaseGetAniosDisponibles: UseCaseGetAniosDisponibles,
@@ -135,6 +135,7 @@ class HomeViewModel @Inject constructor(
                 action.month,
                 action.year
             )
+
             HomeAction.OnNavigateBackAttempt -> onNavigateBackAttempt()
             HomeAction.OnCancelEdit -> {
                 // Cuando cancela, simplemente queremos volver atrás.
@@ -240,12 +241,8 @@ class HomeViewModel @Inject constructor(
             fecha = currentState.selectedDate,
             diaSemana = dayOfWeekName, // Aquí tiene que venir el nombre del día de la semana
             esAdr = currentState.selectedADR == EnumADRStatus.SI,
-            horaInicio = currentState.startTime?.let {
-                String.format(Locale.ROOT, "%02d:%02d", it.hour, it.minute)
-            } ?: "",
-            horaFinal = currentState.endTime?.let {
-                String.format(Locale.ROOT, "%02d:%02d", it.hour, it.minute)
-            } ?: "",
+            horaInicio = formatTime(currentState.startTime, ""),
+            horaFinal = formatTime(currentState.endTime, ""),
             totalMinutos = currentState.totalMinutes.toInt(),
             totalDietas = currentState.selectedDiets.values.filterNotNull()
                 .sumOf { it.price },
@@ -267,7 +264,7 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             val diaExistente = homeRepository.getDiaByFecha(diaDominio.fecha)
 
-            if(isEditing){
+            if (isEditing) {
                 // Si estamos editando, actualizamos el día existente
                 try {
                     homeRepository.saveDay(diaDominio)
@@ -275,7 +272,7 @@ class HomeViewModel @Inject constructor(
                     isEditing = false
                     hasLoadedForEditing = false
                     _eventChannel.send(HomeViewEvent.NavigateBack)
-                }catch (e: Exception) {
+                } catch (e: Exception) {
                     requestShowSnackBar("Error al actualizar: ${e.message}")
                 }
             } else {
@@ -284,11 +281,11 @@ class HomeViewModel @Inject constructor(
                     // Si existe, actualizamos el estado para que la UI muestre el diálogo
                     updateUiState(currentState.copy(diaDuplicadoParaConfirmar = diaDominio))
                 } else {
-                    try{
+                    try {
                         homeRepository.saveDay(diaDominio)
                         requestShowSnackBar("Día guardado correctamente")
                         onCleanForm()
-                    } catch (e: Exception){
+                    } catch (e: Exception) {
                         requestShowSnackBar("Error al guardar: ${e.message}")
                     }
                 }
@@ -301,7 +298,7 @@ class HomeViewModel @Inject constructor(
     private fun onCleanForm() {
         isEditing = false
         hasLoadedForEditing = false
-        val initialState = HomeUiState( isEditing = false)
+        val initialState = HomeUiState(isEditing = false)
         updateUiState(initialState)
         persistStateToDataStore()
         loadDietsDetallesToShow()
@@ -568,12 +565,12 @@ class HomeViewModel @Inject constructor(
 
     //Función para calcular el tiempo de trabajo formateado
     private fun calcularTotalTime(startTime: TimeSelected?, endTime: TimeSelected?): Long {
-        return horasCalculator.getTotalMinutesAsLong(
+        return horasCalculator.calcularTotalMinutosTrabajados(
             horaInicio = startTime?.hour,
             minutoInicio = startTime?.minute,
             horaFin = endTime?.hour,
             minutoFin = endTime?.minute,
-        )
+        )?.toLong() ?: 0L
     }
 
     private fun recalculateAllDietPrices(stateToCalculate: HomeUiState = uiState.value) {
