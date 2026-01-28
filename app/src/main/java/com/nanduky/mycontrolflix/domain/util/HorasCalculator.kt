@@ -1,6 +1,5 @@
 package com.nanduky.mycontrolflix.domain.util
 
-import java.util.Locale
 import javax.inject.Inject
 
 /*
@@ -27,23 +26,6 @@ class HorasCalculator @Inject constructor() {
             // Si la hora de fin es menor, se asume que ha pasado por la medianoche (trabajo nocturno)
             (24 * 60 - inicio) + fin
         }
-    }
-
-    //TODO: Eliminar cuando se compruebe que no se usa.
-    fun formatHorasTrabajadas(
-        horaInicio: Int?,
-        minutoInicio: Int?,
-        horaFin: Int?,
-        minutoFin: Int?,
-        default: String
-    ): String {
-        val totalMinutos =
-            calcularTotalMinutosTrabajados(horaInicio, minutoInicio, horaFin, minutoFin)
-        return totalMinutos?.let {
-            val h = it / 60
-            val m = it % 60
-            String.Companion.format(Locale.ROOT, "%02d:%02d", h, m)
-        } ?: default
     }
 }
 
