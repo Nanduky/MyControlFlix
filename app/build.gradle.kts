@@ -11,6 +11,9 @@ plugins {
     // --- Grupo de Otras Librerías ---
     alias(libs.plugins.jetbrainsKotlinSerialization)
     alias(libs.plugins.hilt)
+
+    // --- Grupo de Testing ---
+    alias(libs.plugins.paparazzi)
 }
 
 android {
@@ -98,6 +101,7 @@ dependencies {
     testImplementation(libs.truth)
     testImplementation(libs.mockk)
     testImplementation(libs.turbine)
+    testImplementation(libs.paparazzi)
 
     // --- Instrumented tests (androidTest/) ---
     androidTestImplementation(libs.androidx.junit)
