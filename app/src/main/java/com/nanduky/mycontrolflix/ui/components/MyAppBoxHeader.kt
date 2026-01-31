@@ -30,19 +30,20 @@ import com.nanduky.mycontrolflix.ui.theme.shapes
  */
 
 /**
- * Contenedor para los títulos de las pantallas o componentes.
- *personalizable
+ * Un contenedor personalizable que sirve como un encabezado visualmente destacado.
+ * Está diseñado para ocupar to.do el ancho disponible y centrar un texto en su interior.
  *
- * @param text Texto del título.
- * @param modifier Modificador para el Box.
- * @param textColor Color del texto.
- * @param fontSize Tamaño de fuente del texto.
- * @param fontWeight Negrita del texto. por defecto 'Normal'
- * @param textDecoration Decoración del texto. por defecto 'Ninguna'
- * @param applyInternalPadding Aplica o no padding interno. por defecto 'Si'
- *
+ * @param text El texto que se mostrará en el centro del encabezado.
+ * @param modifier Modificadores adicionales para personalizar el `Box` contenedor.
+ * @param backgroundColor El color de fondo del encabezado. Por defecto, `MaterialTheme.colorScheme.secondary`.
+ * @param textColor El color del texto. Por defecto, `MaterialTheme.colorScheme.onSecondary`.
+ * @param fontSize El tamaño de la fuente del texto.
+ * @param fontWeight El grosor de la fuente del texto.
+ * @param textDecoration La decoración del texto (ej: subrayado). Por defecto, ninguna.
+ * @param applyInternalPadding Si es `true`, aplica un padding horizontal externo al `Box`,
+ *                             haciendo que parezca "flotante". Si es `false`, el `Box`
+ *                             ocupará to.do el ancho de su contenedor padre. Útil para grids.
  */
-
 @Composable
 fun MyAppBoxHeader(
     text: String,

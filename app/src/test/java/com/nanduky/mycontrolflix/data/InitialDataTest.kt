@@ -1,8 +1,8 @@
 package com.nanduky.mycontrolflix.data
 
+import com.google.common.truth.Truth.assertThat
 import com.nanduky.mycontrolflix.data.dataset.defaultDietPricesByYearMap
 import org.junit.Test
-import com.google.common.truth.Truth.assertThat
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -31,7 +31,7 @@ class InitialDataTest {
     fun `getDiets, los datos de una dieta especifica son correctos`() {
         // Arrange
         val anioParaTest = 2026 // Puedes cambiarlo por cualquier año que exista
-        val precioEsperado =28.16
+        val precioEsperado = 16.54
 
         // Act
         val listaDeDietas = InitialData.getDiets()
@@ -40,7 +40,7 @@ class InitialDataTest {
         val dietaEncontrada = listaDeDietas.find {
             it.anio == anioParaTest &&
                     it.ambito == "ADR" &&
-                    it.tipoDieta == "COMIDA"
+                    it.tipoDieta == "DORMIR"
         }
 
         // Assert
