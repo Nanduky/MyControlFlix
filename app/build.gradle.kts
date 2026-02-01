@@ -84,16 +84,12 @@ dependencies {
     implementation(libs.androidx.material.icons.extended) // Iconos par la app
 
     // --- Grupo de Otras Librerías ---
-    // Serialización (para convertir objetos a/desde JSON)
     implementation(libs.kotlinx.serialization.json)
-    // Room (para la base de datos local)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
-    // DI Hilt (para la Inyección de Dependencias)
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation)
     ksp(libs.hilt.compiler)
-    //  Grupo de Dependencias de DB
     implementation(libs.androidx.datastore.preferences)
 
     // ---  Unit tests (test/)---
@@ -103,13 +99,15 @@ dependencies {
     testImplementation(libs.mockk)
     testImplementation(libs.turbine)
     testImplementation(libs.roborazzi)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.ui.test.junit4)
+    testImplementation(libs.androidx.junit)
 
     // --- Instrumented tests (androidTest/) ---
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
-    // El BOM de Compose también debe aplicarse a los tests de instrumentación.
     androidTestImplementation(platform(libs.androidx.compose.bom))
-    androidTestImplementation(libs.androidx.ui.test.junit4)
+    androidTestImplementation(libs.androidx.junit)
 
     // --- Grupo de Dependencias de DEBUG ---
     // Herramientas de Previsualización y testeo de UI (solo para builds de debug)
@@ -118,3 +116,5 @@ dependencies {
 //    debugImplementation(libs.androidx.ui.tooling.preview)
 //    debugImplementation(libs.androidx.ui.test.manifest)
 }
+
+
