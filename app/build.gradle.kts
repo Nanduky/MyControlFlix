@@ -12,6 +12,8 @@ plugins {
     alias(libs.plugins.jetbrainsKotlinSerialization)
     alias(libs.plugins.hilt)
 
+    alias(libs.plugins.roborazzi)
+
 }
 
 android {
@@ -116,5 +118,4 @@ dependencies {
 //    debugImplementation(libs.androidx.ui.tooling.preview)
 //    debugImplementation(libs.androidx.ui.test.manifest)
 }
-
 
