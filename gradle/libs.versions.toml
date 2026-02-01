@@ -40,6 +40,7 @@ coroutinesTest = "1.10.2"
 truth = "1.4.5"
 mockk = "1.14.7"
 turbine = "1.2.1"
+roborazzi = "0.7.0"
 
 # --- Testing (Instrumentados Android) ---
 junitVersion = "1.3.0"
@@ -91,6 +92,7 @@ kotlinx-coroutines-test = {group = "org.jetbrains.kotlinx" , name = "kotlinx-cor
 truth = { group = "com.google.truth", name = "truth", version.ref = "truth" }
 mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
 turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
+roborazzi = { module = "com.github.takahirom:roborazzi", version.ref = "roborazzi" }
 
 # --- Android Instrumented Testing ---
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
