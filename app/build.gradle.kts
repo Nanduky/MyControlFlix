@@ -119,3 +119,9 @@ dependencies {
 //    debugImplementation(libs.androidx.ui.test.manifest)
 }
 
+
+// --- Configuración de Roborazzi ---
+// Con este bloque le decimos a Roborazzi que cambie su comportamiento por defecto.
+roborazzi {
+    outputDir.set(file("src/test/snapshots/images"))
+}
