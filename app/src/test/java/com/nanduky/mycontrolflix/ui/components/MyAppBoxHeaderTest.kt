@@ -1,14 +1,15 @@
 package com.nanduky.mycontrolflix.ui.components
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
-import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.nanduky.mycontrolflix.ui.theme.MyControlFlixTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -19,7 +20,7 @@ import org.robolectric.annotation.GraphicsMode
  * Fecha de creación: 01/02/2026 a las 8:43
  *
  */
-@RunWith(AndroidJUnit4::class)
+@RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = RobolectricDeviceQualifiers.Pixel5)
 class MyAppBoxHeaderTest {
@@ -52,4 +53,32 @@ class MyAppBoxHeaderTest {
         }
         composeRule.onRoot().captureRoboImage()
     }
+
+    @Test
+    fun myAppBoxHeader_conColoresPersonalizados() {
+        composeRule.setContent {
+            MyControlFlixTheme {
+                MyAppBoxHeader(
+                    text = "Estado de Error",
+                    backgroundColor = MaterialTheme.colorScheme.error,
+                    textColor = MaterialTheme.colorScheme.onError
+                )
+            }
+        }
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun myAppBoxHeader_conTextoSubrayado() {
+        composeRule.setContent {
+            MyControlFlixTheme {
+                MyAppBoxHeader(
+                    text = "Texto Subrayado",
+                    textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline
+                )
+            }
+        }
+        composeRule.onRoot().captureRoboImage()
+    }
+
 }
