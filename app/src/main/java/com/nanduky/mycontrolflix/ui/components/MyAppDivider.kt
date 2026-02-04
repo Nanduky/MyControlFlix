@@ -14,7 +14,7 @@ import com.nanduky.mycontrolflix.ui.theme.Dimens
  * Autor: Fernando Piñón (nanduky)
  * Archivo: MyAppDivider.kt
  * Fecha de creación: 28/08/2025 a las 12:33
- * Spacer personalizado
+ * Divisor personalizado
  *
  * Revisado
  */
@@ -29,14 +29,14 @@ import com.nanduky.mycontrolflix.ui.theme.Dimens
  */
 
 @Composable
-fun MyAppDivider( // <-- Nombre más funcional y consistente
+fun MyAppDivider(
     modifier: Modifier = Modifier,
     thickness: Dp = 1.dp,
-    color: Color = MaterialTheme.colorScheme.surfaceVariant, // Color estándar para divisores
+    color: Color = MaterialTheme.colorScheme.surfaceVariant,
     padding: Dp = Dimens.SpacingNormal
 ) {
     HorizontalDivider(
-        modifier = modifier.padding( padding), // Usamos padding vertical
+        modifier = modifier.padding( padding),
         thickness = thickness,
         color = color
     )
