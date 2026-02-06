@@ -1,8 +1,6 @@
 package com.nanduky.mycontrolflix.ui.components
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -22,21 +20,17 @@ import com.nanduky.mycontrolflix.ui.theme.Dimens
  * Archivo: MyAppDropDownItem.kt
  * Fecha de creación: 08/10/2025 a las 17:24
  *
- * Composable que compone un elemento de menú ajustes en la aplicación.
  *
  */
 
 /**
  * Composable que compone un elemento de menú ajustes en la aplicación.
  *
- * @constructor Crea un nuevo elemento de menú ajustes.
- *
  * @param option La opción del menú (nombre que sale en la lista).
  * @param icon El icono asociado a la opción.
+ * @param onClick La acción a realizar cuando se selecciona la opción.
  *
  */
-
-
 @Composable
 fun MyAppDropDownItem(
     option: String,
@@ -50,17 +44,15 @@ fun MyAppDropDownItem(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(modifier = Modifier.size(24.dp)) {
-                    if (icon != null) {
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = option,
-                            tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
-                        )
-                    }
-                }
 
-                Spacer(modifier = Modifier.weight(1f))
+                if (icon != null) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = option,
+                        modifier = Modifier.size(24.dp),
+                        tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
+                    )
+                }
                 MyAppText(
                     text = option,
                     color = MaterialTheme.colorScheme.onBackground,
