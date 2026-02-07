@@ -110,6 +110,7 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.kotlinx.coroutines.test)
 
     // --- Grupo de Dependencias de DEBUG ---
     // Herramientas de Previsualización y testeo de UI (solo para builds de debug)
