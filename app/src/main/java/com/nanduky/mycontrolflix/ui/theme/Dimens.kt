@@ -40,8 +40,11 @@ import androidx.compose.ui.unit.sp
  * @param HeightRowSmall: 30dp
  * @param HeightRowNormal: 40dp
  * @param HeightRowLarge: 50dp
- *ES5500493569920005001274
- * 1703000008062724 Juicio Monitorio
+ *
+ * Dimensiones estándar de la app para componentes específicos.
+ *
+ * @param FabDrawerWidth: 120dp      // Ancho del FAB del drawer (grande para accesibilidad)
+ * @param FabIconSize: 50dp          // Tamaño del icono del FAB (grande para accesibilidad)
  */
 
 // Definimos un objeto para contener todas las dimensiones estándar de la app.
@@ -70,6 +73,10 @@ object Dimens {
     val HeightRowSmall = 30.dp
     val HeightRowNormal = 40.dp
     val HeightRowLarge = 50.dp
+
+    // Componentes específicos
+    val FabDrawerWidth = 120.dp
+    val FabIconSize = 50.dp
 
 
 }
