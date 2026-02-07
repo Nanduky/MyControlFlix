@@ -17,11 +17,11 @@ import androidx.compose.ui.unit.dp
  */
  
 @Composable
-fun Modifier.MyDynamicBorder(shape: Shape): Modifier{
+fun Modifier.myDynamicBorder(shape: Shape): Modifier{
     return this.border(
         width = 0.4.dp,
         shape = shape,
-        brush = MyDynamicBrush()
+        brush = myDynamicBrush()
     )
 }
 

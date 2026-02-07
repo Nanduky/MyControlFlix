@@ -40,7 +40,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.ui.components.MyAppText
-import com.nanduky.mycontrolflix.ui.components.MyDynamicBrush
+import com.nanduky.mycontrolflix.ui.components.myDynamicBrush
 import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.ui.theme.MyTheme
 
@@ -232,7 +232,7 @@ fun MyTimePicker(
                             .border(
                                 width = 0.4.dp,
                                 shape = MaterialTheme.shapes.medium,
-                                brush = MyDynamicBrush()
+                                brush = myDynamicBrush()
                             )
                     ) {
                         TextButton(
@@ -255,7 +255,7 @@ fun MyTimePicker(
                             .border(
                                 width = 0.4.dp,
                                 shape = MaterialTheme.shapes.medium,
-                                brush = MyDynamicBrush()
+                                brush = myDynamicBrush()
                             )
                     ) {
                         TextButton(

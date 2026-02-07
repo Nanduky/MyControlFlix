@@ -43,7 +43,7 @@ fun MyAppStyleButtonBase(
             .border(
                 width = 1.dp,
                 shape = MaterialTheme.shapes.small,
-                brush = if (enabled) MyDynamicBrush() else SolidColor(Color.Transparent)
+                brush = if (enabled) myDynamicBrush() else SolidColor(Color.Transparent)
             ),
         fontSize = fontSize,
         color = textColor,

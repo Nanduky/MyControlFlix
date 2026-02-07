@@ -33,7 +33,7 @@ fun MyAppMenuAjustes(
         expanded = expandedSettings,
         onDismissRequest = { onDismiss() },
         modifier = modifier
-            .border(width = 0.4.dp, shape = MaterialTheme.shapes.medium, brush = MyDynamicBrush())
+            .border(width = 0.4.dp, shape = MaterialTheme.shapes.medium, brush = myDynamicBrush())
             .background(MaterialTheme.colorScheme.background),
         shape = MaterialTheme.shapes.medium,
         offset = DpOffset(0.dp, Dimens.SpacingNormal),
