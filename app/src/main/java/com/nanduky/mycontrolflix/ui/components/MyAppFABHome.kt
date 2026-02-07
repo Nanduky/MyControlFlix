@@ -32,7 +32,7 @@ fun MyAppFABHome(modifier: Modifier = Modifier, navController: NavController) {
                 launchSingleTop = true
             }
         },
-        modifier = modifier.MyDynamicBorder(MaterialTheme.shapes.extraLarge),
+        modifier = modifier.myDynamicBorder(MaterialTheme.shapes.extraLarge),
         shape = MaterialTheme.shapes.extraLarge,
         contentColor = MaterialTheme.colorScheme.onPrimary,
         containerColor = MaterialTheme.colorScheme.primary

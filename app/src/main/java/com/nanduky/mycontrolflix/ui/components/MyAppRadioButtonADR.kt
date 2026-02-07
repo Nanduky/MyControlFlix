@@ -40,7 +40,7 @@ fun MyAppRadioButtonADR(name: String, selected: Boolean, onItemSelected: () -> U
             .border(
                 width = 0.4.dp,
                 shape = MaterialTheme.shapes.small,
-                brush = MyDynamicBrush()
+                brush = myDynamicBrush()
             )
             .background(MaterialTheme.colorScheme.secondary)
             .padding(end = 10.dp),

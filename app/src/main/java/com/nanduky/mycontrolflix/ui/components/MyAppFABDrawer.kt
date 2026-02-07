@@ -40,7 +40,7 @@ fun MyAppFABDrawer(drawerState: DrawerState, modifier: Modifier = Modifier) {
         },
         modifier = modifier
             .width(120.dp)
-            .MyDynamicBorder(MaterialTheme.shapes.medium),
+            .myDynamicBorder(MaterialTheme.shapes.medium),
         shape = MaterialTheme.shapes.medium,
         contentColor = MaterialTheme.colorScheme.onPrimary,
         containerColor = MaterialTheme.colorScheme.primary
