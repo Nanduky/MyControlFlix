@@ -7,10 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.navigation.NavController
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import com.nanduky.mycontrolflix.R
-import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations
 
 
 /*
@@ -21,17 +18,19 @@ import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations
  */
 
 
-
+/**
+ * Botón flotante (FAB) que navega a la pantalla de inicio.
+ *
+ * @param modifier Modificador para personalizar el componente.
+ * @param onClick Acción a ejecutar cuando se pulsa el botón.
+ */
 @Composable
-// Botón flotante (FAB) que lleva a la pantalla de inicio ( desde otras actividades por ejemplo)
-fun MyAppFABHome(modifier: Modifier = Modifier, navController: NavController) {
+fun MyAppFABHome(
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
     FloatingActionButton(
-        onClick = {
-            navController.navigate(NavigationDestinations.Home()) {
-                popUpTo(navController.graph.findStartDestination().id)
-                launchSingleTop = true
-            }
-        },
+        onClick = onClick,
         modifier = modifier.myDynamicBorder(MaterialTheme.shapes.extraLarge),
         shape = MaterialTheme.shapes.extraLarge,
         contentColor = MaterialTheme.colorScheme.onPrimary,

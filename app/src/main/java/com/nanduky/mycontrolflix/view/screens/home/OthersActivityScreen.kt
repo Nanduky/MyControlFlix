@@ -16,11 +16,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import com.nanduky.mycontrolflix.ui.model.EnumOthersActivityOptions
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import com.nanduky.mycontrolflix.ui.components.MyAppFABHome
 import com.nanduky.mycontrolflix.ui.components.MyAppStyleButton
+import com.nanduky.mycontrolflix.ui.model.EnumOthersActivityOptions
 import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.ui.theme.MyTheme
+import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -52,7 +54,17 @@ fun OthersActivityScreen(
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        floatingActionButton = { MyAppFABHome(navController = navController) }
+        floatingActionButton = {
+            MyAppFABHome(
+                modifier = modifier,
+                onClick = {
+                    navController.navigate(NavigationDestinations.Home()) {
+                        popUpTo(navController.graph.findStartDestination().id)
+                        launchSingleTop = true
+                    }
+                }
+            )
+        }
     ) { innerPadding ->
 
         LazyColumn(

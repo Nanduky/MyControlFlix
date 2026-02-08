@@ -17,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.ui.components.MyAppFABHome
@@ -24,6 +25,7 @@ import com.nanduky.mycontrolflix.ui.components.MyAppStyleButton
 import com.nanduky.mycontrolflix.ui.components.MyAppText
 import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.ui.theme.MyTheme
+import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -46,7 +48,16 @@ fun SelectedDietScreen(
 ) {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        floatingActionButton = { MyAppFABHome(navController = navController) }
+        floatingActionButton = {
+            MyAppFABHome(
+                onClick = {
+                    navController.navigate(NavigationDestinations.Home()) {
+                        popUpTo(navController.graph.findStartDestination().id)
+                        launchSingleTop = true
+                    }
+                }
+            )
+        }
     ) { innerPadding ->
 
         LazyColumn(
