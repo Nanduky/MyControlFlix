@@ -11,8 +11,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.nanduky.mycontrolflix.R
+import com.nanduky.mycontrolflix.ui.theme.Dimens
 import kotlinx.coroutines.launch
 
 /*
@@ -23,36 +23,38 @@ import kotlinx.coroutines.launch
  *
  */
 
-
-
-
+/**
+ * Un [FloatingActionButton] diseñado para cerrar un panel de navegación lateral (Drawer).
+ *
+ * Al hacer click, utiliza una corrutina para invocar el method [DrawerState.close].
+ * El botón tiene un estilo predefinido, incluyendo un ancho fijo y un borde dinámico
+ * que se adapta al tema del sistema mediante [myDynamicBorder].
+ *
+ * @param drawerState El estado del panel de navegación que se controlará.
+ * @param modifier El [Modifier] que se aplicará al botón. Por defecto es un [Modifier] vacío.
+ */
 @Composable
-// Botón flotante (FAB) que oculta el menú lateral
 fun MyAppFABDrawer(drawerState: DrawerState, modifier: Modifier = Modifier) {
 
-    // Crea un ámbito de corrutinas para manejar la animación del menú lateral
     val scope = rememberCoroutineScope()
 
-    // Botón flotante (FAB) que oculta el menú lateral
     FloatingActionButton(
         onClick = {
             scope.launch { drawerState.close() }
         },
         modifier = modifier
-            .width(120.dp)
+            .width(Dimens.FabDrawerWidth)
             .myDynamicBorder(MaterialTheme.shapes.medium),
         shape = MaterialTheme.shapes.medium,
         contentColor = MaterialTheme.colorScheme.onPrimary,
         containerColor = MaterialTheme.colorScheme.primary
-
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_close),
             contentDescription = stringResource(R.string.my_app_fab_drawer_close),
-            modifier = Modifier.size(50.dp)
+            modifier = Modifier.size(Dimens.FabIconSize)
         )
     }
-
 }
 
 
