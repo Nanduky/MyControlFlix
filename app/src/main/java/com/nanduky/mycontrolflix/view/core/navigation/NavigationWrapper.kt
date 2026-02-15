@@ -203,7 +203,7 @@ fun NavigationWrapper(
                 snackBarHostState = snackBarHostState,
                 listState = listState,
                 onAction = homeViewModel::handleAction,
-                navigateToOtherActivity = { navController.navigate(OtherActivity) },
+                navigateToOtherActivity = navController::navigateToOtherActivity,
                 navigateToSelectedDiet = { enumDietaDetalle, adrValue ->
                     val esAdrActivado = (adrValue == EnumADRStatus.SI.name)
 
@@ -323,7 +323,7 @@ fun NavigationWrapper(
                             .clickable { navController.popBackStack() }
                     )
                 }
-                onActionsChange { MyAppIconHome(navController = navController) }
+                onActionsChange { MyAppIconHome(onClick = navController::navigateToHome) }
             }
             DocumentScreen(
                 documentViewModel = documentViewModel,
@@ -348,7 +348,7 @@ fun NavigationWrapper(
                             .clickable { navController.popBackStack() }
                     )
                 }
-                onActionsChange { MyAppIconHome(navController = navController) }
+                onActionsChange { MyAppIconHome(onClick = navController::navigateToHome) }
             }
             ArchiveScreen(navController = navController, onBottomBarChange = onBottomBarChange)
         }
@@ -369,7 +369,7 @@ fun NavigationWrapper(
                             .clickable { navController.popBackStack() }
                     )
                 }
-                onActionsChange { MyAppIconHome(navController = navController) }
+                onActionsChange { MyAppIconHome(onClick = navController::navigateToHome) }
             }
             MySettingScreen(navController = navController, onBottomBarChange = onBottomBarChange)
         }
@@ -390,7 +390,7 @@ fun NavigationWrapper(
                             .clickable { navController.popBackStack() }
                     )
                 }
-                onActionsChange { MyAppIconHome(navController = navController) }
+                onActionsChange { MyAppIconHome(onClick = navController::navigateToHome) }
             }
             // Se utiliza un ViewModelFactory para poder instanciar el ViewModel sin parámetros.
             val aniosViewModel: DietsAniosViewModel = hiltViewModel()

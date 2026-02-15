@@ -17,3 +17,7 @@ fun NavController.navigateToHome() {
         launchSingleTop = true
     }
 }
+
+fun NavController.navigateToOtherActivity() {
+    this.navigate(NavigationDestinations.OtherActivity)
+}
