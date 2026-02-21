@@ -35,16 +35,16 @@ import java.util.Locale
  * Fecha de creación: 05/08/2025 a las 21:24
  * Archivo que contendrá los composable de la pantalla HomesScreen.kt
  *
- * Revisado
  */
 
 
-/*********************************** ZONA FECHA **************************************************/
-// Composable de la etiqueta Fecha
+// Composable de la etiqueta de los títulos
 @Composable
 // Obtiene texto desde strings.xml y dibuja la etiqueta sin fondo
 fun LabelTitle(title: String) = Box { MyAppLabelUnderlined(title) }
 
+
+/*********************************** ZONA FECHA **************************************************/
 @Composable
 // ✅ BOTÓN "HOY": selecciona directamente la fecha de hoy sin abrir el calendario
 fun ButtonToday(onClick: () -> Unit) {
