@@ -1,7 +1,6 @@
 package com.nanduky.mycontrolflix.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -16,6 +15,7 @@ import androidx.compose.ui.window.PopupProperties
 import com.nanduky.mycontrolflix.ui.model.MenuItemSettings
 import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.ui.theme.MyTheme
+import com.nanduky.mycontrolflix.ui.theme.dynamicBorder
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -26,17 +26,17 @@ import com.nanduky.mycontrolflix.ui.theme.MyTheme
  * Revisado
  */
 /**
-* Muestra un menú desplegable personalizable, normalmente usado para ajustes.
-*
-* @param expandedSettings Controla si el menú está visible o no.
-* @param onDismiss Se invoca cuando el usuario pide cerrar el menú (clic fuera o botón atrás).
-* @param menuList La lista de opciones a mostrar en el menú.
-* @param modifier Modificadores para personalizar el contenedor del DropdownMenu.
-* @param brush El pincel a usar para el borde del menú.
-* @param shape La forma del menú.
-* @param borderWidth El grosor del borde.
-* @param background El color de fondo del menú.
-*/
+ * Muestra un menú desplegable personalizable, normalmente usado para ajustes.
+ *
+ * @param expandedSettings Controla si el menú está visible o no.
+ * @param onDismiss Se invoca cuando el usuario pide cerrar el menú (clic fuera o botón atrás).
+ * @param menuList La lista de opciones a mostrar en el menú.
+ * @param modifier Modificadores para personalizar el contenedor del DropdownMenu.
+ * @param brush El pincel a usar para el borde del menú.
+ * @param shape La forma del menú.
+ * @param borderWidth El grosor del borde.
+ * @param background El color de fondo del menú.
+ */
 @Composable
 fun MyAppMenuAjustes(
     modifier: Modifier = Modifier,
@@ -45,14 +45,14 @@ fun MyAppMenuAjustes(
     menuList: List<MenuItemSettings>,
     borderWidth: Dp = Dimens.BorderThin,
     shape: Shape = MaterialTheme.shapes.medium,
-    brush: Brush = myDynamicBrush(),
+    brush: Brush = rememberDynamicBrush(),
     background: Color = MyTheme.colors.background
 ) {
     DropdownMenu(
         expanded = expandedSettings,
         onDismissRequest = { onDismiss() },
         modifier = modifier
-            .border(width = borderWidth, shape = shape, brush = brush)
+            .dynamicBorder(width = borderWidth, shape = shape, brush = brush)
             .background(background),
         shape = shape,
         offset = DpOffset(0.dp, Dimens.SpacingNormal),

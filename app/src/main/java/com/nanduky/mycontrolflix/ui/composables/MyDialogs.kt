@@ -40,9 +40,10 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.ui.components.MyAppText
-import com.nanduky.mycontrolflix.ui.components.myDynamicBrush
+import com.nanduky.mycontrolflix.ui.components.rememberDynamicBrush
 import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.ui.theme.MyTheme
+import com.nanduky.mycontrolflix.ui.theme.dynamicBorder
 
 /**
  * Autor: Fernando Piñón
@@ -224,15 +225,16 @@ fun MyTimePicker(
                         .padding(bottom = Dimens.SpacingNormal),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                 ) {
+                    // Obtener el dynamicBrush
+                    val brush = rememberDynamicBrush()
                     // Botón de cancelar
                     Box(
                         modifier = Modifier
                             .clip(shape = MaterialTheme.shapes.medium)
                             .background(MyTheme.colors.primary)
-                            .border(
-                                width = 0.4.dp,
+                            .dynamicBorder(
                                 shape = MaterialTheme.shapes.medium,
-                                brush = myDynamicBrush()
+                                brush = brush
                             )
                     ) {
                         TextButton(
@@ -252,10 +254,9 @@ fun MyTimePicker(
                         modifier = Modifier
                             .clip(MaterialTheme.shapes.medium)
                             .background(MyTheme.colors.primary)
-                            .border(
-                                width = 0.4.dp,
+                            .dynamicBorder(
                                 shape = MaterialTheme.shapes.medium,
-                                brush = myDynamicBrush()
+                                brush = brush
                             )
                     ) {
                         TextButton(

@@ -15,26 +15,31 @@ import androidx.compose.ui.graphics.SolidColor
  */
 
 // Estilo del border de varios colores
-private val MyBrushDark = Brush.linearGradient(
+private val myBrushDark = Brush.linearGradient(
     listOf(Color.Yellow, Color.Red, Color.Green, Color.Red, Color.Yellow)
 )
+// Estilo del border de negro
+private val myBrushLight = SolidColor(Color.Black)
 
 /**
- * Una función Composable que actúa como una "fábrica" de [Brush].
+ * Devuelve el Brush apropiado basado en si el tema es oscuro.
+ * Esta función no es Composable y puede ser llamada desde cualquier sitio
+ * si ya se conoce el estado del tema.
  *
- * Devuelve un [Brush] dinámico que cambia según el tema del sistema:
- * - **Tema Oscuro:** Devuelve un [Brush.linearGradient] con un degradado multicolor
- *   (Amarillo, Rojo, Verde).
- * - **Tema Claro:** Devuelve un [SolidColor] de color negro.
+ * @param isDark True si el tema es oscuro, False en caso contrario.
+ * @return El Brush correspondiente.
+ */
+fun getDynamicBrush(isDark: Boolean): Brush {
+    return if (isDark) myBrushDark else myBrushLight
+}
+/**
+ * Un Composable que obtiene automáticamente el Brush dinámico
+ * detectando el tema actual del sistema (claro/oscuro).
  *
- * @return Un objeto [Brush] listo para ser usado en `border` o `background`.
+ * @return El Brush correspondiente al tema del sistema.
  */
 @Composable
-fun myDynamicBrush(): Brush {
+fun rememberDynamicBrush(): Brush {
     val isDark = isSystemInDarkTheme()
-    return if (isDark) {
-        MyBrushDark
-    } else {
-        SolidColor(Color.Black)
-    }
+    return getDynamicBrush(isDark)
 }

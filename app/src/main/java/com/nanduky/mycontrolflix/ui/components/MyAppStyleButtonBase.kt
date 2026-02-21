@@ -1,7 +1,6 @@
 package com.nanduky.mycontrolflix.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -11,8 +10,8 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.dp
 import com.nanduky.mycontrolflix.ui.theme.Dimens
+import com.nanduky.mycontrolflix.ui.theme.dynamicBorder
 
 
 /*
@@ -34,16 +33,20 @@ fun MyAppStyleButtonBase(
     fontWeight: FontWeight = FontWeight.Normal,
     enabled: Boolean = true,
 ) {
-
+    val brush = if (enabled) {
+        rememberDynamicBrush()
+    } else {
+        SolidColor(Color.Transparent)
+    }
     MyAppText(
         text = text,
         modifier = modifier
             .clip(shape = MaterialTheme.shapes.small)
             .background(backgroundColor)
-            .border(
-                width = 1.dp,
+            .dynamicBorder(
                 shape = MaterialTheme.shapes.small,
-                brush = if (enabled) myDynamicBrush() else SolidColor(Color.Transparent)
+                brush = brush,
+                width = Dimens.BorderNormal,
             ),
         fontSize = fontSize,
         color = textColor,

@@ -1,7 +1,6 @@
 package com.nanduky.mycontrolflix.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
@@ -17,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.ui.theme.MyTheme
+import com.nanduky.mycontrolflix.ui.theme.dynamicBorder
 
 
 /*
@@ -33,14 +33,18 @@ import com.nanduky.mycontrolflix.ui.theme.MyTheme
 // Función para controlar el RadioButton ADR
 @Composable
 fun MyAppRadioButtonADR(name: String, selected: Boolean, onItemSelected: () -> Unit) {
+
+    // Obtener el dynamicBrush
+    val brush = rememberDynamicBrush()
+
     Row(
         modifier = Modifier
             .clickable { onItemSelected() }
             .height(Dimens.HeightRowNormal)
-            .border(
-                width = 0.4.dp,
+            .dynamicBorder(
                 shape = MaterialTheme.shapes.small,
-                brush = myDynamicBrush()
+                brush = brush,
+                width = Dimens.BorderThin,
             )
             .background(MaterialTheme.colorScheme.secondary)
             .padding(end = 10.dp),
@@ -50,7 +54,6 @@ fun MyAppRadioButtonADR(name: String, selected: Boolean, onItemSelected: () -> U
             selected = selected,
             colors = RadioButtonDefaults.colors(
                 selectedColor = MyTheme.customColors.success,
-//                selectedColor = Color.Green,
                 unselectedColor = Color.Unspecified
             ),
             onClick = { onItemSelected() }

@@ -13,6 +13,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.ui.theme.Dimens
+import com.nanduky.mycontrolflix.ui.theme.dynamicBorder
 import kotlinx.coroutines.launch
 
 /*
@@ -28,7 +29,7 @@ import kotlinx.coroutines.launch
  *
  * Al hacer click, utiliza una corrutina para invocar el method [DrawerState.close].
  * El botón tiene un estilo predefinido, incluyendo un ancho fijo y un borde dinámico
- * que se adapta al tema del sistema mediante [myDynamicBorder].
+ * que se adapta al tema del sistema mediante [dynamicBorder].
  *
  * @param drawerState El estado del panel de navegación que se controlará.
  * @param modifier El [Modifier] que se aplicará al botón. Por defecto es un [Modifier] vacío.
@@ -37,6 +38,7 @@ import kotlinx.coroutines.launch
 fun MyAppFABDrawer(drawerState: DrawerState, modifier: Modifier = Modifier) {
 
     val scope = rememberCoroutineScope()
+    val brush = rememberDynamicBrush()
 
     FloatingActionButton(
         onClick = {
@@ -44,7 +46,7 @@ fun MyAppFABDrawer(drawerState: DrawerState, modifier: Modifier = Modifier) {
         },
         modifier = modifier
             .width(Dimens.FabDrawerWidth)
-            .myDynamicBorder(MaterialTheme.shapes.medium),
+            .dynamicBorder(shape =MaterialTheme.shapes.medium, brush = brush),
         shape = MaterialTheme.shapes.medium,
         contentColor = MaterialTheme.colorScheme.onPrimary,
         containerColor = MaterialTheme.colorScheme.primary
