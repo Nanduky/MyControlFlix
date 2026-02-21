@@ -171,7 +171,7 @@ fun LabelTotalHoras(totalTimeFormatted: String) {
                 text = stringResource(R.string.my_homescreen_label_total_hours),
                 modifier = Modifier.padding(end = Dimens.SpacingNormal),
                 shape = shapeLabelStart,
-                Alignment.CenterEnd
+                alignment = Alignment.CenterEnd
             )
         }
 
@@ -252,7 +252,7 @@ fun LabelsTotalDiets(totalPrice: Double) {
                 stringResource(R.string.my_homescreen_label_total_diets),
                 Modifier.padding(end = Dimens.SpacingLarge),
                 shape = shapeLabelStart,
-                Alignment.CenterEnd
+                alignment = Alignment.CenterEnd
             )
         }
         Box(Modifier.weight(1f)) {
