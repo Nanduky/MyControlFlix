@@ -45,6 +45,11 @@ import androidx.compose.ui.unit.sp
  *
  * @param FabDrawerWidth: 120dp      // Ancho del FAB del drawer (grande para accesibilidad)
  * @param FabIconSize: 50dp          // Tamaño del icono del FAB (grande para accesibilidad)
+ *
+ * Dimensiones estándar de la app para bordes.
+ *@param BorderNormal: 1dp
+ *@param BorderThin: 0.4dp
+ *
  */
 
 // Definimos un objeto para contener todas las dimensiones estándar de la app.
@@ -78,5 +83,7 @@ object Dimens {
     val FabDrawerWidth = 120.dp
     val FabIconSize = 50.dp
 
-
+    // Borders
+    val BorderNormal = 1.dp
+    val BorderThin = 0.4.dp
 }
