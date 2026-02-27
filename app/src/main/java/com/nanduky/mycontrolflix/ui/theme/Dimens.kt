@@ -59,6 +59,7 @@ object Dimens {
     val SpacingTiny = 2.dp
     val SpacingSmall = 4.dp
     val SpacingMedium = 8.dp
+    val SpacingSemiNormal = 10.dp
     val SpacingNormal = 16.dp
     val SpacingLarge = 24.dp
     val SpacingExtraLarge = 32.dp
@@ -87,3 +88,4 @@ object Dimens {
     val BorderNormal = 1.dp
     val BorderThin = 0.4.dp
 }
+

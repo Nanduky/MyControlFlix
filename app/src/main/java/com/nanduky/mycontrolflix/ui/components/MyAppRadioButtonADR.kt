@@ -13,7 +13,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.ui.theme.MyTheme
 import com.nanduky.mycontrolflix.ui.theme.dynamicBorder
@@ -28,9 +27,13 @@ import com.nanduky.mycontrolflix.ui.theme.dynamicBorder
  * Composable con el diseño del radioButton
  */
 
-
-
-// Función para controlar el RadioButton ADR
+/**
+ * Muestra una fila con un RadioButton y un texto, aplicando un estilo personalizado.
+ *
+ * @param name El texto que se mostrará junto al RadioButton.
+ * @param selected True si el RadioButton está seleccionado, false en caso contrario.
+ * @param onItemSelected La acción a ejecutar cuando se hace clic en la fila.
+ */
 @Composable
 fun MyAppRadioButtonADR(name: String, selected: Boolean, onItemSelected: () -> Unit) {
 
@@ -44,10 +47,9 @@ fun MyAppRadioButtonADR(name: String, selected: Boolean, onItemSelected: () -> U
             .dynamicBorder(
                 shape = MaterialTheme.shapes.small,
                 brush = brush,
-                width = Dimens.BorderThin,
             )
             .background(MaterialTheme.colorScheme.secondary)
-            .padding(end = 10.dp),
+            .padding(end = Dimens.SpacingSemiNormal),
         verticalAlignment = Alignment.CenterVertically
     ) {
         RadioButton(

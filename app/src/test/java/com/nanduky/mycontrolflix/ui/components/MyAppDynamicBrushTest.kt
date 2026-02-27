@@ -1,15 +1,9 @@
 package com.nanduky.mycontrolflix.ui.components
 
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.test.junit4.createComposeRule
 import com.google.common.truth.Truth.assertThat
-import com.nanduky.mycontrolflix.ui.theme.MyControlFlixTheme
-import org.junit.Rule
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /*
@@ -18,42 +12,27 @@ import org.robolectric.annotation.Config
  * Fecha de creación: 07/02/2026 a las 12:45
  *
  */
-@RunWith(RobolectricTestRunner::class)
-@Config(manifest = Config.NONE)
-class MyAppDynamicBrushTest {
 
-    @get:Rule
-    val composeTestRule = createComposeRule()
+
+class MyAppDynamicBrushTest {
 
     @Test
     @Config(qualifiers = "night")
     fun `myDynamicBrush devuelve el degradado en tema oscuro`() {
-        // Given
-        var brushResult: Brush? = null
+        // When: Llamamos a la función con isDark = true
+        val brushResult = getDynamicBrush(isDark = true)
 
-        // When
-        composeTestRule.setContent {
-            MyControlFlixTheme(darkTheme = true) {
-                brushResult = myDynamicBrush()
-            }
-        }
-        // Then
+        // Then: Verificamos que NO es un SolidColor (es nuestro degradado)
         assertThat(brushResult).isNotInstanceOf(SolidColor::class.java)
     }
 
     @Test
     @Config(qualifiers = "notnight")
     fun `myDynamicBrush devuelve el SolidColor en tema claro`() {
-        //Given
-        var brushResult: Brush? = null
+        // When: Llamamos a la función con isDark = false
+        val brushResult = getDynamicBrush(isDark = false)
 
-        // When
-        composeTestRule.setContent {
-            MyControlFlixTheme(darkTheme = false) {
-                brushResult = myDynamicBrush()
-            }
-        }
-        // Then
+        // Then: Verificamos que SÍ es un SolidColor y que es de color negro
         assertThat(brushResult).isInstanceOf(SolidColor::class.java)
         assertThat((brushResult as SolidColor).value).isEqualTo(Color.Black)
     }
