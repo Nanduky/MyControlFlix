@@ -14,7 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 // ---------------------------------------------------------------------------------
-// Paletas de colores estándar de Material Design (esto ya lo tenías bien)
+// Paletas de colores estándar de Material Design
 // ---------------------------------------------------------------------------------
 private val DarkColorScheme = darkColorScheme(
     primary = MyBlue20,
@@ -28,7 +28,7 @@ private val DarkColorScheme = darkColorScheme(
     surface = MyBlue10,
     onSurface = Color.White
 
-    )
+)
 
 private val LightColorScheme = lightColorScheme(
     primary = MyGray90,
@@ -41,7 +41,7 @@ private val LightColorScheme = lightColorScheme(
     onBackground = Color.Black,
     surface = Color.Gray,
     onSurface = Color.Black
-    )
+)
 
 // ---------------------------------------------------------------------------------
 // Definición de nuestros colores personalizados
@@ -88,6 +88,7 @@ fun MyControlFlixTheme(
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
+
         darkTheme -> DarkColorScheme
         else -> LightColorScheme
     }
@@ -99,8 +100,8 @@ fun MyControlFlixTheme(
             colorScheme = colorScheme,
             typography = Typography,
             shapes = shapes,
-            content = content
-        )
+
+            ) { content() }
     }
 
 }
@@ -118,12 +119,12 @@ object MyTheme {
         get() = LocalCustomColors.current
 
     val success: Color
-    @Composable
-    get() = LocalCustomColors.current.success
+        @Composable
+        get() = LocalCustomColors.current.success
 
     val textOnSelection: Color
-    @Composable
-    get() = LocalCustomColors.current.textOnSelection
+        @Composable
+        get() = LocalCustomColors.current.textOnSelection
 
 }
 
