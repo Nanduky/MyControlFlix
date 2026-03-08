@@ -19,14 +19,27 @@ import com.nanduky.mycontrolflix.ui.theme.dynamicBorder
  * Archivo: MyAppStyleButtonBase.kt
  * Fecha de creación: 04/10/2025 a las 22:32
  *
- * Boton al que llamaran los otros para darle el
- * estilo que deseen
  */
 
+/**
+ * Componente base para los botones de la aplicación.
+ * Gestiona el fondo, el borde dinámico y el estilo del texto.
+ *
+ * @param text Texto a mostrar.
+ * @param modifier Modificador para controlar tamaño y dimensiones (proporcionado por el hijo).
+ * @param backgroundColor Color de fondo del botón.
+ * @param textColor Color del texto.
+ * @param fontSize Tamaño de la fuente.
+ * @param fontWeight Grosor de la fuente.
+ * @param enabled Si es falso, oculta el borde dinámico y atenúa el texto.
+ *
+ * Autor: Fernando Piñón (nanduky)
+ * Fecha de revisión: 04/03/2026
+ */
 @Composable
 fun MyAppStyleButtonBase(
     text: String,
-    modifier: Modifier, // El tamaño y otras cosas vendrán por aquí
+    modifier: Modifier,
     backgroundColor: Color,
     textColor: Color,
     fontSize: TextUnit = Dimens.FontSizeMedium,
@@ -38,6 +51,7 @@ fun MyAppStyleButtonBase(
     } else {
         SolidColor(Color.Transparent)
     }
+
     MyAppText(
         text = text,
         modifier = modifier
