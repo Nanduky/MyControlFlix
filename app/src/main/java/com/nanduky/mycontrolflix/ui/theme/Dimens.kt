@@ -79,6 +79,7 @@ object Dimens {
     val HeightRowSmall = 30.dp
     val HeightRowNormal = 40.dp
     val HeightRowLarge = 50.dp
+    val HeightButtonLarge = 60.dp
 
     // Componentes específicos
     val FabDrawerWidth = 120.dp
