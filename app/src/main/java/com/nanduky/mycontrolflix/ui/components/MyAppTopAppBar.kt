@@ -1,5 +1,6 @@
 package com.nanduky.mycontrolflix.ui.components
 
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
@@ -8,7 +9,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -16,10 +16,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.ui.model.MenuItemSettings
 import com.nanduky.mycontrolflix.ui.theme.Dimens
+import com.nanduky.mycontrolflix.ui.theme.MyTheme
 import com.nanduky.mycontrolflix.ui.theme.SetStatusBarColor
 
 
@@ -32,7 +32,20 @@ import com.nanduky.mycontrolflix.ui.theme.SetStatusBarColor
  * Revisado
  */
 
-
+/**
+ * Barra de navegación superior personalizada para la aplicación.
+ * Gestiona el menú lateral, el título, acciones personalizadas y el menú de ajustes.
+ *
+ * @param title Título a mostrar en la barra.
+ * @param onOpenDrawer Acción para abrir el menú lateral.
+ * @param navigationIcon Icono opcional para sustituir al de menú por defecto.
+ * @param actions Bloque para añadir iconos de acción adicionales.
+ * @param onOpenSettings Acción para abrir el desplegable de ajustes.
+ * @param onNavigateToSettings Acción al pulsar en la opción de ajustes del menú.
+ * @param expandedSettings Estado de visibilidad del menú de ajustes.
+ * @param onDismissSettings Acción para cerrar el menú de ajustes.
+ *
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 // Barra de navegación superior
@@ -48,9 +61,7 @@ fun MyAppTopAppBar(
 ) {
 
 
-    // Variable que contendrá los colores de MaterialTheme
-    val myColors = MaterialTheme.colorScheme
-    SetStatusBarColor(color = myColors.background, darkIcons = false)
+    SetStatusBarColor(color = MyTheme.colors.secondary, darkIcons = false)
 
     val menuItemSettings = listOf(
         MenuItemSettings(
@@ -65,8 +76,9 @@ fun MyAppTopAppBar(
         title = {
             MyAppText(
                 text = title,
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold
+                fontSize = Dimens.FontSizeExtraLarge,
+                fontWeight = FontWeight.Bold,
+                color = MyTheme.colors.onSecondary
             )
         },
         navigationIcon = {
@@ -79,7 +91,8 @@ fun MyAppTopAppBar(
                     contentDescription = stringResource(R.string.appbar_description_menu),
                     modifier = Modifier
                         .clickable { onOpenDrawer() }
-                        .padding(start = Dimens.SpacingNormal, end = Dimens.SpacingNormal)
+                        .padding(start = Dimens.SpacingNormal, end = Dimens.SpacingNormal),
+                    tint = MyTheme.colors.onSecondary
                 )
             }
         },
@@ -92,7 +105,8 @@ fun MyAppTopAppBar(
                     contentDescription = stringResource(R.string.appbar_description_settings),
                     modifier = Modifier
                         .clickable { onOpenSettings() }
-                        .padding(end = Dimens.SpacingNormal)
+                        .padding(end = Dimens.SpacingNormal),
+                    tint = MyTheme.colors.onSecondary
                 )
 
                 MyAppMenuAjustes(
@@ -104,10 +118,10 @@ fun MyAppTopAppBar(
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = myColors.secondary,
-            titleContentColor = myColors.onBackground,
-            navigationIconContentColor = myColors.onBackground,
-            actionIconContentColor = myColors.onBackground
+            containerColor = MyTheme.colors.secondary,
+            titleContentColor = MyTheme.colors.onBackground,
+            navigationIconContentColor = MyTheme.colors.onBackground,
+            actionIconContentColor = MyTheme.colors.onBackground
         )
     )
 }
