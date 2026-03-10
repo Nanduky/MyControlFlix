@@ -32,7 +32,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.nanduky.mycontrolflix.R
-import com.nanduky.mycontrolflix.view.core.navigation.NavigationDrawerItem
+import com.nanduky.mycontrolflix.view.core.navigation.NavDrawerItemModel
 import com.nanduky.mycontrolflix.ui.components.MyAppFABDrawer
 import com.nanduky.mycontrolflix.ui.components.MyAppText
 import com.nanduky.mycontrolflix.ui.theme.Dimens
@@ -66,8 +66,7 @@ private fun DrawerHeader() {
         Column {
             Row(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .background(MyTheme.colors.background),
+                    .fillMaxWidth(),
                 horizontalArrangement = Arrangement.Start
             ) {
                 Icon(
@@ -98,7 +97,7 @@ private fun DrawerHeader() {
  * Lista de ítems navegables del menú lateral.
  */
 @Composable
-private fun DrawerContent(selectedIndex: Int, onItemSelected: (NavigationDrawerItem) -> Unit) {
+private fun DrawerContent(selectedIndex: Int, onItemSelected: (NavDrawerItemModel) -> Unit) {
 
     // Lista de los elementos que se mostrarán en el menú lateral
     val myItems = NavigationDrawerItems.menuItems
