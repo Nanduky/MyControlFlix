@@ -10,11 +10,19 @@ import androidx.compose.runtime.setValue
  * Autor: Fernando Piñón (nanduky)
  * Archivo: DataPickerBridge.kt
  * Fecha de creación: 29/08/2025 a las 11:39
- * composable que actúa de “puente” entre HomeScreen y MyDateDialog.
  *
- * Revisado
+ *
  */
 
+/**
+ * Composable que actúa de “puente” entre la pantalla (HomeScreen) y el diálogo de fecha (MyDateDialog).
+ * Encapsula la lógica de estado para no ensuciar la UI principal.
+ *
+ * @param onDateChange Callback que devuelve la fecha seleccionada (día, mes, año).
+ * @param content Slot donde se define el elemento visual (ej: un botón) que disparará el diálogo.
+ *                Recibe una función `onClick` que debe llamarse para abrir el selector.
+ *
+ */
 @Composable
 fun DataPickerBridge(
     onDateChange: (day: Int, month: Int, year: Int) -> Unit,
