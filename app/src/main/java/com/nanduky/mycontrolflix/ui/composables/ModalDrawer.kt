@@ -46,17 +46,17 @@ import kotlinx.coroutines.launch
  * Autor: Fernando Piñón
  * Archivo: ModalDrawer
  * Fecha de creación: 09/07/2025 a las 23:33
- * Para hacer el menú lateral deslizante
  *
- * Revisado
+ * Gestiona el menú lateral deslizante de la aplicación.
+ *
  */
 
 
-/******************************* CABECERA DEL MENU LATERAL ****************************************/
-
+/**
+ * Cabecera del menú lateral (logo, título y subtítulo).
+ */
 @Composable
 private fun DrawerHeader() {
-    // Cabecera del menú lateral (logo, título y subtítulo)
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -79,13 +79,11 @@ private fun DrawerHeader() {
                     tint = Color.Unspecified
                 )
             }
-            // Titulo del menú lateral
             MyAppText(
                 text = stringResource(R.string.modal_drawer_control_horario),
                 color = MyTheme.colors.onBackground,
                 fontWeight = FontWeight.Normal
             )
-            // Subtitulo del menú lateral
             MyAppText(
                 text = stringResource(R.string.modal_drawer_trabajadores_flix),
                 color = MyTheme.colors.onTertiary,
@@ -96,9 +94,9 @@ private fun DrawerHeader() {
     }
 }
 
-/******************************* LISTA DE ITEMS **************************************************/
-
-
+/**
+ * Lista de ítems navegables del menú lateral.
+ */
 @Composable
 private fun DrawerContent(selectedIndex: Int, onItemSelected: (NavigationDrawerItem) -> Unit) {
 
@@ -134,16 +132,17 @@ private fun DrawerContent(selectedIndex: Int, onItemSelected: (NavigationDrawerI
                     selectedIconColor = MyTheme.success, // Color del icono del botón seleccionado
                     selectedTextColor = MyTheme.success, // Color del texto del botón seleccionado
                     unselectedContainerColor = MyTheme.colors.secondary, // Color de fondo del botón no seleccionado
-                    unselectedIconColor = MyTheme.colors.onPrimary, // Color del icono del botón no seleccionado
-                    unselectedTextColor = MyTheme.colors.onPrimary // Color del texto del botón no seleccionado
+                    unselectedIconColor = MyTheme.colors.onSecondary, // Color del icono del botón no seleccionado
+                    unselectedTextColor = MyTheme.colors.onSecondary // Color del texto del botón no seleccionado
                 ),
             )
         }
     }
 }
 
-/******************************* BOTÓN  FLOTANTE **************************************************/
-
+/**
+ * Botón flotante (FAB) dentro del Drawer para cerrarlo.
+ */
 @Composable
 fun BoxScope.DrawerFAB(drawerState: DrawerState) {
     MyAppFABDrawer(
@@ -154,8 +153,9 @@ fun BoxScope.DrawerFAB(drawerState: DrawerState) {
     )
 }
 
-/******************************* DRAWER PRINCIPAL ************************************************/
-
+/**
+ * Menú lateral principal que envuelve el contenido de la pantalla.
+ */
 @Composable
 fun MyModalDrawer(
     drawerState: DrawerState,
@@ -168,9 +168,6 @@ fun MyModalDrawer(
     // Crea un ámbito de corrutinas para manejar la animación del menú lateral
     val scope = rememberCoroutineScope()
 
-    // Variable que contendrá los colores de MaterialTheme
-    val myColors = MaterialTheme.colorScheme
-
     // Contenedor principal del menú lateral
     ModalNavigationDrawer(
         // Estado del menú lateral
@@ -180,8 +177,7 @@ fun MyModalDrawer(
             // Cuerpo del menú lateral
             ModalDrawerSheet(
                 drawerShape = MaterialTheme.shapes.small,
-                //drawerContentColor = Color.Yellow,
-                drawerContainerColor = myColors.background
+                drawerContainerColor = MyTheme.colors.background
             ) {
 
                 Column(modifier = Modifier.fillMaxSize()) {
@@ -193,26 +189,14 @@ fun MyModalDrawer(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxWidth()
-                            .background(myColors.secondary)
+                            .background(MyTheme.colors.secondary)
                     ) {
                         DrawerContent(selectedIndex) { selectedItem ->
                             selectedIndex = NavigationDrawerItems.menuItems.indexOf(selectedItem)
                             scope.launch { drawerState.close() }
                             onNavigate(selectedItem.destination)
-//                            // Navega a la pantalla seleccionada
-//                            val routeObject = when (selectedItem.route) {
-//                                NavigationRoutes.ROUTE_HOME -> RutasDeNavigation.Home()
-//                                NavigationRoutes.ROUTE_DOCUMENT -> RutasDeNavigation.DrawerDocument
-//
-//
-//                                NavigationRoutes.ROUTE_ARCHIVE -> RutasDeNavigation.DrawerArchive
-//                                NavigationRoutes.ROUTE_DIETS -> RutasDeNavigation.DrawerDietsAnios
-//                                else -> null// Ruta desconocida
-//                            }
-//                            routeObject?.let { onNavigate(it) }
                         }
                         // Botón flotante (FAB) que oculta el menú lateral
-
                         DrawerFAB(drawerState)
                     }
                 }
