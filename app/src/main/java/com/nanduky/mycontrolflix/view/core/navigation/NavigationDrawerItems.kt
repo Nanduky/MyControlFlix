@@ -18,7 +18,7 @@ import com.nanduky.mycontrolflix.R
  * @property titleResId Título del item
  * @property iconResId Icono del item
  */
-data class NavigationDrawerItem(
+data class NavDrawerItemModel(
     val destination: NavigationDestinations,
     @param:StringRes val titleResId: Int,
     @param:DrawableRes val iconResId: Int
@@ -30,22 +30,22 @@ data class NavigationDrawerItem(
 // Lista de los elementos del menú lateral
 object NavigationDrawerItems {
     val menuItems = listOf(
-        NavigationDrawerItem(
+        NavDrawerItemModel(
             destination = NavigationDestinations.Home(),
             titleResId = R.string.dataset_drawer_menu_home,
             iconResId = R.drawable.ic_home
         ),
-        NavigationDrawerItem(
+        NavDrawerItemModel(
             destination = NavigationDestinations.DrawerDocument,
             titleResId = R.string.dataset_drawer_menu_document,
             iconResId = R.drawable.ic_document
         ),
-        NavigationDrawerItem(
+        NavDrawerItemModel(
             destination = NavigationDestinations.DrawerArchive,
             titleResId = R.string.dataset_drawer_menu_archive,
             iconResId = R.drawable.ic_archive
         ),
-        NavigationDrawerItem(
+        NavDrawerItemModel(
             destination = NavigationDestinations.DrawerDietsAnios,
             titleResId = R.string.dataset_drawer_menu_price_diets,
             iconResId = R.drawable.ic_dinner
