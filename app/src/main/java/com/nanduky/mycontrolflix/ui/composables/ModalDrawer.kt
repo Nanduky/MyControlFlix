@@ -44,17 +44,13 @@ import kotlinx.coroutines.launch
 
 /**
  * Autor: Fernando Piñón
- * Archivo: ModalDrawer
+ * Archivo: ModalDrawer.kt
  * Fecha de creación: 09/07/2025 a las 23:33
  *
- * Gestiona el menú lateral deslizante de la aplicación.
- *
+ * Gestiona el menú lateral deslizante de la aplicación. *
  */
 
-
-/**
- * Cabecera del menú lateral (logo, título y subtítulo).
- */
+/** Cabecera del menú lateral (logo, título y subtítulo). */
 @Composable
 private fun DrawerHeader() {
     Box(
@@ -67,7 +63,7 @@ private fun DrawerHeader() {
             Row(
                 modifier = Modifier
                     .fillMaxWidth(),
-                horizontalArrangement = Arrangement.Start
+                horizontalArrangement = Arrangement.Start,
             ) {
                 Icon(
                     painter = painterResource(R.mipmap.ic_logo_round),
@@ -75,19 +71,19 @@ private fun DrawerHeader() {
                     modifier = Modifier
                         .padding(top = Dimens.SpacingMedium)
                         .size(Dimens.SpacingBigExtraLarge),
-                    tint = Color.Unspecified
+                    tint = Color.Unspecified,
                 )
             }
             MyAppText(
                 text = stringResource(R.string.modal_drawer_control_horario),
                 color = MyTheme.colors.onBackground,
-                fontWeight = FontWeight.Normal
+                fontWeight = FontWeight.Normal,
             )
             MyAppText(
                 text = stringResource(R.string.modal_drawer_trabajadores_flix),
                 color = MyTheme.colors.onTertiary,
                 fontWeight = FontWeight.Normal,
-                fontSize = Dimens.FontSizeExtraSmall
+                fontSize = Dimens.FontSizeExtraSmall,
             )
         }
     }
@@ -111,7 +107,7 @@ private fun DrawerContent(selectedIndex: Int, onItemSelected: (NavDrawerItemMode
                 label = {
                     MyAppText(
                         text = stringResource(drawerItem.titleResId),
-                        fontWeight = FontWeight.Normal
+                        fontWeight = FontWeight.Normal,
                     )
                 }, // Muestra el título del elemento
                 selected = selectedIndex == index, // Indica si el elemento está seleccionado
@@ -132,7 +128,7 @@ private fun DrawerContent(selectedIndex: Int, onItemSelected: (NavDrawerItemMode
                     selectedTextColor = MyTheme.success, // Color del texto del botón seleccionado
                     unselectedContainerColor = MyTheme.colors.secondary, // Color de fondo del botón no seleccionado
                     unselectedIconColor = MyTheme.colors.onSecondary, // Color del icono del botón no seleccionado
-                    unselectedTextColor = MyTheme.colors.onSecondary // Color del texto del botón no seleccionado
+                    unselectedTextColor = MyTheme.colors.onSecondary, // Color del texto del botón no seleccionado
                 ),
             )
         }
@@ -148,7 +144,7 @@ fun BoxScope.DrawerFAB(drawerState: DrawerState) {
         drawerState = drawerState,
         modifier = Modifier
             .align(Alignment.BottomEnd)
-            .padding(bottom = Dimens.SpacingBigLarge, end = Dimens.SpacingLarge)
+            .padding(bottom = Dimens.SpacingBigLarge, end = Dimens.SpacingLarge),
     )
 }
 
@@ -159,7 +155,7 @@ fun BoxScope.DrawerFAB(drawerState: DrawerState) {
 fun MyModalDrawer(
     drawerState: DrawerState,
     onNavigate: (route: NavigationDestinations) -> Unit,
-    content: @Composable (() -> Unit)
+    content: @Composable (() -> Unit),
 ) {
     // Índice del elemento seleccionado actualmente
     var selectedIndex by remember { mutableIntStateOf(0) }
@@ -176,7 +172,7 @@ fun MyModalDrawer(
             // Cuerpo del menú lateral
             ModalDrawerSheet(
                 drawerShape = MaterialTheme.shapes.small,
-                drawerContainerColor = MyTheme.colors.background
+                drawerContainerColor = MyTheme.colors.background,
             ) {
 
                 Column(modifier = Modifier.fillMaxSize()) {
@@ -188,7 +184,7 @@ fun MyModalDrawer(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxWidth()
-                            .background(MyTheme.colors.secondary)
+                            .background(MyTheme.colors.secondary),
                     ) {
                         DrawerContent(selectedIndex) { selectedItem ->
                             selectedIndex = NavigationDrawerItems.menuItems.indexOf(selectedItem)
@@ -201,7 +197,7 @@ fun MyModalDrawer(
                 }
             }
         },
-        scrimColor = Color.Black.copy(alpha = 0.7f)// Color de fondo difuminado cuando el menú está abierto
+        scrimColor = Color.Black.copy(alpha = 0.7f),// Color de fondo difuminado cuando el menú está abierto
     ) {
         // Contenido principal de la pantalla (fuera del menú)
         content()
