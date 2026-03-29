@@ -46,12 +46,12 @@ import com.nanduky.mycontrolflix.ui.theme.MyTheme
 import com.nanduky.mycontrolflix.ui.theme.dynamicBorder
 
 /**
- * Autor: Fernando Piñón
- * Archivo: MyDialogs
- * Fecha de creación: 14/07/2025 a las 22:42
- * Para los dialogos del calendario y las horas
+ * Autor: Fernando Piñón (nanduky)
+ * Archivo: MyDialogs.kt
+ * Fecha de creación: 14/07/2025
+ * Fecha de revisión: 29/03/2026
  *
- * Revisado
+ * Diálogos personalizados para la selección de fecha y hora.
  */
 
 
@@ -59,10 +59,8 @@ import com.nanduky.mycontrolflix.ui.theme.dynamicBorder
 @Composable
 fun MyDateDialog(
     onDismiss: () -> Unit,
-    onDateSelected: (Int, Int, Int) -> Unit
+    onDateSelected: (Int, Int, Int) -> Unit,
 ) {
-
-
     // Capturamos la orientación
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -72,50 +70,52 @@ fun MyDateDialog(
         initialSelectedDateMillis = Calendar.getInstance().apply {
             add(Calendar.DAY_OF_YEAR, -1)
         }.timeInMillis,
-        yearRange = (1950..2050)
+        yearRange = (1950..2050),
     )
 
     //    Este bloque se ejecuta cuando 'isLandscape' cambia (al girar).
     //    NO destruye el estado, solo ejecuta el código que hay dentro.
     LaunchedEffect(isLandscape) {
-        if (isLandscape) {
-            datePickerState.displayMode = DisplayMode.Input
+        datePickerState.displayMode = if (isLandscape) {
+            DisplayMode.Input
         } else {
-            datePickerState.displayMode = DisplayMode.Picker
+            DisplayMode.Picker
         }
     }
 
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(onClick = {
-                datePickerState.selectedDateMillis?.let { millis ->
-                    val calendar = Calendar.getInstance().apply { timeInMillis = millis }
-                    onDateSelected(
-                        calendar.get(Calendar.DAY_OF_MONTH),
-                        calendar.get(Calendar.MONTH) + 1,
-                        calendar.get(Calendar.YEAR)
-                    )
-                }
-                onDismiss()
-            }) {
+            TextButton(
+                onClick = {
+                    datePickerState.selectedDateMillis?.let { millis ->
+                        Calendar.getInstance().apply { timeInMillis = millis }.run {
+                            onDateSelected(
+                                get(Calendar.DAY_OF_MONTH),
+                                get(Calendar.MONTH) + 1,
+                                get(Calendar.YEAR),
+                            )
+                        }
+                    }
+                    onDismiss()
+                }) {
                 MyAppText(
-                    stringResource(R.string.my_dialogs_confirm),
-                    color = MyTheme.colors.onSecondary
+                    text = stringResource(R.string.my_dialogs_confirm),
+                    color = MyTheme.colors.onSecondary,
                 )
             }
         },
         dismissButton = {
-            TextButton(onClick = {
-                onDismiss()
-            }) {
-                MyAppText(stringResource(R.string.my_dialogs_cancel), color = MyTheme.colors.onSecondary)
+            TextButton(onClick = onDismiss) {
+                MyAppText(
+                    text =  stringResource(R.string.my_dialogs_cancel),
+                    color = MyTheme.colors.onSecondary,
+                )
             }
         },
         colors = DatePickerDefaults.colors(
-            containerColor = MyTheme.colors.secondary
-
-        )
+            containerColor = MyTheme.colors.secondary,
+        ),
     ) {
         DatePicker(
             state = datePickerState,
@@ -123,7 +123,7 @@ fun MyDateDialog(
                 containerColor = MyTheme.colors.primary,  // Fondo DatePicker
                 titleContentColor = MyTheme.colors.onBackground, // Titulo
                 headlineContentColor = MyTheme.colors.onBackground, // Fecha seleccionada
-                weekdayContentColor = MyTheme.colors.background, // Nombre del día  de la semana
+                weekdayContentColor = MyTheme.colors.background, // Nombre del día de la semana
                 navigationContentColor = MyTheme.colors.onBackground, // Flechas de navegación
                 yearContentColor = MyTheme.colors.onBackground, // color años a elegir
                 currentYearContentColor = MyTheme.colors.onSecondary, // Año actual a elegir
@@ -135,7 +135,7 @@ fun MyDateDialog(
                 todayContentColor = MyTheme.colors.onBackground, // color del día de hoy
                 todayDateBorderColor = MyTheme.colors.onBackground, // borde del día de hoy
                 dividerColor = MyTheme.colors.background,
-            )
+            ),
         )
     }
 }
@@ -144,33 +144,33 @@ fun MyDateDialog(
 // Diálogo de selección de horas
 @Composable
 fun MyTimePicker(
-    modifier: Modifier = Modifier, // Modificador para personalizar el diálogo
+    modifier: Modifier = Modifier,
     title: String,
-    initialHour: Int, // Hora inicial o final
-    initialMinute: Int, // Minuto inicial o final
+    initialHour: Int,
+    initialMinute: Int,
     onDismiss: () -> Unit, // Función a ejecutar al cerrar el diálogo
-    onTimeSelected: (Int, Int) -> Unit // Función a ejecutar al seleccionar una hora
+    onTimeSelected: (Int, Int) -> Unit, // Función a ejecutar al seleccionar una hora
 ) {
 
     // Valor que contendrá la hora seleccionada
     val timePickerState = rememberTimePickerState(
         initialHour = initialHour,
         initialMinute = initialMinute,
-        is24Hour = true
+        is24Hour = true,
     )
 
     // Muestra el diálogo si es true
     Dialog(
         // Al cerrar el diálogo, se oculta
-        onDismissRequest = { onDismiss() }, // Llama a la función de cierre y oculta el diálogo
+        onDismissRequest = onDismiss, // Llama a la función de cierre y oculta el diálogo
         properties = DialogProperties(
             // Llama al dismiss cuando se pulsa fuera del diálogo
             dismissOnBackPress = true,
             // Bloque el diálogo para que no se pueda salir pulsando fuera (en false)
-            dismissOnClickOutside = true
-        )
+            dismissOnClickOutside = true,
+        ),
 
-    ) {
+        ) {
         // Contenedor del diálogo (Reloj para la selección de horas)
         Card(
             modifier = modifier
@@ -178,15 +178,15 @@ fun MyTimePicker(
                 .border(
                     width = 1.dp,
                     color = MyTheme.colors.onSecondary,
-                    shape = MaterialTheme.shapes.medium
-                )
+                    shape = MaterialTheme.shapes.medium,
+                ),
         ) {
 
             Column(
                 modifier = Modifier
                     .background(MyTheme.colors.background)
                     .fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 // Título
                 MyAppText(
@@ -195,13 +195,13 @@ fun MyTimePicker(
                     textAlign = TextAlign.Center,
                     fontSize = Dimens.FontSizeNormal,
                     fontWeight = FontWeight.Bold,
-                    color = MyTheme.colors.onBackground
+                    color = MyTheme.colors.onBackground,
                 )
 
                 // Reloj
                 TimePicker(
                     // Guarda el estado del reloj (hora seleccionada)
-                   state =   timePickerState,
+                    state = timePickerState,
                     // Tipo de diseño vertical
                     layoutType = TimePickerLayoutType.Vertical,
                     colors = TimePickerDefaults.colors(
@@ -215,7 +215,7 @@ fun MyTimePicker(
                         timeSelectorUnselectedContainerColor = MyTheme.colors.background, // Fondo minutos
                         timeSelectorSelectedContentColor = MyTheme.colors.onPrimary, // Texto seleccionado
                         timeSelectorUnselectedContentColor = MyTheme.colors.onTertiary, // Texto no seleccionado
-                    )
+                    ),
                 )
 
                 // Zona de los botones de cancelar y confirmar
@@ -225,73 +225,57 @@ fun MyTimePicker(
                         .padding(bottom = Dimens.SpacingNormal),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                 ) {
-                    // Obtener el dynamicBrush
-                    val brush = rememberDynamicBrush()
                     // Botón de cancelar
-                    Box(
-                        modifier = Modifier
-                            .clip(shape = MaterialTheme.shapes.medium)
-                            .background(MyTheme.colors.primary)
-                            .dynamicBorder(
-                                shape = MaterialTheme.shapes.medium,
-                                brush = brush
-                            )
-                    ) {
-                        TextButton(
-                            onClick = { onDismiss() },
-                            colors = ButtonDefaults.textButtonColors(contentColor = MyTheme.colors.onPrimary),
-                        ) {
-                            // Texto del botón
-                            MyAppText(
-                                stringResource(R.string.my_dialogs_cancel),
-                                fontSize = Dimens.FontSizeLarge,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
+                    MyDialogButtons(
+                        texto = stringResource(R.string.my_dialogs_cancel),
+                        onClick = onDismiss,
+                    )
+
                     // Botón de confirmar
-                    Box(
-                        modifier = Modifier
-                            .clip(MaterialTheme.shapes.medium)
-                            .background(MyTheme.colors.primary)
-                            .dynamicBorder(
-                                shape = MaterialTheme.shapes.medium,
-                                brush = brush
-                            )
-                    ) {
-                        TextButton(
-                            onClick = {
-                                // valor de las horas
-                                val hours = timePickerState.hour
-                                // valor de los minutos
-                                val minutes = timePickerState.minute
-                                // Se pasan los valores a la función onTimeSelected
-                                onTimeSelected(hours, minutes)
-                                // Se oculta el diálogo
-                                onDismiss()
-                            },
-                            colors = ButtonDefaults.textButtonColors(contentColor = MyTheme.colors.onPrimary)
-                        ) {
-                            // Texto del botón
-                            MyAppText(
-                                stringResource(R.string.my_dialogs_confirm),
-                                fontSize = Dimens.FontSizeLarge,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
+                    MyDialogButtons(
+                        texto = stringResource(R.string.my_dialogs_confirm),
+                        onClick = {
+                            // Se pasan los valores a la función onTimeSelected
+                            onTimeSelected(timePickerState.hour, timePickerState.minute)
+                            // Se oculta el diálogo
+                            onDismiss()
+                        },
+                    )
                 }
             }
         }
     }
 }
 
-
-
-
-
-
-
+/** Función para los botones confirmar y cancelar */
+@Composable
+fun MyDialogButtons(
+    texto: String,
+    onClick: () -> Unit,
+) {
+    // Obtener el dynamicBrush
+    val brush = rememberDynamicBrush()
+    Box(
+        modifier = Modifier
+            .clip(MaterialTheme.shapes.medium)
+            .background(MyTheme.colors.primary)
+            .dynamicBorder(
+                shape = MaterialTheme.shapes.medium,
+                brush = brush,
+            ),
+    ) {
+        TextButton(
+            onClick = onClick,
+            colors = ButtonDefaults.textButtonColors(contentColor = MyTheme.colors.onPrimary),
+        ) {
+            MyAppText(
+                text = texto,
+                fontSize = Dimens.FontSizeLarge,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+    }
+}
 
 
 
