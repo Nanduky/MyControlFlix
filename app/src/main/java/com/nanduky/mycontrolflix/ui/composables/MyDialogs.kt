@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.DatePicker
@@ -52,6 +54,7 @@ import com.nanduky.mycontrolflix.ui.theme.dynamicBorder
  * Archivo: MyDialogs.kt
  * Fecha de creación: 14/07/2025
  * Fecha de revisión: 29/03/2026
+ * Fecha de revisión: 02/04/2026
  *
  * Diálogos personalizados para la selección de fecha y hora.
  */
@@ -211,7 +214,8 @@ internal fun MyTimePickerContent(
             modifier =
                 Modifier
                     .background(MyTheme.colors.background)
-                    .fillMaxWidth(),
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             // Título
