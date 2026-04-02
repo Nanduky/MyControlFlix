@@ -39,3 +39,7 @@ gen/
 out/
 .DS_Store
 
+# Roborazzi - Ignorar archivos de metadatos (solo guardar imágenes PNG)
+**/snapshots/images/*
+!**/snapshots/images/*.png
+

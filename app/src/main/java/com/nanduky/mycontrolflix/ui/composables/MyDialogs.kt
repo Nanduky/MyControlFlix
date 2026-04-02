@@ -24,6 +24,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerDefaults
 import androidx.compose.material3.TimePickerLayoutType
+import androidx.compose.material3.TimePickerState
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -33,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -175,79 +177,97 @@ fun MyTimePicker(
                 dismissOnClickOutside = true,
             ),
     ) {
-        // Contenedor del diálogo (Reloj para la selección de horas)
-        Card(
+        MyTimePickerContent(
+            modifier = modifier,
+            title = title,
+            timePickerState = timePickerState,
+            onDismiss = onDismiss,
+            onTimeSelected = onTimeSelected,
+        )
+    }
+}
+
+/** Contenido interno del TimePicker — separado para poder testearlo sin Dialog */
+@Composable
+internal fun MyTimePickerContent(
+    modifier: Modifier = Modifier,
+    title: String,
+    timePickerState: TimePickerState,
+    onDismiss: () -> Unit,
+    onTimeSelected: (Int, Int) -> Unit,
+) {
+    // Contenedor del diálogo (Reloj para la selección de horas)
+    Card(
+        modifier =
+            modifier
+                .clip(MaterialTheme.shapes.medium)
+                .border(
+                    width = 1.dp,
+                    color = MyTheme.colors.onSecondary,
+                    shape = MaterialTheme.shapes.medium,
+                ),
+    ) {
+        Column(
             modifier =
-                modifier
-                    .clip(MaterialTheme.shapes.medium)
-                    .border(
-                        width = 1.dp,
-                        color = MyTheme.colors.onSecondary,
-                        shape = MaterialTheme.shapes.medium,
-                    ),
+                Modifier
+                    .background(MyTheme.colors.background)
+                    .fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Column(
+            // Título
+            MyAppText(
+                text = title,
+                modifier = Modifier.padding(vertical = Dimens.SpacingLarge),
+                textAlign = TextAlign.Center,
+                fontSize = Dimens.FontSizeNormal,
+                fontWeight = FontWeight.Bold,
+                color = MyTheme.colors.onBackground,
+            )
+
+            // Reloj
+            TimePicker(
+                // Guarda el estado del reloj (hora seleccionada)
+                state = timePickerState,
+                // Tipo de diseño vertical
+                layoutType = TimePickerLayoutType.Vertical,
+                colors =
+                    TimePickerDefaults.colors(
+                        clockDialColor = MyTheme.colors.primary, // Esfera reloj
+                        clockDialSelectedContentColor = MyTheme.colors.primary, // Número seleccionado
+                        clockDialUnselectedContentColor = MyTheme.colors.onPrimary, // Número no seleccionados
+                        selectorColor = MyTheme.colors.onPrimary, // Selector
+                        containerColor = MyTheme.colors.background,
+                        timeSelectorSelectedContainerColor = MyTheme.colors.primary, // Fondo horas
+                        timeSelectorUnselectedContainerColor = MyTheme.colors.background, // Fondo minutos
+                        timeSelectorSelectedContentColor = MyTheme.colors.onPrimary, // Texto seleccionado
+                        timeSelectorUnselectedContentColor = MyTheme.colors.onTertiary, // Texto no seleccionado
+                    ),
+            )
+
+            // Zona de los botones de cancelar y confirmar
+            Row(
                 modifier =
                     Modifier
-                        .background(MyTheme.colors.background)
-                        .fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
+                        .fillMaxWidth()
+                        .padding(bottom = Dimens.SpacingNormal),
+                horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
-                // Título
-                MyAppText(
-                    text = title,
-                    modifier = Modifier.padding(vertical = Dimens.SpacingLarge),
-                    textAlign = TextAlign.Center,
-                    fontSize = Dimens.FontSizeNormal,
-                    fontWeight = FontWeight.Bold,
-                    color = MyTheme.colors.onBackground,
+                // Botón de cancelar
+                MyDialogButtons(
+                    texto = stringResource(R.string.my_dialogs_cancel),
+                    onClick = onDismiss,
                 )
 
-                // Reloj
-                TimePicker(
-                    // Guarda el estado del reloj (hora seleccionada)
-                    state = timePickerState,
-                    // Tipo de diseño vertical
-                    layoutType = TimePickerLayoutType.Vertical,
-                    colors =
-                        TimePickerDefaults.colors(
-                            clockDialColor = MyTheme.colors.primary, // Esfera reloj
-                            clockDialSelectedContentColor = MyTheme.colors.primary, // Número seleccionado
-                            clockDialUnselectedContentColor = MyTheme.colors.onPrimary, // Número no seleccionados
-                            selectorColor = MyTheme.colors.onPrimary, // Selector
-                            containerColor = MyTheme.colors.background,
-                            timeSelectorSelectedContainerColor = MyTheme.colors.primary, // Fondo horas
-                            timeSelectorUnselectedContainerColor = MyTheme.colors.background, // Fondo minutos
-                            timeSelectorSelectedContentColor = MyTheme.colors.onPrimary, // Texto seleccionado
-                            timeSelectorUnselectedContentColor = MyTheme.colors.onTertiary, // Texto no seleccionado
-                        ),
+                // Botón de confirmar
+                MyDialogButtons(
+                    texto = stringResource(R.string.my_dialogs_confirm),
+                    onClick = {
+                        // Se pasan los valores a la función onTimeSelected
+                        onTimeSelected(timePickerState.hour, timePickerState.minute)
+                        // Se oculta el diálogo
+                        onDismiss()
+                    },
                 )
-
-                // Zona de los botones de cancelar y confirmar
-                Row(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = Dimens.SpacingNormal),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                ) {
-                    // Botón de cancelar
-                    MyDialogButtons(
-                        texto = stringResource(R.string.my_dialogs_cancel),
-                        onClick = onDismiss,
-                    )
-
-                    // Botón de confirmar
-                    MyDialogButtons(
-                        texto = stringResource(R.string.my_dialogs_confirm),
-                        onClick = {
-                            // Se pasan los valores a la función onTimeSelected
-                            onTimeSelected(timePickerState.hour, timePickerState.minute)
-                            // Se oculta el diálogo
-                            onDismiss()
-                        },
-                    )
-                }
             }
         }
     }
@@ -269,7 +289,7 @@ private fun MyDialogButtons(
                 .dynamicBorder(
                     shape = MaterialTheme.shapes.medium,
                     brush = brush,
-                ),
+                ).semantics(mergeDescendants = true) {},
     ) {
         TextButton(
             onClick = onClick,
