@@ -3,6 +3,7 @@ package com.nanduky.mycontrolflix.ui.composables
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.nanduky.mycontrolflix.view.screens.home.TimeSelected
@@ -32,14 +33,12 @@ fun TimePickerBridge(
     // Dialogo de selección de hora de inicio
     if (showTimePicker) {
         // Crear el calendario para extraer la hora actual
-        val actualTime = LocalTime.now()
-        val horaActual = actualTime.hour
-        val minutoActual = actualTime.minute
+        val defaultTime = remember { LocalTime.now() }
 
         MyTimePicker(
             title = title,
-            initialHour = initialTime?.hour ?: horaActual,
-            initialMinute = initialTime?.minute ?: minutoActual,
+            initialHour = initialTime?.hour ?: defaultTime.hour,
+            initialMinute = initialTime?.minute ?: defaultTime.minute,
             onDismiss = {
                 showTimePicker = false
             },
