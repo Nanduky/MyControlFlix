@@ -8,7 +8,7 @@ import androidx.compose.runtime.setValue
 
 /*
  * Autor: Fernando Piñón (nanduky)
- * Archivo: DataPickerBridge.kt
+ * Archivo: DatePickerBridge.kt
  * Fecha de creación: 29/08/2025 a las 11:39
  *
  *
@@ -24,11 +24,11 @@ import androidx.compose.runtime.setValue
  *
  */
 @Composable
-fun DataPickerBridge(
+fun DatePickerBridge(
+    initialDateMillis: Long? = null,
     onDateChange: (day: Int, month: Int, year: Int) -> Unit,
-    content: @Composable (onClick:() -> Unit) -> Unit
+    content: @Composable (onClick: () -> Unit) -> Unit,
 ) {
-
     // Variable para el estado del diálogo de selección de fecha
     var showDateDialog by rememberSaveable { mutableStateOf(false) }
 
@@ -36,14 +36,13 @@ fun DataPickerBridge(
 
     if (showDateDialog) {
         MyDateDialog(
+            initialDateMillis = initialDateMillis,
             onDismiss = { showDateDialog = false },
             onDateSelected = { day, month, year ->
                 onDateChange(day, month, year)
                 showDateDialog = false
-            }
+            },
         )
     }
 }
-
-
 

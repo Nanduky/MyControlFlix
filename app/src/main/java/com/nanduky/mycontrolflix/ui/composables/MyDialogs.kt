@@ -3,7 +3,6 @@
 package com.nanduky.mycontrolflix.ui.composables
 
 import android.content.res.Configuration
-import android.icu.util.Calendar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +30,7 @@ import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -62,6 +62,7 @@ import com.nanduky.mycontrolflix.ui.theme.dynamicBorder
 /** Diálogo de selección de fecha para otros Días */
 @Composable
 fun MyDateDialog(
+    initialDateMillis: Long? = null,
     onDismiss: () -> Unit,
     onDateSelected: (Int, Int, Int) -> Unit,
 ) {
@@ -69,15 +70,22 @@ fun MyDateDialog(
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
+    // Calculamos la fecha por defecto (ayer) SOLO si no recibimos nada
+    val yesterdayMillis =
+        remember {
+            java.time.LocalDate
+                .now()
+                .minusDays(1)
+                .atStartOfDay(java.time.ZoneOffset.UTC)
+                .toInstant()
+                .toEpochMilli()
+        }
+
     //    Él se encargará de guardar la fecha al girar si no lo molestamos.
     val datePickerState =
         rememberDatePickerState(
             initialSelectedDateMillis =
-                Calendar
-                    .getInstance()
-                    .apply {
-                        add(Calendar.DAY_OF_YEAR, -1)
-                    }.timeInMillis,
+                initialDateMillis ?: yesterdayMillis,
             yearRange = (1950..2050),
         )
 
@@ -97,13 +105,17 @@ fun MyDateDialog(
         confirmButton = {
             TextButton(onClick = {
                 datePickerState.selectedDateMillis?.let { millis ->
-                    Calendar.getInstance().apply { timeInMillis = millis }.run {
-                        onDateSelected(
-                            get(Calendar.DAY_OF_MONTH),
-                            get(Calendar.MONTH) + 1,
-                            get(Calendar.YEAR),
-                        )
-                    }
+                    val date =
+                        java.time.Instant
+                            .ofEpochMilli(millis)
+                            .atZone(java.time.ZoneOffset.UTC) // Los DatePicker siempre devuelven UTC
+                            .toLocalDate()
+
+                    onDateSelected(
+                        date.dayOfMonth,
+                        date.monthValue,
+                        date.year,
+                    )
                 }
                 onDismiss()
             }) {

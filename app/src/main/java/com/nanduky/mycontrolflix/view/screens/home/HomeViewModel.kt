@@ -27,7 +27,8 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
-import java.util.Locale
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 
 /*
@@ -38,645 +39,676 @@ import javax.inject.Inject
  *
  */
 
-
 @HiltViewModel
-class HomeViewModel @Inject constructor(
-    // DEPENDENCIAS INYECTADAS
-    private val savedStateHandle: SavedStateHandle,
-    private val application: Application,
-    private val horasCalculator: HorasCalculator,
-    private val userPreferencesRepository: UserPreferencesRepository,
-    private val useCaseCalculateDietPrice: UseCaseCalculateDietPrice,
-    private val useCaseGetAniosDisponibles: UseCaseGetAniosDisponibles,
-    private val homeRepository: HomeRepository
-) : ViewModel() {
+class HomeViewModel
+    @Inject
+    constructor(
+        // DEPENDENCIAS INYECTADAS
+        private val savedStateHandle: SavedStateHandle,
+        private val application: Application,
+        private val horasCalculator: HorasCalculator,
+        private val userPreferencesRepository: UserPreferencesRepository,
+        private val useCaseCalculateDietPrice: UseCaseCalculateDietPrice,
+        private val useCaseGetAniosDisponibles: UseCaseGetAniosDisponibles,
+        private val homeRepository: HomeRepository,
+    ) : ViewModel() {
+        // ================================================================================
+        // (1) ESTADO DE LA UI Y CANAL DE EVENTOS
+        //
+        // Aquí se define el StateFlow que la UI observa y el Channel para eventos
+        // de un solo uso (como mostrar un Snackbar o navegar).
+        // ================================================================================
 
-    //================================================================================
-    // (1) ESTADO DE LA UI Y CANAL DE EVENTOS
-    //
-    // Aquí se define el StateFlow que la UI observa y el Channel para eventos
-    // de un solo uso (como mostrar un Snackbar o navegar).
-    //================================================================================
+        private val _uiState = MutableStateFlow(HomeUiState())
+        val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
-    private val _uiState = MutableStateFlow(HomeUiState())
-    val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
+        private val eventChannel = Channel<HomeViewEvent>()
+        val eventFlow = eventChannel.receiveAsFlow()
 
-    private val _eventChannel = Channel<HomeViewEvent>()
-    val eventFlow = _eventChannel.receiveAsFlow()
+        // ================================================================================
+        // (2) PROPIEDADES INTERNAS DEL VIEWMODEL
+        //
+        // Variables de estado y configuración que no forman parte del UiState,
+        // pero que el ViewModel necesita para su lógica interna.
+        // ================================================================================
 
-    //================================================================================
-    // (2) PROPIEDADES INTERNAS DEL VIEWMODEL
-    //
-    // Variables de estado y configuración que no forman parte del UiState,
-    // pero que el ViewModel necesita para su lógica interna.
-    //================================================================================
+        private var isEditing: Boolean
+            get() = savedStateHandle.get<Boolean>("is_editing") ?: false
+            set(value) = savedStateHandle.set("is_editing", value)
 
-    private var isEditing: Boolean
-        get() = savedStateHandle.get<Boolean>("is_editing") ?: false
-        set(value) = savedStateHandle.set("is_editing", value)
+        private var hasLoadedForEditing = false
+        private var lastBackPressTime = 0L
+        private val doubleBackPressExitDelay = 2000L // 2 segundos
 
-    private var hasLoadedForEditing = false
-    private var lastBackPressTime = 0L
-    private val doubleBackPressExitDelay = 2000L // 2 segundos
+        private var dietTypeToUpdate: EnumDietaDetalle? = null
+        private var availableYears: List<Int> = emptyList()
 
-    private var dietTypeToUpdate: EnumDietaDetalle? = null
-    private var availableYears: List<Int> = emptyList()
+        // ================================================================================
+        // (3) BLOQUE DE INICIALIZACIÓN
+        //
+        // Lógica que se ejecuta una sola vez cuando el ViewModel es creado.
+        // ================================================================================
 
+        init {
+            // Primero, cargamos la lista de años disponibles
+            loadAvailableYears()
 
-    //================================================================================
-    // (3) BLOQUE DE INICIALIZACIÓN
-    //
-    // Lógica que se ejecuta una sola vez cuando el ViewModel es creado.
-    //================================================================================
+            userPreferencesRepository.homeUiState
+                .onEach { savedState ->
+                    if (isEditing) {
+                        return@onEach
+                    }
 
-    init {
-        // Primero, cargamos la lista de años disponibles
-        loadAvailableYears()
+                    _uiState.value = savedState
 
-        //viewModelScope.launch {
-        userPreferencesRepository.homeUiState
-            .onEach { savedState ->
-
-                if (isEditing) {
-                    return@onEach
-                }
-
-                _uiState.value = savedState
-
-                // Si la lista de dietas está vacía (primera vez), la cargamos.
-                if (savedState.dietsDetallesToShow.isEmpty()) {
-                    loadDietsDetallesToShow()
-                }
-            }
-            .launchIn(viewModelScope)
-        //}
-    }
-
-    //================================================================================
-    // (4) GESTOR PRINCIPAL DE ACCIONES DE LA UI (PÚBLICO)
-    //
-    // El ÚNICO punto de entrada público para que la UI notifique acciones.
-    // Delega el trabajo a los manejadores de acciones privados.
-    //================================================================================
-
-    fun handleAction(action: HomeAction) {
-        when (action) {
-            is HomeAction.OnADRChange -> onADRChange(action.selectedADR)
-            is HomeAction.OnDateChange -> onDateChange(action.date)
-            is HomeAction.OnStartTimeChange -> onStartTimeChange(action.time)
-            is HomeAction.OnEndTimeChange -> onEndTimeChange(action.time)
-            HomeAction.OnSaveForm -> onSaveForm()
-            HomeAction.OnCleanForm -> onCleanForm()
-            HomeAction.OnConfirmOverwrite -> onConfirmOverwrite()
-            HomeAction.OnDismissDialog -> onDismissDialog()
-            HomeAction.OnTodaySelected -> onTodaySelected()
-            is HomeAction.OnOtherDaySelected -> onOtherDaySelected(
-                action.day,
-                action.month,
-                action.year
-            )
-
-            HomeAction.OnNavigateBackAttempt -> onNavigateBackAttempt()
-            HomeAction.OnCancelEdit -> {
-                // Cuando cancela, simplemente queremos volver atrás.
-                isEditing = false // Reseteamos el estado interno
-                hasLoadedForEditing = false
-                viewModelScope.launch {
-                    _eventChannel.send(HomeViewEvent.NavigateBack)
-                }
-            }
-        }
-    }
-
-    //================================================================================
-    // (5) MANEJADORES DE ACCIONES (PRIVADOS)
-    //
-    // Funciones privadas que implementan la lógica para cada acción recibida
-    // en handleAction.
-    //================================================================================
-
-    // --- Acciones del formulario ---
-
-    // Actualiza el estado del ADR
-    private fun onADRChange(selectedADR: EnumADRStatus) {
-        val currentState = uiState.value
-        val newSelectedDiets = currentState.selectedDiets.toMutableMap()
-
-        // Nombres de los enums para evitar magic strings
-        val nacionalName = EnumDietaGeneral.NACIONAL.name // "NACIONAL"
-        val adrName = EnumDietaGeneral.ADR.name // "ADR"
-
-
-        // LÓGICA DE AUTO-CORRECCIÓN DE DIETAS
-        currentState.dietsDetallesToShow.forEach { dietType ->
-            val dietInfo = currentState.selectedDiets[dietType]
-            if (dietInfo != null) {
-                // CASO 1: Si cambiamos a "SI" y teníamos "Nacional" seleccionada...
-                if (selectedADR == EnumADRStatus.SI && dietInfo.name == nacionalName) {
-                    // ...la reemplazamos por "ADR"
-                    newSelectedDiets[dietType] = dietInfo.copy(name = adrName)
-                }
-                // CASO 2: Si cambiamos a "NO" y teníamos "ADR" seleccionada...
-                else if (selectedADR == EnumADRStatus.NO && dietInfo.name == adrName) {
-                    // ...la reemplazamos por "Nacional"
-                    newSelectedDiets[dietType] = dietInfo.copy(name = nacionalName)
-                }
-            }
+                    // Si la lista de dietas está vacía (primera vez), la cargamos.
+                    if (savedState.dietsDetallesToShow.isEmpty()) {
+                        loadDietsDetallesToShow()
+                    }
+                }.launchIn(viewModelScope)
         }
 
-        // Preparamos el nuevo estado
-        val newState =
-            currentState.copy(selectedADR = selectedADR, selectedDiets = newSelectedDiets)
-        // Actualizamos el estado de la UI con el nuevo estado
-        updateUiState(newState)
+        // ================================================================================
+        // (4) GESTOR PRINCIPAL DE ACCIONES DE LA UI (PÚBLICO)
+        //
+        // El ÚNICO punto de entrada público para que la UI notifique acciones.
+        // Delega el trabajo a los manejadores de acciones privados.
+        // ================================================================================
 
-        // Pasamos el mismo estado a recalcular
-        recalculateAllDietPrices(stateToCalculate = newState)
-    }
+        fun handleAction(action: HomeAction) {
+            when (action) {
+                is HomeAction.OnADRChange -> {
+                    onADRChange(action.selectedADR)
+                }
 
-    // Actualiza el estado de la fecha
-    private fun onDateChange(selectedDate: String) {
-        updateUiState(_uiState.value.copy(selectedDate = selectedDate))
-        recalculateAllDietPrices()
-        validateForm()
-    }
+                is HomeAction.OnStartTimeChange -> {
+                    onStartTimeChange(action.time)
+                }
 
-    // Actualiza el estado de la hora de inicio
-    private fun onStartTimeChange(startTime: TimeSelected?) {
-        val newTotalTime = calcularTotalTime(startTime, uiState.value.endTime)
-        updateUiState(
-            _uiState.value.copy(
-                startTime = startTime,
-                totalMinutes = newTotalTime,
-            )
-        )
-        validateForm()
-    }
+                is HomeAction.OnEndTimeChange -> {
+                    onEndTimeChange(action.time)
+                }
 
-    // Actualiza el estado de la hora de finalización
-    private fun onEndTimeChange(endTime: TimeSelected?) {
-        val newTotalTime = calcularTotalTime(uiState.value.startTime, endTime)
-        updateUiState(
-            _uiState.value.copy(
-                endTime = endTime,
-                totalMinutes = newTotalTime,
-            )
-        )
-        validateForm()
-    }
+                HomeAction.OnSaveForm -> {
+                    onSaveForm()
+                }
 
-    // Función para guardar los datos del form
-    private fun onSaveForm() {
+                HomeAction.OnCleanForm -> {
+                    onCleanForm()
+                }
 
-        if (!uiState.value.isEnabledButton) {
-            requestShowSnackBar("Faltan datos por rellenar")
-            return
-        }
-        val currentState = _uiState.value
+                HomeAction.OnConfirmOverwrite -> {
+                    onConfirmOverwrite()
+                }
 
-        // Obtener el nombre del día de la semana
-        val dayOfWeekName = currentState.selectedDate.toDayOfWeekName()
+                HomeAction.OnDismissDialog -> {
+                    onDismissDialog()
+                }
 
-        val diaDominio = Dia(
-            fecha = currentState.selectedDate,
-            diaSemana = dayOfWeekName, // Aquí tiene que venir el nombre del día de la semana
-            esAdr = currentState.selectedADR == EnumADRStatus.SI,
-            horaInicio = formatTime(currentState.startTime, ""),
-            horaFinal = formatTime(currentState.endTime, ""),
-            totalMinutos = currentState.totalMinutes.toInt(),
-            totalDietas = currentState.selectedDiets.values.filterNotNull()
-                .sumOf { it.price },
-            desayuno = currentState.desayuno,
-            comida = currentState.comida,
-            cena = currentState.cena,
-            dormir = currentState.dormir,
-            extras = currentState.extras,
+                HomeAction.OnTodaySelected -> {
+                    onTodaySelected()
+                }
 
-            // Los nombres de la dietas
-            nombreDesayuno = currentState.selectedDiets[EnumDietaDetalle.DESAYUNO]?.name ?: "",
-            nombreComida = currentState.selectedDiets[EnumDietaDetalle.COMIDA]?.name ?: "",
-            nombreCena = currentState.selectedDiets[EnumDietaDetalle.CENA]?.name ?: "",
-            nombreDormir = currentState.selectedDiets[EnumDietaDetalle.DORMIR]?.name ?: "",
-        )
+                is HomeAction.OnOtherDaySelected -> {
+                    onOtherDaySelected(
+                        action.day,
+                        action.month,
+                        action.year,
+                    )
+                }
 
+                HomeAction.OnNavigateBackAttempt -> {
+                    onNavigateBackAttempt()
+                }
 
-
-        viewModelScope.launch {
-            val diaExistente = homeRepository.getDiaByFecha(diaDominio.fecha)
-
-            if (isEditing) {
-                // Si estamos editando, actualizamos el día existente
-                try {
-                    homeRepository.saveDay(diaDominio)
-                    requestShowSnackBar("Día actualizado correctamente")
-                    isEditing = false
+                HomeAction.OnCancelEdit -> {
+                    // Cuando cancela, simplemente queremos volver atrás.
+                    isEditing = false // Reseteamos el estado interno
                     hasLoadedForEditing = false
-                    _eventChannel.send(HomeViewEvent.NavigateBack)
-                } catch (e: Exception) {
-                    requestShowSnackBar("Error al actualizar: ${e.message}")
-                }
-            } else {
-                // Si no estamos editando, comprobamos si el día ya existe
-                if (diaExistente != null && diaExistente.totalMinutos > 0) {
-                    // Si existe, actualizamos el estado para que la UI muestre el diálogo
-                    updateUiState(currentState.copy(diaDuplicadoParaConfirmar = diaDominio))
-                } else {
-                    try {
-                        homeRepository.saveDay(diaDominio)
-                        requestShowSnackBar("Día guardado correctamente")
-                        onCleanForm()
-                    } catch (e: Exception) {
-                        requestShowSnackBar("Error al guardar: ${e.message}")
+                    viewModelScope.launch {
+                        eventChannel.send(HomeViewEvent.NavigateBack)
                     }
                 }
             }
         }
 
-    }
+        // ================================================================================
+        // (5) MANEJADORES DE ACCIONES (PRIVADOS)
+        //
+        // Funciones privadas que implementan la lógica para cada acción recibida
+        // en handleAction.
+        // ================================================================================
 
-    // Función para limpiar el formulario
-    private fun onCleanForm() {
-        isEditing = false
-        hasLoadedForEditing = false
-        val initialState = HomeUiState(isEditing = false)
-        updateUiState(initialState)
-        persistStateToDataStore()
-        loadDietsDetallesToShow()
-        validateForm()
-        viewModelScope.launch {
-            _eventChannel.send(HomeViewEvent.ScrollToTop)
-        }
-    }
+        // --- Acciones del formulario ---
 
-    // --- Acciones de diálogo ---
-
-    /**
-     * Se llama cuando el usuario confirma que quiere sobreescribir el día duplicado.
-     */
-    private fun onConfirmOverwrite() {
-        viewModelScope.launch {
-            val diaAGuardar = uiState.value.diaDuplicadoParaConfirmar ?: return@launch
-            try {
-                homeRepository.saveDay(diaAGuardar)
-                requestShowSnackBar("Día actualizado correctamente")
-
-                onCleanForm()
-            } catch (e: Exception) {
-                requestShowSnackBar("Error al actualizar: ${e.message}")
-
-                // Ocultamos el diálogo limpiando el estado, pase lo que pase
-                updateUiState(uiState.value.copy(diaDuplicadoParaConfirmar = null))
-
-            }
-        }
-    }
-
-    /**
-     * Se llama cuando el usuario cancela la sobreescritura (o cierra el diálogo).
-     */
-    private fun onDismissDialog() {
-        // Simplemente limpiamos el estado para ocultar el diálogo
-        updateUiState(uiState.value.copy(diaDuplicadoParaConfirmar = null))
-        persistStateToDataStore()
-    }
-
-    // --- Acciones del selector de fecha ---
-
-    // Función para seleccionar la fecha de Hoy
-    private fun onTodaySelected() {
-        val today = Calendar.getInstance()
-        val day = today.get(Calendar.DAY_OF_MONTH)
-        val month = today.get(Calendar.MONTH) + 1
-        val year = today.get(Calendar.YEAR)
-        val formattedDate = String.format(
-            Locale.ROOT, "%02d/%02d/%d", day, month, year
-        )
-        onDateChange(formattedDate)
-        validateForm()
-    }
-
-    // Función para seleccionar otra fecha
-    private fun onOtherDaySelected(day: Int, month: Int, year: Int) {
-        val formattedDate = String.format(
-            Locale.ROOT, "%02d/%02d/%d", day, month, year
-        )
-        onDateChange(formattedDate)
-        validateForm()
-    }
-
-    // --- Acciones de sistema/navegación ---
-
-    // Función pàra controlar si se pulsa dos veces el botón "Atrás" para salir de la app
-    private fun onNavigateBackAttempt() {
-        val currentTime = System.currentTimeMillis()
-        if (currentTime - lastBackPressTime < doubleBackPressExitDelay) {
-            viewModelScope.launch {
-                _eventChannel.send(HomeViewEvent.ExitApp)
-            }
-            lastBackPressTime = 0L
-        } else {
-            lastBackPressTime = currentTime
-            requestShowSnackBar(application.getString(R.string.home_view_model_press_again_to_exit))
-        }
-    }
-
-    //================================================================================
-    // (6) FUNCIONES PÚBLICAS EXPUESTAS (No controladas por HomeAction)
-    //
-    // Funciones que deben ser públicas porque son llamadas desde fuera del
-    // flujo normal de la UI (ej. desde el NavigationWrapper).
-    //================================================================================
-
-    /**
-     * Carga los datos de un día existente en el formulario para su edición.
-     * @param fecha La fecha del dia a editar (seleccionada del DocumentScreen)
-     */
-    fun loadDayToEdit(fecha: String) {
-        // Si ya hemos cargado los datos para editar, no hacemos NADA más.
-        if (hasLoadedForEditing) return
-        hasLoadedForEditing = true
-        isEditing = true
-
-        viewModelScope.launch {
-            val diaAEditar = homeRepository.getDiaByFecha(fecha)
-
-            if (diaAEditar != null) {
-                val horaInicio = if (diaAEditar.horaInicio.isNotBlank()) {
-                    TimeSelected(
-                        hour = diaAEditar.horaInicio.substring(0, 2).toInt(),
-                        minute = diaAEditar.horaInicio.substring(3, 5).toInt()
-                    )
-                } else null
-
-                val horaFinal = if (diaAEditar.horaFinal.isNotBlank()) {
-                    TimeSelected(
-                        hour = diaAEditar.horaFinal.substring(0, 2).toInt(),
-                        minute = diaAEditar.horaFinal.substring(3, 5).toInt()
-                    )
-                } else null
-
-                // Cargar el mapa de los nombre de las dietas y su precio
-                val dietasRecuperadas = mutableMapOf<EnumDietaDetalle, SelectedDietInfo?>()
-                if (diaAEditar.nombreDesayuno.isNotBlank()) {
-                    dietasRecuperadas[EnumDietaDetalle.DESAYUNO] = SelectedDietInfo(
-                        name = diaAEditar.nombreDesayuno,
-                        price = diaAEditar.desayuno
-                    )
-                }
-                if (diaAEditar.nombreComida.isNotBlank()) {
-                    dietasRecuperadas[EnumDietaDetalle.COMIDA] =
-                        SelectedDietInfo(name = diaAEditar.nombreComida, price = diaAEditar.comida)
-                }
-                if (diaAEditar.nombreCena.isNotBlank()) {
-                    dietasRecuperadas[EnumDietaDetalle.CENA] =
-                        SelectedDietInfo(name = diaAEditar.nombreCena, price = diaAEditar.cena)
-                }
-                if (diaAEditar.nombreDormir.isNotBlank()) {
-                    dietasRecuperadas[EnumDietaDetalle.DORMIR] =
-                        SelectedDietInfo(name = diaAEditar.nombreDormir, price = diaAEditar.dormir)
-                }
-
-                // Creamos un nuevo estado basado en el día cargado
-                val newState = _uiState.value.copy(
-                    selectedDate = diaAEditar.fecha,
-                    startTime = horaInicio,
-                    endTime = horaFinal,
-                    selectedADR = if (diaAEditar.esAdr) EnumADRStatus.SI else EnumADRStatus.NO,
-                    // Los valores de las dietas se cargan directamente
-                    desayuno = diaAEditar.desayuno,
-                    comida = diaAEditar.comida,
-                    cena = diaAEditar.cena,
-                    dormir = diaAEditar.dormir,
-                    extras = diaAEditar.extras,
-                    selectedDiets = dietasRecuperadas,
-
-                    // Pasa a modo edición el homeScreen
-                    isEditing = true,
-                    isEnabledButton = true,
-                    dietsDetallesToShow = listOf(
-                        EnumDietaDetalle.DESAYUNO,
-                        EnumDietaDetalle.COMIDA,
-                        EnumDietaDetalle.CENA,
-                        EnumDietaDetalle.DORMIR
-                    )
-                )
-                updateUiState(newState)
-
-                // Una vez cargado, recalculamos los precios y validamos e formulario
-                recalculateAllDietPrices(stateToCalculate = newState)
-            } else {
-                requestShowSnackBar("Error: No se encontró el día a editar.")
-            }
-        }
-    }
-
-    fun onDietResultReturned(dietType: EnumDietaDetalle, selectedDietName: String) {
-
-        viewModelScope.launch {
+        // Actualiza el estado del ADR
+        private fun onADRChange(selectedADR: EnumADRStatus) {
             val currentState = uiState.value
-            // Obtener el año
-            val yearToUse = getYearForCalculation(currentState.selectedDate)
-            val (ambito, esAdr) = determineCalculationParams(selectedDietName)
-            val tipoDietaString = convertDietTypeToString(dietType)
+            val newSelectedDiets = currentState.selectedDiets.toMutableMap()
 
-            val price = useCaseCalculateDietPrice(
-                anio = yearToUse,
-                ambito = ambito,
-                tipoDieta = tipoDietaString,
-                esAdr = esAdr
-            )
+            // Nombres de los enums para evitar magic strings
+            val nacionalName = EnumDietaGeneral.NACIONAL.name // "NACIONAL"
+            val adrName = EnumDietaGeneral.ADR.name // "ADR"
 
-            // Crea el objeto con toda la información
-            val selectedInfo =
-                if (selectedDietName == application.getString(
-                        R.string.selected_diets_viewmodel_delete_diet
-                    )
-                ) {
-                    null // Si se borra la dieta, guardamos null
-                } else {
-                    SelectedDietInfo(name = selectedDietName, price = price ?: 0.0)
+            // LÓGICA DE AUTO-CORRECCIÓN DE DIETAS
+            currentState.dietsDetallesToShow.forEach { dietType ->
+                val dietInfo = currentState.selectedDiets[dietType]
+                if (dietInfo != null) {
+                    if (selectedADR == EnumADRStatus.SI && dietInfo.name == nacionalName) {
+                        // CASO 1: Si cambiamos a "SI" y teníamos "Nacional" seleccionada...
+                        // ...la reemplazamos por "ADR"
+                        newSelectedDiets[dietType] = dietInfo.copy(name = adrName)
+                    } else if (selectedADR == EnumADRStatus.NO && dietInfo.name == adrName) {
+                        // CASO 2: Si cambiamos a "NO" y teníamos "ADR" seleccionada...
+                        // ...la reemplazamos por "Nacional"
+                        newSelectedDiets[dietType] = dietInfo.copy(name = nacionalName)
+                    }
                 }
-            val updateDiets = _uiState.value.selectedDiets.toMutableMap()
-            updateDiets[dietType] = selectedInfo
+            }
 
-            // Obtener los precios de las dietas seleccionadas
-            val desayunoPrice = updateDiets[EnumDietaDetalle.DESAYUNO]?.price ?: 0.0
-            val comidaPrice = updateDiets[EnumDietaDetalle.COMIDA]?.price ?: 0.0
-            val cenaPrice = updateDiets[EnumDietaDetalle.CENA]?.price ?: 0.0
-            val dormirPrice = updateDiets[EnumDietaDetalle.DORMIR]?.price ?: 0.0
+            // Preparamos el nuevo estado
+            val newState =
+                currentState.copy(selectedADR = selectedADR, selectedDiets = newSelectedDiets)
+            // Actualizamos el estado de la UI con el nuevo estado
+            updateUiState(newState)
 
-            // Actualizar el estado con los precios
+            // Pasamos el mismo estado a recalcular
+            recalculateAllDietPrices(stateToCalculate = newState)
+        }
+
+        // Actualiza el estado de la fecha
+        private fun onDateChange(date: LocalDate) {
+            val formatted = date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+            val millis =
+                date
+                    .atStartOfDay(java.time.ZoneOffset.UTC)
+                    .toInstant()
+                    .toEpochMilli()
             updateUiState(
                 _uiState.value.copy(
-                    selectedDiets = updateDiets,
-                    desayuno = desayunoPrice,
-                    comida = comidaPrice,
-                    cena = cenaPrice,
-                    dormir = dormirPrice
-                )
+                    selectedDate = formatted,
+                    selectedDateMillis = millis,
+                ),
             )
-            dietTypeToUpdate = null
+            recalculateAllDietPrices()
             validateForm()
         }
-    }
 
-    fun requestShowSnackBar(
-        message: String,
-        duration: SnackbarDuration = SnackbarDuration.Short
-    ) {
-        viewModelScope.launch {
-            _eventChannel.send(HomeViewEvent.ShowSnackbar(message, duration))
+        // Actualiza el estado de la hora de inicio
+        private fun onStartTimeChange(startTime: TimeSelected?) {
+            val newTotalTime = calcularTotalTime(startTime, uiState.value.endTime)
+            updateUiState(
+                _uiState.value.copy(
+                    startTime = startTime,
+                    totalMinutes = newTotalTime,
+                ),
+            )
+            validateForm()
         }
-    }
 
-    //================================================================================
-    // (7) LÓGICA DE NEGOCIO INTERNA (PRIVADA)
-    //
-    // Funciones de ayuda, cálculos y lógica interna que soportan a los
-    // manejadores de acciones.
-    //================================================================================
-
-    private fun validateForm() {
-        val currentState = _uiState.value
-
-        if (_uiState.value.isEditing) {
-            // NO HACEMOS NADA. No tocamos el estado del botón.
-            return
+        // Actualiza el estado de la hora de finalización
+        private fun onEndTimeChange(endTime: TimeSelected?) {
+            val newTotalTime = calcularTotalTime(uiState.value.startTime, endTime)
+            updateUiState(
+                _uiState.value.copy(
+                    endTime = endTime,
+                    totalMinutes = newTotalTime,
+                ),
+            )
+            validateForm()
         }
-        val isFormNowValid = _uiState.value.selectedDate.isNotBlank() &&
-                _uiState.value.startTime != null &&
-                _uiState.value.endTime != null
 
-        updateUiState(currentState.copy(isEnabledButton = isFormNowValid))
-    }
+        // Función para guardar los datos del form
+        private fun onSaveForm() {
+            if (!uiState.value.isEnabledButton) {
+                requestShowSnackBar("Faltan datos por rellenar")
+                return
+            }
+            val currentState = _uiState.value
 
-    private fun persistStateToDataStore() {
-        if (!isEditing) {
+            // Obtener el nombre del día de la semana
+            val dayOfWeekName = currentState.selectedDate.toDayOfWeekName()
+
+            val diaDominio =
+                Dia(
+                    fecha = currentState.selectedDate,
+                    diaSemana = dayOfWeekName, // Aquí tiene que venir el nombre del día de la semana
+                    esAdr = currentState.selectedADR == EnumADRStatus.SI,
+                    horaInicio = formatTime(currentState.startTime, ""),
+                    horaFinal = formatTime(currentState.endTime, ""),
+                    totalMinutos = currentState.totalMinutes.toInt(),
+                    totalDietas =
+                        currentState.selectedDiets.values
+                            .filterNotNull()
+                            .sumOf { it.price },
+                    desayuno = currentState.desayuno,
+                    comida = currentState.comida,
+                    cena = currentState.cena,
+                    dormir = currentState.dormir,
+                    extras = currentState.extras,
+                    // Los nombres de la dietas
+                    nombreDesayuno = currentState.selectedDiets[EnumDietaDetalle.DESAYUNO]?.name ?: "",
+                    nombreComida = currentState.selectedDiets[EnumDietaDetalle.COMIDA]?.name ?: "",
+                    nombreCena = currentState.selectedDiets[EnumDietaDetalle.CENA]?.name ?: "",
+                    nombreDormir = currentState.selectedDiets[EnumDietaDetalle.DORMIR]?.name ?: "",
+                )
+
             viewModelScope.launch {
-                userPreferencesRepository.saveHomeUiState(_uiState.value)
+                val diaExistente = homeRepository.getDiaByFecha(diaDominio.fecha)
+
+                if (isEditing) {
+                    // Si estamos editando, actualizamos el día existente
+                    try {
+                        homeRepository.saveDay(diaDominio)
+                        requestShowSnackBar("Día actualizado correctamente")
+                        isEditing = false
+                        hasLoadedForEditing = false
+                        eventChannel.send(HomeViewEvent.NavigateBack)
+                    } catch (e: Exception) {
+                        requestShowSnackBar("Error al actualizar: ${e.message}")
+                    }
+                } else {
+                    // Si no estamos editando, comprobamos si el día ya existe
+                    if (diaExistente != null && diaExistente.totalMinutos > 0) {
+                        // Si existe, actualizamos el estado para que la UI muestre el diálogo
+                        updateUiState(currentState.copy(diaDuplicadoParaConfirmar = diaDominio))
+                    } else {
+                        try {
+                            homeRepository.saveDay(diaDominio)
+                            requestShowSnackBar("Día guardado correctamente")
+                            onCleanForm()
+                        } catch (e: Exception) {
+                            requestShowSnackBar("Error al guardar: ${e.message}")
+                        }
+                    }
+                }
             }
         }
-    }
 
-    // Cada vez que el estado cambie, lo guardamos en el DataStore
-    private fun updateUiState(newState: HomeUiState) {
-        _uiState.value = newState
-    }
+        // Función para limpiar el formulario
+        private fun onCleanForm() {
+            isEditing = false
+            hasLoadedForEditing = false
+            val initialState = HomeUiState(isEditing = false)
+            updateUiState(initialState)
+            persistStateToDataStore()
+            loadDietsDetallesToShow()
+            validateForm()
+            viewModelScope.launch {
+                eventChannel.send(HomeViewEvent.ScrollToTop)
+            }
+        }
 
-    //Función para calcular el tiempo de trabajo formateado
-    private fun calcularTotalTime(startTime: TimeSelected?, endTime: TimeSelected?): Long {
-        return horasCalculator.calcularTotalMinutosTrabajados(
-            horaInicio = startTime?.hour,
-            minutoInicio = startTime?.minute,
-            horaFin = endTime?.hour,
-            minutoFin = endTime?.minute,
-        )?.toLong() ?: 0L
-    }
+        // --- Acciones de diálogo ---
 
-    private fun recalculateAllDietPrices(stateToCalculate: HomeUiState = uiState.value) {
+        /**
+         * Se llama cuando el usuario confirma que quiere sobreescribir el día duplicado.
+         */
+        private fun onConfirmOverwrite() {
+            viewModelScope.launch {
+                val diaAGuardar = uiState.value.diaDuplicadoParaConfirmar ?: return@launch
+                try {
+                    homeRepository.saveDay(diaAGuardar)
+                    requestShowSnackBar("Día actualizado correctamente")
 
-        viewModelScope.launch {
+                    onCleanForm()
+                } catch (e: Exception) {
+                    requestShowSnackBar("Error al actualizar: ${e.message}")
 
+                    // Ocultamos el diálogo limpiando el estado, pase lo que pase
+                    updateUiState(uiState.value.copy(diaDuplicadoParaConfirmar = null))
+                }
+            }
+        }
 
-            val yearToUse = getYearForCalculation(stateToCalculate.selectedDate)
-            val recalculatedDiets = stateToCalculate.selectedDiets.toMutableMap()
+        /**
+         * Se llama cuando el usuario cancela la sobreescritura (o cierra el diálogo).
+         */
+        private fun onDismissDialog() {
+            // Simplemente limpiamos el estado para ocultar el diálogo
+            updateUiState(uiState.value.copy(diaDuplicadoParaConfirmar = null))
+            persistStateToDataStore()
+        }
 
-            // Recorremos las dietas seleccionadas
-            for ((dietType, dietInfo) in stateToCalculate.selectedDiets) {
-                if (dietInfo != null) {
-                    val ambito = extractAmbitoFromName(dietInfo.name)
-                    val tipoDietaString = convertDietTypeToString(dietType)
+        // --- Acciones del selector de fecha ---
 
-                    val esAdrParaCalculo = (ambito == EnumDietaGeneral.ADR.name) ||
-                            (ambito == EnumDietaGeneral.PLAZA.name && stateToCalculate.selectedADR == EnumADRStatus.SI)
+        // Función para seleccionar la fecha de Hoy
+        private fun onTodaySelected() {
+            onDateChange(LocalDate.now())
+        }
 
-                    val newPrice = useCaseCalculateDietPrice(
+        // Función para seleccionar otra fecha
+        private fun onOtherDaySelected(
+            day: Int,
+            month: Int,
+            year: Int,
+        ) {
+            onDateChange(LocalDate.of(year, month, day))
+        }
+
+        // --- Acciones de sistema/navegación ---
+
+        // Función pàra controlar si se pulsa dos veces el botón "Atrás" para salir de la app
+        private fun onNavigateBackAttempt() {
+            val currentTime = System.currentTimeMillis()
+            if (currentTime - lastBackPressTime < doubleBackPressExitDelay) {
+                viewModelScope.launch {
+                    eventChannel.send(HomeViewEvent.ExitApp)
+                }
+                lastBackPressTime = 0L
+            } else {
+                lastBackPressTime = currentTime
+                requestShowSnackBar(application.getString(R.string.home_view_model_press_again_to_exit))
+            }
+        }
+
+        // ================================================================================
+        // (6) FUNCIONES PÚBLICAS EXPUESTAS (No controladas por HomeAction)
+        //
+        // Funciones que deben ser públicas porque son llamadas desde fuera del
+        // flujo normal de la UI (ej. desde el NavigationWrapper).
+        // ================================================================================
+
+        /**
+         * Carga los datos de un día existente en el formulario para su edición.
+         * @param fecha La fecha del dia a editar (seleccionada del DocumentScreen)
+         */
+        fun loadDayToEdit(fecha: String) {
+            // Si ya hemos cargado los datos para editar, no hacemos NADA más.
+            if (hasLoadedForEditing) return
+            hasLoadedForEditing = true
+            isEditing = true
+
+            viewModelScope.launch {
+                val diaAEditar = homeRepository.getDiaByFecha(fecha)
+
+                if (diaAEditar != null) {
+                    val horaInicio =
+                        if (diaAEditar.horaInicio.isNotBlank()) {
+                            TimeSelected(
+                                hour = diaAEditar.horaInicio.substring(0, 2).toInt(),
+                                minute = diaAEditar.horaInicio.substring(3, 5).toInt(),
+                            )
+                        } else {
+                            null
+                        }
+
+                    val horaFinal =
+                        if (diaAEditar.horaFinal.isNotBlank()) {
+                            TimeSelected(
+                                hour = diaAEditar.horaFinal.substring(0, 2).toInt(),
+                                minute = diaAEditar.horaFinal.substring(3, 5).toInt(),
+                            )
+                        } else {
+                            null
+                        }
+
+                    // Cargar el mapa de los nombre de las dietas y su precio
+                    val dietasRecuperadas = mutableMapOf<EnumDietaDetalle, SelectedDietInfo?>()
+                    if (diaAEditar.nombreDesayuno.isNotBlank()) {
+                        dietasRecuperadas[EnumDietaDetalle.DESAYUNO] =
+                            SelectedDietInfo(
+                                name = diaAEditar.nombreDesayuno,
+                                price = diaAEditar.desayuno,
+                            )
+                    }
+                    if (diaAEditar.nombreComida.isNotBlank()) {
+                        dietasRecuperadas[EnumDietaDetalle.COMIDA] =
+                            SelectedDietInfo(name = diaAEditar.nombreComida, price = diaAEditar.comida)
+                    }
+                    if (diaAEditar.nombreCena.isNotBlank()) {
+                        dietasRecuperadas[EnumDietaDetalle.CENA] =
+                            SelectedDietInfo(name = diaAEditar.nombreCena, price = diaAEditar.cena)
+                    }
+                    if (diaAEditar.nombreDormir.isNotBlank()) {
+                        dietasRecuperadas[EnumDietaDetalle.DORMIR] =
+                            SelectedDietInfo(name = diaAEditar.nombreDormir, price = diaAEditar.dormir)
+                    }
+
+                    // Creamos un nuevo estado basado en el día cargado
+                    val newState =
+                        _uiState.value.copy(
+                            selectedDate = diaAEditar.fecha,
+                            startTime = horaInicio,
+                            endTime = horaFinal,
+                            selectedADR = if (diaAEditar.esAdr) EnumADRStatus.SI else EnumADRStatus.NO,
+                            // Los valores de las dietas se cargan directamente
+                            desayuno = diaAEditar.desayuno,
+                            comida = diaAEditar.comida,
+                            cena = diaAEditar.cena,
+                            dormir = diaAEditar.dormir,
+                            extras = diaAEditar.extras,
+                            selectedDiets = dietasRecuperadas,
+                            // Pasa a modo edición el homeScreen
+                            isEditing = true,
+                            isEnabledButton = true,
+                            dietsDetallesToShow =
+                                listOf(
+                                    EnumDietaDetalle.DESAYUNO,
+                                    EnumDietaDetalle.COMIDA,
+                                    EnumDietaDetalle.CENA,
+                                    EnumDietaDetalle.DORMIR,
+                                ),
+                        )
+                    updateUiState(newState)
+
+                    // Una vez cargado, recalculamos los precios y validamos e formulario
+                    recalculateAllDietPrices(stateToCalculate = newState)
+                } else {
+                    requestShowSnackBar("Error: No se encontró el día a editar.")
+                }
+            }
+        }
+
+        fun onDietResultReturned(
+            dietType: EnumDietaDetalle,
+            selectedDietName: String,
+        ) {
+            viewModelScope.launch {
+                val currentState = uiState.value
+                // Obtener el año
+                val yearToUse = getYearForCalculation(currentState.selectedDate)
+                val (ambito, esAdr) = determineCalculationParams(selectedDietName)
+                val tipoDietaString = convertDietTypeToString(dietType)
+
+                val price =
+                    useCaseCalculateDietPrice(
                         anio = yearToUse,
                         ambito = ambito,
                         tipoDieta = tipoDietaString,
-                        esAdr = esAdrParaCalculo
+                        esAdr = esAdr,
                     )
-                    // Actualizamos el mapa con el nuevo precio, manteniendo el nombre
-                    recalculatedDiets[dietType] = dietInfo.copy(price = newPrice ?: 0.0)
+
+                // Crea el objeto con toda la información
+                val selectedInfo =
+                    if (selectedDietName ==
+                        application.getString(
+                            R.string.selected_diets_viewmodel_delete_diet,
+                        )
+                    ) {
+                        null // Si se borra la dieta, guardamos null
+                    } else {
+                        SelectedDietInfo(name = selectedDietName, price = price ?: 0.0)
+                    }
+                val updateDiets = _uiState.value.selectedDiets.toMutableMap()
+                updateDiets[dietType] = selectedInfo
+
+                // Obtener los precios de las dietas seleccionadas
+                val desayunoPrice = updateDiets[EnumDietaDetalle.DESAYUNO]?.price ?: 0.0
+                val comidaPrice = updateDiets[EnumDietaDetalle.COMIDA]?.price ?: 0.0
+                val cenaPrice = updateDiets[EnumDietaDetalle.CENA]?.price ?: 0.0
+                val dormirPrice = updateDiets[EnumDietaDetalle.DORMIR]?.price ?: 0.0
+
+                // Actualizar el estado con los precios
+                updateUiState(
+                    _uiState.value.copy(
+                        selectedDiets = updateDiets,
+                        desayuno = desayunoPrice,
+                        comida = comidaPrice,
+                        cena = cenaPrice,
+                        dormir = dormirPrice,
+                    ),
+                )
+                dietTypeToUpdate = null
+                validateForm()
+            }
+        }
+
+        fun requestShowSnackBar(
+            message: String,
+            duration: SnackbarDuration = SnackbarDuration.Short,
+        ) {
+            viewModelScope.launch {
+                eventChannel.send(HomeViewEvent.ShowSnackbar(message, duration))
+            }
+        }
+
+        // ================================================================================
+        // (7) LÓGICA DE NEGOCIO INTERNA (PRIVADA)
+        //
+        // Funciones de ayuda, cálculos y lógica interna que soportan a los
+        // manejadores de acciones.
+        // ================================================================================
+
+        private fun validateForm() {
+            val currentState = _uiState.value
+
+            if (_uiState.value.isEditing) {
+                // NO HACEMOS NADA. No tocamos el estado del botón.
+                return
+            }
+            val isFormNowValid =
+                _uiState.value.selectedDate.isNotBlank() &&
+                    _uiState.value.startTime != null &&
+                    _uiState.value.endTime != null
+
+            updateUiState(currentState.copy(isEnabledButton = isFormNowValid))
+        }
+
+        private fun persistStateToDataStore() {
+            if (!isEditing) {
+                viewModelScope.launch {
+                    userPreferencesRepository.saveHomeUiState(_uiState.value)
                 }
             }
+        }
 
-            val desayunoPrice = recalculatedDiets[EnumDietaDetalle.DESAYUNO]?.price ?: 0.0
-            val comidaPrice = recalculatedDiets[EnumDietaDetalle.COMIDA]?.price ?: 0.0
-            val cenaPrice = recalculatedDiets[EnumDietaDetalle.CENA]?.price ?: 0.0
-            val dormirPrice = recalculatedDiets[EnumDietaDetalle.DORMIR]?.price ?: 0.0
+        // Cada vez que el estado cambie, lo guardamos en el DataStore
+        private fun updateUiState(newState: HomeUiState) {
+            _uiState.value = newState
+        }
 
-            updateUiState(
-                stateToCalculate.copy(
-                    selectedDiets = recalculatedDiets,
-                    desayuno = desayunoPrice,
-                    comida = comidaPrice,
-                    cena = cenaPrice,
-                    dormir = dormirPrice,
+        // Función para calcular el tiempo de trabajo formateado
+        private fun calcularTotalTime(
+            startTime: TimeSelected?,
+            endTime: TimeSelected?,
+        ): Long =
+            horasCalculator
+                .calcularTotalMinutosTrabajados(
+                    horaInicio = startTime?.hour,
+                    minutoInicio = startTime?.minute,
+                    horaFin = endTime?.hour,
+                    minutoFin = endTime?.minute,
+                )?.toLong() ?: 0L
+
+        private fun recalculateAllDietPrices(stateToCalculate: HomeUiState = uiState.value) {
+            viewModelScope.launch {
+                val yearToUse = getYearForCalculation(stateToCalculate.selectedDate)
+                val recalculatedDiets = stateToCalculate.selectedDiets.toMutableMap()
+
+                // Recorremos las dietas seleccionadas
+                for ((dietType, dietInfo) in stateToCalculate.selectedDiets) {
+                    if (dietInfo != null) {
+                        val ambito = extractAmbitoFromName(dietInfo.name)
+                        val tipoDietaString = convertDietTypeToString(dietType)
+
+                        val esAdrParaCalculo =
+                            ambito == EnumDietaGeneral.ADR.name ||
+                                (ambito == EnumDietaGeneral.PLAZA.name && stateToCalculate.selectedADR == EnumADRStatus.SI)
+
+                        val newPrice =
+                            useCaseCalculateDietPrice(
+                                anio = yearToUse,
+                                ambito = ambito,
+                                tipoDieta = tipoDietaString,
+                                esAdr = esAdrParaCalculo,
+                            )
+                        // Actualizamos el mapa con el nuevo precio, manteniendo el nombre
+                        recalculatedDiets[dietType] = dietInfo.copy(price = newPrice ?: 0.0)
+                    }
+                }
+
+                val desayunoPrice = recalculatedDiets[EnumDietaDetalle.DESAYUNO]?.price ?: 0.0
+                val comidaPrice = recalculatedDiets[EnumDietaDetalle.COMIDA]?.price ?: 0.0
+                val cenaPrice = recalculatedDiets[EnumDietaDetalle.CENA]?.price ?: 0.0
+                val dormirPrice = recalculatedDiets[EnumDietaDetalle.DORMIR]?.price ?: 0.0
+
+                updateUiState(
+                    stateToCalculate.copy(
+                        selectedDiets = recalculatedDiets,
+                        desayuno = desayunoPrice,
+                        comida = comidaPrice,
+                        cena = cenaPrice,
+                        dormir = dormirPrice,
+                    ),
                 )
-            )
+                persistStateToDataStore()
+            }
+        }
+
+        private fun determineCalculationParams(dietName: String): Pair<String, Boolean> {
+            val ambito = dietName.uppercase()
+
+            // El Booleano esAdr solo es true si el ambito PLAZA está en SI
+            val esAdr =
+                ambito == EnumDietaGeneral.ADR.name ||
+                    (ambito == EnumDietaGeneral.PLAZA.name && _uiState.value.selectedADR == EnumADRStatus.SI)
+            return Pair(ambito, esAdr)
+        }
+
+        private fun loadDietsDetallesToShow() {
+            // La lista de dietas depende del estado del ADR
+            val dietsToShow =
+                listOf(
+                    EnumDietaDetalle.DESAYUNO,
+                    EnumDietaDetalle.COMIDA,
+                    EnumDietaDetalle.CENA,
+                    EnumDietaDetalle.DORMIR,
+                )
+            updateUiState(_uiState.value.copy(dietsDetallesToShow = dietsToShow))
             persistStateToDataStore()
         }
+
+        private fun extractAmbitoFromName(dietName: String): String = dietName.uppercase()
+
+        private fun convertDietTypeToString(dietType: EnumDietaDetalle): String = dietType.name
+
+        private fun loadAvailableYears() {
+            useCaseGetAniosDisponibles()
+                .onEach { years ->
+                    this.availableYears = years
+                }.launchIn(viewModelScope)
+        }
+
+        /**
+         *Función suspendida para obtener el año para el cálculo de precios.
+         */
+        private fun getYearForCalculation(currentDate: String): Int {
+            // Si hay una fecha seleccionada, usamos esa fecha
+            val yearFromDate = currentDate.split("/").lastOrNull()?.toIntOrNull()
+            if (yearFromDate != null) return yearFromDate // Devolvemos el año de la fecha
+
+            // Si esto falla, devolvemos el año actual
+            return Calendar.getInstance().get(Calendar.YEAR)
+        }
     }
-
-    private fun determineCalculationParams(dietName: String): Pair<String, Boolean> {
-        val ambito = dietName.uppercase()
-
-        // El Booleano esAdr solo es true si el ambito PLAZA está en SI
-        val esAdr = (ambito == EnumDietaGeneral.ADR.name) ||
-                (ambito == EnumDietaGeneral.PLAZA.name && _uiState.value.selectedADR == EnumADRStatus.SI)
-        return Pair(ambito, esAdr)
-    }
-
-    private fun loadDietsDetallesToShow() {
-        // La lista de dietas depende del estado del ADR
-        val dietsToShow = listOf(
-            EnumDietaDetalle.DESAYUNO,
-            EnumDietaDetalle.COMIDA,
-            EnumDietaDetalle.CENA,
-            EnumDietaDetalle.DORMIR
-        )
-        updateUiState(_uiState.value.copy(dietsDetallesToShow = dietsToShow))
-        persistStateToDataStore()
-    }
-
-    private fun extractAmbitoFromName(dietName: String): String {
-        return dietName.uppercase()
-    }
-
-    private fun convertDietTypeToString(dietType: EnumDietaDetalle): String {
-        return dietType.name
-    }
-
-    private fun loadAvailableYears() {
-        useCaseGetAniosDisponibles()
-            .onEach { years ->
-                this.availableYears = years
-            }
-            .launchIn(viewModelScope)
-    }
-
-    /**
-     *Función suspendida para obtener el año para el cálculo de precios.
-     */
-    private fun getYearForCalculation(currentDate: String): Int {
-        // Si hay una fecha seleccionada, usamos esa fecha
-        val yearFromDate = currentDate.split("/").lastOrNull()?.toIntOrNull()
-        if (yearFromDate != null) return yearFromDate // Devolvemos el año de la fecha
-
-        // Si esto falla, devolvemos el año actual
-        return Calendar.getInstance().get(Calendar.YEAR)
-    }
-
-
-}
 
 // Valores de estado de home
 @Serializable
 data class HomeUiState(
-
     // Campos para trabajar con la DB
     val selectedDate: String = "",
+    val selectedDateMillis: Long? = null,
     val selectedADR: EnumADRStatus = EnumADRStatus.NO,
     val startTime: TimeSelected? = null,
     val endTime: TimeSelected? = null,
@@ -685,7 +717,6 @@ data class HomeUiState(
     val cena: Double = 0.0,
     val dormir: Double = 0.0,
     val extras: Double = 0.0,
-
     // Otros campos
     val totalMinutes: Long = 0L,
     val dietsDetallesToShow: List<EnumDietaDetalle> = emptyList(),
@@ -693,20 +724,23 @@ data class HomeUiState(
     val isEnabledButton: Boolean = false,
     val dietNamesForSelection: List<String> = emptyList(),
     val diaDuplicadoParaConfirmar: Dia? = null,
-
     // Modo edición del día seleccionado
     val isEditing: Boolean = false,
 )
 
 // Valor de hora seleccionada
 @Serializable
-data class TimeSelected(val hour: Int, val minute: Int)
+data class TimeSelected(
+    val hour: Int,
+    val minute: Int,
+)
 
 @Serializable
-data class SelectedDietInfo(val name: String, val price: Double)
+data class SelectedDietInfo(
+    val name: String,
+    val price: Double,
+)
 
 // Estados del ADR
 enum class EnumADRStatus { SI, NO }
-
-
 
