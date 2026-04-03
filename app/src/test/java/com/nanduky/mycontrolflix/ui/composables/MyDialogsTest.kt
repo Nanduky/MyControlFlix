@@ -41,9 +41,11 @@ class MyDialogsTest {
 
     @Test
     fun myDateDialog_dark_screenshot() {
+        val fixedDateMillis = 1758412800000L // 21/09/2025 en UTC
         composableTestRule.setContent {
             MyControlFlixTheme(darkTheme = true) {
                 MyDateDialog(
+                    initialDateMillis = fixedDateMillis,
                     onDismiss = {},
                     onDateSelected = { _, _, _ -> },
                 )
