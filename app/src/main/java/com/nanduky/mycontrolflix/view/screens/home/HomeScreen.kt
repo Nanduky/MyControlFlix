@@ -32,7 +32,7 @@ import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.ui.components.MyAppDivider
 import com.nanduky.mycontrolflix.ui.composables.DatePickerBridge
 import com.nanduky.mycontrolflix.ui.composables.TimePickerBridge
-import com.nanduky.mycontrolflix.ui.model.mappers.toStringResId
+import com.nanduky.mycontrolflix.ui.model.mappers.stringResId
 import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.utils.HandleDoubleBackToExit
 import com.nanduky.mycontrolflix.utils.formatTime
@@ -277,7 +277,7 @@ fun HomeScreen(
                     selectedDietInfo?.name ?: stringResource(R.string.my_homescreen_button_select)
 
                 TipoDieta(
-                    tipo = stringResource(dieta.toStringResId()),
+                    tipo = stringResource(dieta.stringResId),
                     price = uiState.selectedDiets[dieta]?.price,
                     btnSelectedText = buttonText,
                 ) {
