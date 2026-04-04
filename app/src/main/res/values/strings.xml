@@ -121,8 +121,8 @@
     // DocumentScreen.kt
     <string name="header_fecha">FECHA</string>
     <string name="header_dia">DÍA</string>
-    <string name="header_hora_inicio">HORA INICIO</string>
-    <string name="header_hora_final">HORA FINAL</string>
+    <string name="header_hora_inicio">H. INICIO</string>
+    <string name="header_hora_final">H. FINAL</string>
     <string name="header_total">TOTAL</string>
     <string name="header_adr">ADR</string>
     <string name="header_desayuno">DESAYUNO</string>
