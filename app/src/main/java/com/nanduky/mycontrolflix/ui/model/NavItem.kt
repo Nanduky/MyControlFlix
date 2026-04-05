@@ -21,8 +21,6 @@ import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations
  */
 data class NavItem(
     val route: NavigationDestinations,
-    @param:StringRes val labelResId: Int,
-    @param:DrawableRes val iconResId: Int
+    @get:StringRes val labelResId: Int,
+    @get:DrawableRes val iconResId: Int,
 )
-
-
