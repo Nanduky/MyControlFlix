@@ -1,6 +1,5 @@
 package com.nanduky.mycontrolflix.ui.components
 
-
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
@@ -12,6 +11,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -21,7 +21,6 @@ import com.nanduky.mycontrolflix.ui.model.MenuItemSettings
 import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.ui.theme.MyTheme
 import com.nanduky.mycontrolflix.ui.theme.SetStatusBarColor
-
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -48,8 +47,8 @@ import com.nanduky.mycontrolflix.ui.theme.SetStatusBarColor
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-// Barra de navegación superior
 fun MyAppTopAppBar(
+// Barra de navegación superior
     title: String,
     onOpenDrawer: () -> Unit,
     navigationIcon: @Composable (() -> Unit)? = null,
@@ -59,18 +58,18 @@ fun MyAppTopAppBar(
     expandedSettings: Boolean,
     onDismissSettings: () -> Unit,
 ) {
-
-
     SetStatusBarColor(color = MyTheme.colors.secondary, darkIcons = false)
 
-    val menuItemSettings = listOf(
-        MenuItemSettings(
-            text = stringResource(R.string.appbar_item_settings),
-            icon = Icons.Default.ChevronRight,
-            onClick = onNavigateToSettings
-        )
-    )
-
+    val menuItemSettings =
+        remember(onNavigateToSettings) {
+            listOf(
+                MenuItemSettings(
+                    textRes = R.string.appbar_item_settings,
+                    icon = Icons.Default.ChevronRight,
+                    onClick = onNavigateToSettings,
+                ),
+            )
+        }
 
     TopAppBar(
         title = {
@@ -78,21 +77,21 @@ fun MyAppTopAppBar(
                 text = title,
                 fontSize = Dimens.FontSizeExtraLarge,
                 fontWeight = FontWeight.Bold,
-                color = MyTheme.colors.onSecondary
+                color = MyTheme.colors.onSecondary,
             )
         },
         navigationIcon = {
             if (navigationIcon != null) {
                 navigationIcon()
             } else {
-
                 Icon(
                     painter = painterResource(R.drawable.ic_menu),
                     contentDescription = stringResource(R.string.appbar_description_menu),
-                    modifier = Modifier
-                        .clickable { onOpenDrawer() }
-                        .padding(start = Dimens.SpacingNormal, end = Dimens.SpacingNormal),
-                    tint = MyTheme.colors.onSecondary
+                    modifier =
+                        Modifier
+                            .clickable { onOpenDrawer() }
+                            .padding(start = Dimens.SpacingNormal, end = Dimens.SpacingNormal),
+                    tint = MyTheme.colors.onSecondary,
                 )
             }
         },
@@ -103,10 +102,11 @@ fun MyAppTopAppBar(
                 Icon(
                     painter = painterResource(R.drawable.ic_options),
                     contentDescription = stringResource(R.string.appbar_description_settings),
-                    modifier = Modifier
-                        .clickable { onOpenSettings() }
-                        .padding(end = Dimens.SpacingNormal),
-                    tint = MyTheme.colors.onSecondary
+                    modifier =
+                        Modifier
+                            .clickable { onOpenSettings() }
+                            .padding(end = Dimens.SpacingNormal),
+                    tint = MyTheme.colors.onSecondary,
                 )
 
                 MyAppMenuAjustes(
@@ -117,14 +117,14 @@ fun MyAppTopAppBar(
                 )
             }
         },
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MyTheme.colors.secondary,
-            titleContentColor = MyTheme.colors.onBackground,
-            navigationIconContentColor = MyTheme.colors.onBackground,
-            actionIconContentColor = MyTheme.colors.onBackground
-        )
+        colors =
+            TopAppBarDefaults.topAppBarColors(
+                containerColor = MyTheme.colors.secondary,
+                titleContentColor = MyTheme.colors.onBackground,
+                navigationIconContentColor = MyTheme.colors.onBackground,
+                actionIconContentColor =
+                    MyTheme.colors.onBackground,
+            ),
     )
 }
-
-
 

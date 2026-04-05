@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
@@ -25,6 +26,7 @@ import com.nanduky.mycontrolflix.ui.theme.dynamicBorder
  *
  * Revisado
  */
+
 /**
  * Muestra un menú desplegable personalizable, normalmente usado para ajustes.
  *
@@ -46,29 +48,33 @@ fun MyAppMenuAjustes(
     borderWidth: Dp = Dimens.BorderThin,
     shape: Shape = MaterialTheme.shapes.medium,
     brush: Brush = rememberDynamicBrush(),
-    background: Color = MyTheme.colors.background
+    background: Color = MyTheme.colors.background,
 ) {
     DropdownMenu(
         expanded = expandedSettings,
         onDismissRequest = { onDismiss() },
-        modifier = modifier
-            .dynamicBorder(width = borderWidth, shape = shape, brush = brush)
-            .background(background),
+        modifier =
+            modifier
+                .dynamicBorder(width = borderWidth, shape = shape, brush = brush)
+                .background(background),
         shape = shape,
         offset = DpOffset(0.dp, Dimens.SpacingNormal),
-        properties = PopupProperties(
-            dismissOnClickOutside = true,
-            dismissOnBackPress = true
-        )
+        properties =
+            PopupProperties(
+                dismissOnClickOutside = true,
+                dismissOnBackPress = true,
+            ),
     ) {
         menuList.forEach {
             MyAppDropDownItem(
-                option = it.text,
+                option = stringResource(it.textRes),
                 icon = it.icon,
-                onClick = { onDismiss(); it.onClick() })
+                onClick = {
+                    onDismiss()
+                    it.onClick()
+                },
+            )
         }
     }
 }
-
-
 
