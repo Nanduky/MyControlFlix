@@ -58,7 +58,7 @@ fun MyAppBoxHeader(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .then(if(applyInternalPadding) Modifier.padding(horizontal = Dimens.SpacingNormal) else Modifier)
+            .then(if(applyInternalPadding) Modifier.padding(horizontal = Dimens.SpacingL) else Modifier)
             .height(50.dp)
             .clip(shape = shapes.small)
             .background(backgroundColor),

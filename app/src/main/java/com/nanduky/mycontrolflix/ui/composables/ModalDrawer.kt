@@ -57,7 +57,7 @@ private fun DrawerHeader() {
         modifier = Modifier
             .fillMaxWidth()
             .background(MyTheme.colors.background)
-            .padding(start = Dimens.SpacingNormal, bottom = Dimens.SpacingMedium),
+            .padding(start = Dimens.SpacingL, bottom = Dimens.SpacingS),
     ) {
         Column {
             Row(
@@ -69,8 +69,8 @@ private fun DrawerHeader() {
                     painter = painterResource(R.mipmap.ic_logo_round),
                     contentDescription = stringResource(R.string.modal_drawer_flix),
                     modifier = Modifier
-                        .padding(top = Dimens.SpacingMedium)
-                        .size(Dimens.SpacingBigExtraLarge),
+                        .padding(top = Dimens.SpacingS)
+                        .size(Dimens.Spacing4XL),
                     tint = Color.Unspecified,
                 )
             }
@@ -83,7 +83,7 @@ private fun DrawerHeader() {
                 text = stringResource(R.string.modal_drawer_trabajadores_flix),
                 color = MyTheme.colors.onTertiary,
                 fontWeight = FontWeight.Normal,
-                fontSize = Dimens.FontSizeExtraSmall,
+                fontSize = Dimens.FontSizeXS,
             )
         }
     }
@@ -113,7 +113,7 @@ private fun DrawerContent(selectedIndex: Int, onItemSelected: (NavDrawerItemMode
                 selected = selectedIndex == index, // Indica si el elemento está seleccionado
                 // Acción al hacer click: actualiza el índice y cierra el drawer
                 onClick = { onItemSelected(drawerItem) },
-                modifier = Modifier.padding(end = Dimens.SpacingBigExtraLarge), // Ajusta el espacio horizontal
+                modifier = Modifier.padding(end = Dimens.Spacing4XL), // Ajusta el espacio horizontal
                 // Icono del elemento
                 icon = {
                     Icon(
@@ -144,7 +144,7 @@ fun BoxScope.DrawerFAB(drawerState: DrawerState) {
         drawerState = drawerState,
         modifier = Modifier
             .align(Alignment.BottomEnd)
-            .padding(bottom = Dimens.SpacingBigLarge, end = Dimens.SpacingLarge),
+            .padding(bottom = Dimens.Spacing3XL, end = Dimens.SpacingXL),
     )
 }
 
@@ -178,7 +178,7 @@ fun MyModalDrawer(
                 Column(modifier = Modifier.fillMaxSize()) {
                     // Cabecera del menú lateral
                     DrawerHeader()
-                    Spacer(modifier = Modifier.height(Dimens.SpacingMedium))
+                    Spacer(modifier = Modifier.height(Dimens.SpacingS))
                     // Contenido del menú lateral
                     Box(
                         modifier = Modifier

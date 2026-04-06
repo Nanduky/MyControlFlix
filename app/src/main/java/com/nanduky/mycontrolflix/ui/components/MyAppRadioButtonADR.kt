@@ -43,13 +43,13 @@ fun MyAppRadioButtonADR(name: String, selected: Boolean, onItemSelected: () -> U
     Row(
         modifier = Modifier
             .clickable { onItemSelected() }
-            .height(Dimens.HeightRowNormal)
+            .height(Dimens.HeightRowM)
             .dynamicBorder(
                 shape = MaterialTheme.shapes.small,
                 brush = brush,
             )
             .background(MaterialTheme.colorScheme.secondary)
-            .padding(end = Dimens.SpacingSemiNormal),
+            .padding(end = Dimens.SpacingM),
         verticalAlignment = Alignment.CenterVertically
     ) {
         RadioButton(
@@ -62,7 +62,7 @@ fun MyAppRadioButtonADR(name: String, selected: Boolean, onItemSelected: () -> U
         )
         MyAppText(
             text = name,
-            fontSize = Dimens.FontSizeMedium,
+            fontSize = Dimens.FontSizeM,
             color = MaterialTheme.colorScheme.onSecondary,
             fontWeight = FontWeight.Normal
         )

@@ -41,7 +41,7 @@ fun MyAppText(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = LocalContentColor.current,
-    fontSize: TextUnit = Dimens.FontSizeMedium,
+    fontSize: TextUnit = Dimens.FontSizeM,
     fontWeight: FontWeight = FontWeight.Normal,
     textDecoration: TextDecoration? = null,
     textAlign: TextAlign? = null,

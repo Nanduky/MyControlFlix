@@ -34,7 +34,7 @@ import com.nanduky.mycontrolflix.ui.theme.MyTheme
 fun MyAppStyleButton(
     text: String,
     textColor: Color = MyTheme.colors.onPrimary,
-    fontSize: TextUnit = Dimens.FontSizeMedium,
+    fontSize: TextUnit = Dimens.FontSizeM,
     backgroundColor: Color = MyTheme.colors.primary,
     fontWeight: FontWeight = FontWeight.Normal,
 ) {
@@ -42,7 +42,7 @@ fun MyAppStyleButton(
         text = text,
         modifier = Modifier
             .fillMaxWidth()
-            .height(Dimens.HeightRowNormal),
+            .height(Dimens.HeightRowM),
         backgroundColor = backgroundColor,
         textColor = textColor,
         fontSize = fontSize,

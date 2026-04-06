@@ -104,7 +104,7 @@ fun HomeScreen(
                     shape = MaterialTheme.shapes.medium,
                     modifier =
                         Modifier
-                            .padding(Dimens.SpacingNormal)
+                            .padding(Dimens.SpacingL)
                             .fillMaxWidth(),
                 )
             }
@@ -127,7 +127,7 @@ fun HomeScreen(
             // Botones selección días
             item {
                 Row(
-                    Modifier.padding(horizontal = Dimens.SpacingNormal),
+                    Modifier.padding(horizontal = Dimens.SpacingL),
                     horizontalArrangement = Arrangement.SpaceAround,
                 ) {
                     // ✅ BOTÓN "HOY": selecciona directamente la fecha de hoy sin abrir el calendario
@@ -169,7 +169,7 @@ fun HomeScreen(
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = Dimens.SpacingNormal),
+                        .padding(horizontal = Dimens.SpacingL),
                 ) {
                     // Etiqueta ADR
                     Box(modifier = Modifier.weight(2f)) { LabelADR() }

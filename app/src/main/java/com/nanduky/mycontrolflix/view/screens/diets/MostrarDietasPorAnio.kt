@@ -35,9 +35,9 @@ fun MostrarDietasPorAnio(dietGroups: List<DietGroupUiModel>) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(count = 2),
         modifier = Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(horizontal = Dimens.SpacingNormal),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingSmall),
-        verticalArrangement = Arrangement.spacedBy(Dimens.SpacingSmall)
+        contentPadding = PaddingValues(horizontal = Dimens.SpacingL),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingXS),
+        verticalArrangement = Arrangement.spacedBy(Dimens.SpacingXS)
     ) {
         // --- BUCLE PRINCIPAL: Recorremos los grupos de dietas ---
         dietGroups.forEach { dietGroup ->
@@ -52,7 +52,7 @@ fun MostrarDietasPorAnio(dietGroups: List<DietGroupUiModel>) {
                     textColor = MyTheme.colors.onPrimary,
                     fontWeight = FontWeight.Bold,
                     applyInternalPadding = false,
-                    fontSize = Dimens.FontSizeExtraLarge
+                    fontSize = Dimens.FontSize2XL
                 )
             }
 
@@ -90,7 +90,7 @@ fun MostrarDietasPorAnio(dietGroups: List<DietGroupUiModel>) {
                     span = { GridItemSpan(2) },
                     key = "spacer_total_${dietGroup.groupName}"
                 ) {
-                    Spacer(modifier = Modifier.height(Dimens.SpacingSmall))
+                    Spacer(modifier = Modifier.height(Dimens.SpacingXS))
                 }
 
                 // La etiqueta "Total"
@@ -120,7 +120,7 @@ fun MostrarDietasPorAnio(dietGroups: List<DietGroupUiModel>) {
                 span = { GridItemSpan(2)},
                     key = "footer_spacer_${dietGroup.groupName}"
                 ) {
-                Spacer(modifier = Modifier.height(height = Dimens.HeightRowNormal))
+                Spacer(modifier = Modifier.height(height = Dimens.HeightRowM))
             }
         }
     }

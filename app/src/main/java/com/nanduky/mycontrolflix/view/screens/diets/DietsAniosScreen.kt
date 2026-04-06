@@ -68,7 +68,7 @@ fun DietasAniosList(
         items(items = uiState.newListAnios) { anio ->
             Box(
                 modifier = Modifier
-                    .padding(vertical = Dimens.SpacingSmall, horizontal = Dimens.SpacingNormal)
+                    .padding(vertical = Dimens.SpacingXS, horizontal = Dimens.SpacingL)
                     .clickable(onClick = { onClickAnio(anio) })
             ) {
                 MyAppStyleButton(

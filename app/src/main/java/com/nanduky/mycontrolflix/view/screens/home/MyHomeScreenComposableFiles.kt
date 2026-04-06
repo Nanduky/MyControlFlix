@@ -68,7 +68,7 @@ fun ButtonOtherDay(onOtherDayClick: () -> Unit) {
 // 🧾 Etiqueta con la fecha seleccionada o mensaje por defecto
 @Composable
 fun LabelDateSelected(dateText: String) {
-    Row(Modifier.padding(horizontal = Dimens.SpacingNormal)) {
+    Row(Modifier.padding(horizontal = Dimens.SpacingL)) {
         // Dibuja la etiqueta con fondo
         MyAppLabelFilled(dateText)
     }
@@ -83,10 +83,10 @@ fun LabelADR() {
     MyAppText(
         text = stringResource(R.string.my_homescreen_header_adr),
         modifier = Modifier
-            .height(Dimens.HeightRowNormal)
+            .height(Dimens.HeightRowM)
             .wrapContentSize(Alignment.CenterStart),
         color = MaterialTheme.colorScheme.onBackground,
-        fontSize = Dimens.FontSizeMedium,
+        fontSize = Dimens.FontSizeM,
         fontWeight = FontWeight.Normal
     )
 }
@@ -113,7 +113,7 @@ fun BotonOtherActivity(navigateToOtherActivity: () -> Unit) {
     // Dibuja un botón con estilo personalizado
     Row(
         Modifier
-            .padding(horizontal = Dimens.SpacingNormal)
+            .padding(horizontal = Dimens.SpacingL)
             .clickable { navigateToOtherActivity() },
         // Distribuye el botón con espacio alrededor
         horizontalArrangement = Arrangement.SpaceAround
@@ -134,7 +134,7 @@ fun SelectedHours(
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = Dimens.SpacingNormal),
+            .padding(horizontal = Dimens.SpacingL),
         horizontalArrangement = Arrangement.SpaceAround
 
     ) {
@@ -146,7 +146,7 @@ fun SelectedHours(
             // Dibuja el botón con estilo personalizado
         ) { MyAppStyleButton(hourSelected) }
 
-        Spacer(Modifier.width(Dimens.SpacingMedium))
+        Spacer(Modifier.width(Dimens.SpacingS))
 
         // Etiqueta con valor por defecto (0h)
         Box(Modifier.weight(1f)) {
@@ -162,14 +162,14 @@ fun LabelTotalHoras(totalTimeFormatted: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = Dimens.SpacingNormal),
+            .padding(horizontal = Dimens.SpacingL),
         horizontalArrangement = Arrangement.SpaceAround
     ) {
         // Etiqueta "Total de horas", alineada a la derecha, con esquinas redondeadas
         Box(modifier = Modifier.weight(2f)) {
             MyAppLabelFilled(
                 text = stringResource(R.string.my_homescreen_label_total_hours),
-                modifier = Modifier.padding(end = Dimens.SpacingNormal),
+                modifier = Modifier.padding(end = Dimens.SpacingL),
                 shape = shapeLabelStart,
                 alignment = Alignment.CenterEnd
             )
@@ -200,12 +200,12 @@ fun TipoDieta(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = Dimens.SpacingNormal),
+            .padding(horizontal = Dimens.SpacingL),
         horizontalArrangement = Arrangement.SpaceAround
     ) {
         // Etiqueta con el tipo de dieta
         Box(Modifier.weight(2f)) { MyAppLabelFilled(tipo) }
-        Spacer(modifier = Modifier.width(Dimens.SpacingMedium))
+        Spacer(modifier = Modifier.width(Dimens.SpacingS))
         // Botón para seleccionar la dieta
         Box(
             Modifier
@@ -215,7 +215,7 @@ fun TipoDieta(
             val isSelected = btnSelectedText != stringResource(R.string.my_homescreen_button_select)
             val textColor =
                 if (isSelected) MyTheme.customColors.success else MyTheme.colors.onPrimary
-            val fontSize = if (isSelected) Dimens.FontSizeExtraSmall else Dimens.FontSizeMedium
+            val fontSize = if (isSelected) Dimens.FontSizeXS else Dimens.FontSizeM
             val fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
 
 
@@ -226,7 +226,7 @@ fun TipoDieta(
                 fontWeight = fontWeight
             )
         }
-        Spacer(modifier = Modifier.width(Dimens.SpacingMedium))
+        Spacer(modifier = Modifier.width(Dimens.SpacingS))
         // Etiqueta con el precio
         Box(Modifier.weight(1f)) {
             val priceText = if (price != null && price > 0) {
@@ -245,12 +245,12 @@ fun LabelsTotalDiets(totalPrice: Double) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = Dimens.SpacingNormal),
+            .padding(horizontal = Dimens.SpacingL),
     ) {
         Box(modifier = Modifier.weight(2f)) {
             MyAppLabelFilled(
                 stringResource(R.string.my_homescreen_label_total_diets),
-                Modifier.padding(end = Dimens.SpacingLarge),
+                Modifier.padding(end = Dimens.SpacingXL),
                 shape = shapeLabelStart,
                 alignment = Alignment.CenterEnd
             )
@@ -284,7 +284,7 @@ fun ButtonsSaveAndClean(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = Dimens.SpacingNormal),
+            .padding(horizontal = Dimens.SpacingL),
         horizontalArrangement = Arrangement.SpaceAround
     ) {
         // Botón Guardar
@@ -307,7 +307,7 @@ fun ButtonsSaveAndClean(
                 enabled = isSaveEnabled
             )
         }
-        Spacer(modifier = Modifier.width(Dimens.SpacingNormal))
+        Spacer(modifier = Modifier.width(Dimens.SpacingL))
         // Botón Limpiar
         Box(
             Modifier

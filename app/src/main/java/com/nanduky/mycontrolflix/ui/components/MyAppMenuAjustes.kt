@@ -58,7 +58,7 @@ fun MyAppMenuAjustes(
                 .dynamicBorder(width = borderWidth, shape = shape, brush = brush)
                 .background(background),
         shape = shape,
-        offset = DpOffset(0.dp, Dimens.SpacingNormal),
+        offset = DpOffset(0.dp, Dimens.SpacingL),
         properties =
             PopupProperties(
                 dismissOnClickOutside = true,

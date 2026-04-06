@@ -127,9 +127,9 @@ fun DocumentScreen(
                     Text(
                         text = "Ha ocurrido un error al cargar los datos",
                         color = MyTheme.colors.error,
-                        fontSize = Dimens.FontSizeLarge,
+                        fontSize = Dimens.FontSizeXL,
                         textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(horizontal = Dimens.SpacingExtraLarge)
+                        modifier = Modifier.padding(horizontal = Dimens.Spacing2XL)
                     )
                 }
 

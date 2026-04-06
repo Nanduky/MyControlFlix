@@ -57,8 +57,8 @@ fun MyAppDropDownItem(
                     text = option,
                     color = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.padding(
-                        start = Dimens.SpacingNormal,
-                        end = Dimens.SpacingSmall
+                        start = Dimens.SpacingL,
+                        end = Dimens.SpacingXS
                     )
                 )
             }

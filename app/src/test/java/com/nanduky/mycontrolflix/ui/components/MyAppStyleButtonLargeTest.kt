@@ -51,7 +51,7 @@ class MyAppStyleButtonLargeTest {
                 Surface(
                     color = MyTheme.colors.background,
                 ) {
-                    Box(modifier = Modifier.padding(Dimens.SpacingMedium)) {
+                    Box(modifier = Modifier.padding(Dimens.SpacingS)) {
                         MyAppStyleButtonLarge(enabled = selected, text = text)
                     }
                 }

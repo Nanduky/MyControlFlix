@@ -60,8 +60,8 @@ fun SelectedDietScreen(
                 Box(
                     Modifier
                         .padding(
-                            horizontal = Dimens.SpacingNormal,
-                            vertical = Dimens.SpacingSmall
+                            horizontal = Dimens.SpacingL,
+                            vertical = Dimens.SpacingXS
                         )
                         .fillMaxWidth()
                         .clip(MaterialTheme.shapes.medium)
@@ -70,7 +70,7 @@ fun SelectedDietScreen(
 
                     MyAppText(
                         text = stringResource(R.string.selected_diets_screen_selected_type_diet),
-                        modifier = Modifier.padding(Dimens.SpacingLarge),
+                        modifier = Modifier.padding(Dimens.SpacingXL),
                         color = MyTheme.colors.onSurface,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold
@@ -82,8 +82,8 @@ fun SelectedDietScreen(
                 Box(
                     modifier = Modifier
                         .padding(
-                            horizontal = Dimens.SpacingNormal,
-                            vertical = Dimens.SpacingSmall
+                            horizontal = Dimens.SpacingL,
+                            vertical = Dimens.SpacingXS
                         )
                         .clickable {
                             // Le decimos a la pantalla anterior cuál es el TIPO que estábamos editando

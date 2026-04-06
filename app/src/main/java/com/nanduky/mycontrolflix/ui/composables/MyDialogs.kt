@@ -233,9 +233,9 @@ internal fun MyTimePickerContent(
             // Título
             MyAppText(
                 text = title,
-                modifier = Modifier.padding(vertical = Dimens.SpacingLarge),
+                modifier = Modifier.padding(vertical = Dimens.SpacingXL),
                 textAlign = TextAlign.Center,
-                fontSize = Dimens.FontSizeNormal,
+                fontSize = Dimens.FontSizeL,
                 fontWeight = FontWeight.Bold,
                 color = MyTheme.colors.onBackground,
             )
@@ -265,7 +265,7 @@ internal fun MyTimePickerContent(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .padding(bottom = Dimens.SpacingNormal),
+                        .padding(bottom = Dimens.SpacingL),
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
                 // Botón de cancelar
@@ -313,7 +313,7 @@ private fun MyDialogButtons(
         ) {
             MyAppText(
                 text = texto,
-                fontSize = Dimens.FontSizeLarge,
+                fontSize = Dimens.FontSizeXL,
                 fontWeight = FontWeight.Bold,
             )
         }

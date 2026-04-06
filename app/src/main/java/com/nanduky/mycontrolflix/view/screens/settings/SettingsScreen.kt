@@ -41,7 +41,7 @@ fun MySettingScreen(
             modifier = modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
-                .padding(Dimens.SpacingNormal),
+                .padding(Dimens.SpacingL),
             color = MaterialTheme.colorScheme.onBackground
         )
         Log.i("fer", "DocumentScreen: ")

@@ -37,7 +37,7 @@ fun MyAppGridCell(
     backgroundColor: Color,
     textColor: Color,
     modifier: Modifier = Modifier,
-    fontSize: TextUnit = Dimens.FontSizeNormal,
+    fontSize: TextUnit = Dimens.FontSizeL,
     fontWeight: FontWeight = FontWeight.Normal
 ) {
     Box(

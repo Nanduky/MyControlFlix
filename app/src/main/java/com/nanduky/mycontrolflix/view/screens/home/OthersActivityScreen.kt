@@ -76,7 +76,7 @@ fun OthersActivityScreen(
 
                 Box(
                     modifier = Modifier
-                        .padding(vertical = Dimens.SpacingSmall, horizontal = Dimens.SpacingNormal)
+                        .padding(vertical = Dimens.SpacingXS, horizontal = Dimens.SpacingL)
                         .clickable(onClick = { othersActivityViewModel.onItemSelectedChange(itemEnum) })
                 ) {
                     MyAppStyleButton(

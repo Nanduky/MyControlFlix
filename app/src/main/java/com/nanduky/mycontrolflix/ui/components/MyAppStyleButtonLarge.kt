@@ -37,7 +37,7 @@ fun MyAppStyleButtonLarge(text: String, enabled: Boolean = true) {
         text = text,
         modifier = Modifier
             .fillMaxWidth()
-            .height(Dimens.HeightButtonLarge),
+            .height(Dimens.HeightButtonL),
         backgroundColor = backgroundColor,
         textColor = textColor,
         enabled = enabled

@@ -75,7 +75,7 @@ fun MyAppTopAppBar(
         title = {
             MyAppText(
                 text = title,
-                fontSize = Dimens.FontSizeExtraLarge,
+                fontSize = Dimens.FontSize2XL,
                 fontWeight = FontWeight.Bold,
                 color = MyTheme.colors.onSecondary,
             )
@@ -90,7 +90,7 @@ fun MyAppTopAppBar(
                     modifier =
                         Modifier
                             .clickable { onOpenDrawer() }
-                            .padding(start = Dimens.SpacingNormal, end = Dimens.SpacingNormal),
+                            .padding(start = Dimens.SpacingL, end = Dimens.SpacingL),
                     tint = MyTheme.colors.onSecondary,
                 )
             }
@@ -105,7 +105,7 @@ fun MyAppTopAppBar(
                     modifier =
                         Modifier
                             .clickable { onOpenSettings() }
-                            .padding(end = Dimens.SpacingNormal),
+                            .padding(end = Dimens.SpacingL),
                     tint = MyTheme.colors.onSecondary,
                 )
 

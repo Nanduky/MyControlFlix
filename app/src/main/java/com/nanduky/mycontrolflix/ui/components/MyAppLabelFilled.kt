@@ -44,8 +44,8 @@ fun MyAppLabelFilled(
     backgroundColor: Color = MyTheme.colors.secondary,
     textColor: Color = MyTheme.colors.onSecondary,
     shape: Shape = MaterialTheme.shapes.small,
-    height: Dp = Dimens.HeightRowNormal,
-    fontSize: TextUnit = Dimens.FontSizeMedium,
+    height: Dp = Dimens.HeightRowM,
+    fontSize: TextUnit = Dimens.FontSizeM,
     alignment: Alignment = Alignment.Center,
 ) {
     Box(

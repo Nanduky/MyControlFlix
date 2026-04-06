@@ -42,7 +42,7 @@ fun MyAppStyleButtonBase(
     modifier: Modifier,
     backgroundColor: Color,
     textColor: Color,
-    fontSize: TextUnit = Dimens.FontSizeMedium,
+    fontSize: TextUnit = Dimens.FontSizeM,
     fontWeight: FontWeight = FontWeight.Normal,
     enabled: Boolean = true,
 ) {

@@ -39,7 +39,7 @@ fun MyAppLabelUnderlined(
     text: String,
     modifier: Modifier = Modifier,
     textColor: Color = MyTheme.colors.onBackground,
-    fontSize: TextUnit = Dimens.FontSizeMedium,
+    fontSize: TextUnit = Dimens.FontSizeM,
     fontWeight: FontWeight = FontWeight.Bold,
     textAlign: TextAlign = TextAlign.Center,
     textDecoration: TextDecoration = TextDecoration.Underline,
@@ -55,7 +55,7 @@ fun MyAppLabelUnderlined(
         modifier = modifier
             .fillMaxWidth()
             .background(background)
-            .padding(vertical = Dimens.SpacingMedium)
-            .padding(bottom = Dimens.SpacingSmall)
+            .padding(vertical = Dimens.SpacingS)
+            .padding(bottom = Dimens.SpacingXS)
     )
 }
