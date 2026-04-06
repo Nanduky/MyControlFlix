@@ -9,16 +9,19 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowInsetsControllerCompat
 
 /*
-controlar si los iconos de la barra de estado (hora, batería, etc.) deben ser oscuros o claros.
-
-Revisado
+ * Autor: Fernando Piñón (nanduky)
+ * Archivo: ColorBarraEstado.kt
+ * Fecha de revisión: 06/04/2026
+ *
+ *controlar si los iconos de la barra de estado (hora, batería, etc.) deben ser oscuros o claros.
  */
 
 @Suppress("DEPRECATION")
-
 @Composable
-
-fun SetStatusBarColor(color: Color, darkIcons: Boolean) {
+fun SetStatusBarColor(
+    color: Color,
+    darkIcons: Boolean,
+) {
     // Usa LocalView.current para obtener el contexto de la vista actual,
     // lo que es más seguro para WindowInsetsControllerCompat
     val view = LocalView.current
@@ -30,5 +33,4 @@ fun SetStatusBarColor(color: Color, darkIcons: Boolean) {
             WindowInsetsControllerCompat(it, view).isAppearanceLightStatusBars = darkIcons
         }
     }
-
 }
