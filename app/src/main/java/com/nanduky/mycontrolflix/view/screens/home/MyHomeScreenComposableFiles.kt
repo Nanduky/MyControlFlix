@@ -25,8 +25,8 @@ import com.nanduky.mycontrolflix.ui.components.MyAppStyleButtonLarge
 import com.nanduky.mycontrolflix.ui.components.MyAppText
 import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.ui.theme.MyTheme
-import com.nanduky.mycontrolflix.ui.theme.shapeLabelEnd
-import com.nanduky.mycontrolflix.ui.theme.shapeLabelStart
+import com.nanduky.mycontrolflix.ui.theme.ShapeLabelEnd
+import com.nanduky.mycontrolflix.ui.theme.ShapeLabelStart
 import java.util.Locale
 
 /*
@@ -170,7 +170,7 @@ fun LabelTotalHoras(totalTimeFormatted: String) {
             MyAppLabelFilled(
                 text = stringResource(R.string.my_homescreen_label_total_hours),
                 modifier = Modifier.padding(end = Dimens.SpacingL),
-                shape = shapeLabelStart,
+                shape = ShapeLabelStart,
                 alignment = Alignment.CenterEnd
             )
         }
@@ -179,7 +179,7 @@ fun LabelTotalHoras(totalTimeFormatted: String) {
         Box(Modifier.weight(1f)) {
             MyAppLabelFilled(
                 text = totalTimeFormatted,
-                shape = shapeLabelEnd
+                shape = ShapeLabelEnd
             )
         }
     }
@@ -251,7 +251,7 @@ fun LabelsTotalDiets(totalPrice: Double) {
             MyAppLabelFilled(
                 stringResource(R.string.my_homescreen_label_total_diets),
                 Modifier.padding(end = Dimens.SpacingXL),
-                shape = shapeLabelStart,
+                shape = ShapeLabelStart,
                 alignment = Alignment.CenterEnd
             )
         }
@@ -263,7 +263,7 @@ fun LabelsTotalDiets(totalPrice: Double) {
             }
             MyAppLabelFilled(
                 text = priceText, // <-- USA el valor calculado
-                shape = shapeLabelEnd
+                shape = ShapeLabelEnd
             )
         }
     }
