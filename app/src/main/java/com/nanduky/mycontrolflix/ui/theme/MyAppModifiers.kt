@@ -6,7 +6,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 
-
 /*
  * Autor: Fernando Piñón (nanduky)
  * Archivo: MyAppModifiers.kt
@@ -27,10 +26,11 @@ import androidx.compose.ui.unit.Dp
 fun Modifier.dynamicBorder( // Renombrado a minúsculas, convención de Kotlin
     shape: Shape,
     brush: Brush,
-    width: Dp = Dimens.BorderThin
-): Modifier = this.border(
-    width = width,
-    shape = shape,
-    brush = brush
-)
+    width: Dp = Dimens.BorderThin,
+): Modifier =
+    this.border(
+        width = width,
+        shape = shape,
+        brush = brush,
+    )
 
