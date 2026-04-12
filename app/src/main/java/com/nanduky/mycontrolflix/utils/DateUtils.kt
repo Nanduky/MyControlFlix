@@ -36,7 +36,7 @@ fun String.toDayOfWeekName(locale: Locale = Locale.getDefault()): String {
 }
 
 /**
- * Devuelve el día de la semana como un número (Calendar.MONDAY, Calendar.SUNDAY, etc.). <- esto ya no es correcto
+ * Devuelve el día de la semana como un número (1 = Lunes, 7 = Domingo) según ISO-8601.
  * Es ideal para lógicas que no deben depender del idioma.
  */
 fun String.getDayOfWeekAsInt(): Int {
