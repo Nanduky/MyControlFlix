@@ -1,56 +1,50 @@
 package com.nanduky.mycontrolflix.utils
 
-
 /*
  * Autor: Fernando Piñón (nanduky)
  * Archivo: DateUtils.kt
  * Fecha de creación: 17/11/2025 a las 21:48
+ * Fecha de revisión: 12/04/2026
  *
  */
 
-
-import java.util.Calendar
-import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
 import java.util.Locale
 
+// Definimos el formateador una sola vez para reutilizarlo
+private val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+
 /**
- * Convierte un String de fecha en formato "dd/MM/yyyy" al nombre del día de la semana en español.
- * Pone la primera letra en mayúscula (ej. "Lunes").
+ * Convierte un String de fecha al nombre del día de la semana.
  *
- * @return El nombre del día de la semana o un String vacío si el formato es incorrecto.
+ * @param locale El idioma a usar. Por defecto usa el del sistema.
  */
-fun String.toDayOfWeekName(): String {
+fun String.toDayOfWeekName(locale: Locale = Locale.getDefault()): String {
     // Si el string de la fecha está vacío, no hacemos nada.
     if (this.isBlank()) return ""
 
     return try {
-        // Este es el formato que esperamos recibir: "dd/MM/yyyy"
-        val parser = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
-        // Este es el formato que queremos obtener: "EEEE" (nombre completo del día)
-        val formatter = SimpleDateFormat("EEEE", Locale.getDefault())
-
-        val date = parser.parse(this)
-        formatter.format(date!!).replaceFirstChar { it.uppercase() }
+        val date = LocalDate.parse(this, dateFormatter)
+        date.dayOfWeek
+            .getDisplayName(TextStyle.FULL, locale)
+            .replaceFirstChar { it.uppercase() }
     } catch (_: Exception) {
-        // Si hay cualquier error al parsear la fecha, devolvemos un string vacío
-        // para no romper la app.
         ""
     }
 }
 
 /**
- * Devuelve el día de la semana como un número (Calendar.MONDAY, Calendar.SUNDAY, etc.).
+ * Devuelve el día de la semana como un número (Calendar.MONDAY, Calendar.SUNDAY, etc.). <- esto ya no es correcto
  * Es ideal para lógicas que no deben depender del idioma.
  */
 fun String.getDayOfWeekAsInt(): Int {
-    if (this.isBlank()) return -1 // Valor inválido
+    if (this.isBlank()) return -1
 
     return try {
-        val parser = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
-        val date = parser.parse(this)!!
-        val calendar = Calendar.getInstance()
-        calendar.time = date
-        calendar.get(Calendar.DAY_OF_WEEK)
+        val date = LocalDate.parse(this, dateFormatter)
+        date.dayOfWeek.value
     } catch (_: Exception) {
         -1
     }

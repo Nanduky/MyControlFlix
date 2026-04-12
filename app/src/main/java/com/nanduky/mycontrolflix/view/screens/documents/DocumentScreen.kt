@@ -47,16 +47,15 @@ import com.nanduky.mycontrolflix.utils.formatTotalMinutes
 import com.nanduky.mycontrolflix.utils.getDayOfWeekAsInt
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations
 import com.nanduky.mycontrolflix.view.screens.documents.components.DocumentActionsBottomBar
-import java.util.Calendar
 
 /*
  * Autor: Fernando Piñón (nanduky)
  * Archivo: DocumentScreen.kt
  * Fecha de creación: 27/07/2025 a las 7:56
+ * Fecha de revisión 12/04/2026
+ *
  * Archivo que contiene la pantalla de Hoja Mensual
  */
-
-
 
 @Composable
 fun DocumentScreen(
@@ -81,13 +80,13 @@ fun DocumentScreen(
                         // Navegamos a la ruta Home, pasándole la fecha a editar
                         navController.navigate(NavigationDestinations.Home(dateToEdit = fechaAEditar))
                     },
-                    onCancelClick = { documentViewModel.onCancelSelection() }
+                    onCancelClick = { documentViewModel.onCancelSelection() },
                 )
             }
         } else {
             // Si no hay selección, devolvemos un Composable vacío.
             {}
-        }
+        },
     )
 
     // Estado que controla el snackbar
@@ -96,11 +95,12 @@ fun DocumentScreen(
     // Se lanza cuando el showUndoDeleteSnackbar cambia a true
     LaunchedEffect(state.showUndoDeleteSnackbar) {
         if (state.showUndoDeleteSnackbar) {
-            val result = snackbarHostState.showSnackbar(
-                message = state.undoMessage,
-                actionLabel = "Deshacer",
-                duration = SnackbarDuration.Short
-            )
+            val result =
+                snackbarHostState.showSnackbar(
+                    message = state.undoMessage,
+                    actionLabel = "Deshacer",
+                    duration = SnackbarDuration.Short,
+                )
             // Comprobar si se pulsó el botón "Deshacer"
             if (result == SnackbarResult.ActionPerformed) {
                 documentViewModel.onUndoReset()
@@ -112,15 +112,16 @@ fun DocumentScreen(
 
     // Usar un Scaffold tonto para anclar el snackbar
     Scaffold(
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) { contentPadding ->
 
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(contentPadding)
-                .padding(bottom = 20.dp),
-            contentAlignment = Alignment.Center
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(contentPadding)
+                    .padding(bottom = 20.dp),
+            contentAlignment = Alignment.Center,
         ) {
             when {
                 state.isError -> {
@@ -129,7 +130,7 @@ fun DocumentScreen(
                         color = MyTheme.colors.error,
                         fontSize = Dimens.FontSizeXL,
                         textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(horizontal = Dimens.Spacing2XL)
+                        modifier = Modifier.padding(horizontal = Dimens.Spacing2XL),
                     )
                 }
 
@@ -137,10 +138,10 @@ fun DocumentScreen(
                     TablaDeDocumentos(
                         state = state,
                         onZoomChanged = documentViewModel::onZoomChanged,
-                        onRowLongClick = { fecha -> // <-- La lambda ahora devuelve un String
+                        onRowLongClick = { fecha ->
                             documentViewModel.onDiaSeleccionado(fecha)
                         },
-                        fechasSeleccionadas = state.fechasSeleccionadas
+                        fechasSeleccionadas = state.fechasSeleccionadas,
                     )
                 }
 
@@ -152,11 +153,10 @@ fun DocumentScreen(
     }
 }
 
-
 class TablaCanvasState(
     escalaInicial: Float = 1f,
     offsetXInicial: Float = 0f,
-    offsetYInicial: Float = 0f
+    offsetYInicial: Float = 0f,
 ) {
     var escala by mutableFloatStateOf(escalaInicial)
     var offsetX by mutableFloatStateOf(offsetXInicial)
@@ -166,7 +166,10 @@ class TablaCanvasState(
      * Aplica un zoom centrado en puntoFocal manteniendo el foco visual.
      * zoom: factor multiplicativo (ej. 1.1 = +10%, 0.9 = -10%)
      */
-    fun aplicarZoom(zoom: Float, puntoFocal: Offset) {
+    fun aplicarZoom(
+        zoom: Float,
+        puntoFocal: Offset,
+    ) {
         val nuevaEscala = (escala * zoom).coerceIn(0.5f, 3f) // Rango A: 0.5 - 3
         if (nuevaEscala == escala) return
         val cambioEscala = nuevaEscala / escala
@@ -183,10 +186,11 @@ class TablaCanvasState(
     }
 
     companion object {
-        val Saver: Saver<TablaCanvasState, List<Float>> = Saver(
-            save = { listOf(it.escala, it.offsetX, it.offsetY) },
-            restore = { TablaCanvasState(it[0], it[1], it[2]) }
-        )
+        val Saver: Saver<TablaCanvasState, List<Float>> =
+            Saver(
+                save = { listOf(it.escala, it.offsetX, it.offsetY) },
+                restore = { TablaCanvasState(it[0], it[1], it[2]) },
+            )
     }
 }
 
@@ -194,15 +198,14 @@ class TablaCanvasState(
 fun rememberTablaCanvasState(
     escalaInicial: Float = 1f,
     offsetXInicial: Float = 0f,
-    offsetYInicial: Float = 0f
-): TablaCanvasState {
-    return rememberSaveable(saver = TablaCanvasState.Saver) {
+    offsetYInicial: Float = 0f,
+): TablaCanvasState =
+    rememberSaveable(saver = TablaCanvasState.Saver) {
         TablaCanvasState(escalaInicial, offsetXInicial, offsetYInicial)
     }
-}
 
-private fun getCabeceraTextos(context: android.content.Context): List<String> {
-    return listOf(
+private fun getCabeceraTextos(context: android.content.Context): List<String> =
+    listOf(
         context.getString(EnumCabeceraTabla.FECHA.stringResId),
         context.getString(EnumCabeceraTabla.DIA.stringResId),
         context.getString(EnumCabeceraTabla.HORA_INICIO.stringResId),
@@ -219,8 +222,6 @@ private fun getCabeceraTextos(context: android.content.Context): List<String> {
         "",
         context.getString(EnumCabeceraTabla.EXTRAS.stringResId),
     )
-}
-
 
 // Agrupamos todos los colores que necesita la tabla en una sola clase
 private data class TablaColors(
@@ -235,7 +236,6 @@ private data class TablaColors(
     val fondoFilaSeleccionada: Color,
     val textoFilaSeleccionada: Color,
 )
-
 
 @Composable
 fun TablaDeDocumentos(
@@ -256,36 +256,37 @@ fun TablaDeDocumentos(
 
     val horasTramosCompletas = (tramoExtraEnMinutos / 60)
 
-    val importeTramosExtras = when {
-        horasTramosCompletas in 1..15 -> 90.0
-        horasTramosCompletas in 16..30 -> 180.0
-        horasTramosCompletas in 31..45 -> 270.0
-        horasTramosCompletas in 46..60 -> 360.0
-        horasTramosCompletas > 60 -> 450.0
-        else -> 0.0 // Si las horas extra son 0, el importe es 0
-    }
-
+    val importeTramosExtras =
+        when {
+            horasTramosCompletas in 1..15 -> 90.0
+            horasTramosCompletas in 16..30 -> 180.0
+            horasTramosCompletas in 31..45 -> 270.0
+            horasTramosCompletas in 46..60 -> 360.0
+            horasTramosCompletas > 60 -> 450.0
+            else -> 0.0 // Si las horas extra son 0, el importe es 0
+        }
 
     // columnas (dp list) y conversión a px
-    val anchosDp = remember {
-        listOf(
-            70.dp, // Fecha
-            60.dp, // Día
-            50.dp, // inicio
-            50.dp, // Final
-            40.dp, // Total horas
-            8.dp, // space
-            40.dp, // ADR
-            8.dp, // space
-            65.dp, // Desayuno
-            50.dp, // Comida
-            45.dp, // Cena
-            50.dp, // Dormir
-            50.dp, // Total dieta
-            8.dp, // space
-            55.dp // Extra
-        )
-    }
+    val anchosDp =
+        remember {
+            listOf(
+                70.dp, // Fecha
+                60.dp, // Día
+                50.dp, // inicio
+                50.dp, // Final
+                40.dp, // Total horas
+                8.dp, // space
+                40.dp, // ADR
+                8.dp, // space
+                65.dp, // Desayuno
+                50.dp, // Comida
+                45.dp, // Cena
+                50.dp, // Dormir
+                50.dp, // Total dieta
+                8.dp, // space
+                55.dp, // Extra
+            )
+        }
     val anchosPx = remember(anchosDp) { anchosDp.map { with(density) { it.toPx() } } }
     val totalTableWidthPx = remember(anchosPx) { anchosPx.sum() }
     val spacerWidthPx = remember { with(density) { 8.dp.toPx() } }
@@ -295,50 +296,55 @@ fun TablaDeDocumentos(
     val totalsPaddingTopPx = remember { with(density) { 4.dp.toPx() } }
 
     val textPaint =
-        remember { Paint().apply { isAntiAlias = true; textAlign = Paint.Align.CENTER } }
+        remember {
+            Paint().apply {
+                isAntiAlias = true
+                textAlign = Paint.Align.CENTER
+            }
+        }
 
     val cabeceraTextos = getCabeceraTextos(LocalContext.current)
 
     // todos los colores en un contexto composable
-    val tablaColors = TablaColors(
-        textoNormal = MyTheme.colors.onBackground,
-        textoCeroOTransparente = MyTheme.colors.onBackground.copy(alpha = 0.2f),
-        textoCabeceraPrincipal = Color.White,
-        textoCabeceraSecundario = MyTheme.colors.onTertiary,
-        textoFinDeSemana = Color.Red,
-        textoFinDeSemanaNoTrabajado = Color.Red.copy(alpha = 0.3f),
-        fondoPrimario = MyTheme.colors.background,
-        fondoSecundario = MyTheme.colors.secondary,
-        fondoFilaSeleccionada = MyTheme.colors.primary,
-        textoFilaSeleccionada = MyTheme.textOnSelection,
-    )
+    val tablaColors =
+        TablaColors(
+            textoNormal = MyTheme.colors.onBackground,
+            textoCeroOTransparente = MyTheme.colors.onBackground.copy(alpha = 0.2f),
+            textoCabeceraPrincipal = Color.White,
+            textoCabeceraSecundario = MyTheme.colors.onTertiary,
+            textoFinDeSemana = Color.Red,
+            textoFinDeSemanaNoTrabajado = Color.Red.copy(alpha = 0.3f),
+            fondoPrimario = MyTheme.colors.background,
+            fondoSecundario = MyTheme.colors.secondary,
+            fondoFilaSeleccionada = MyTheme.colors.primary,
+            textoFilaSeleccionada = MyTheme.textOnSelection,
+        )
 
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .pointerInput(Unit) {
-                detectTapGestures(
-                    onLongPress = { offsetPulsacion ->
-                        val yEnCanvas =
-                            (offsetPulsacion.y - canvasState.offsetY) / canvasState.escala
-                        val rowIndex = (yEnCanvas / cellHeightPx).toInt() - 1
-                        // Comprobar si es una fila de datos valida
-                        if (rowIndex in state.dias.indices) {
-                            val diaPulsado = state.dias[rowIndex]
-                            onRowLongClick(diaPulsado.fecha)
-                        }
-                    },
-                    onPress = {
-                        detectTransformGestures { centroid, pan, zoom, _ ->
-                            canvasState.aplicarZoom(zoom, centroid)
-                            canvasState.aplicarArrastre(pan)
-                            onZoomChanged(canvasState.escala)
-
-                        }
-                    }
-                )
-
-            }
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .pointerInput(Unit) {
+                    detectTapGestures(
+                        onLongPress = { offsetPulsacion ->
+                            val yEnCanvas =
+                                (offsetPulsacion.y - canvasState.offsetY) / canvasState.escala
+                            val rowIndex = (yEnCanvas / cellHeightPx).toInt() - 1
+                            // Comprobar si es una fila de datos valida
+                            if (rowIndex in state.dias.indices) {
+                                val diaPulsado = state.dias[rowIndex]
+                                onRowLongClick(diaPulsado.fecha)
+                            }
+                        },
+                        onPress = {
+                            detectTransformGestures { centroid, pan, zoom, _ ->
+                                canvasState.aplicarZoom(zoom, centroid)
+                                canvasState.aplicarArrastre(pan)
+                                onZoomChanged(canvasState.escala)
+                            }
+                        },
+                    )
+                },
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             // calculamos límites (en px) para evitar que la tabla "se escape"
@@ -349,7 +355,7 @@ fun TablaDeDocumentos(
                 (state.dias.size + 2 + filaTramos) * cellHeightPx // +1 para cabecera, +1 para totales + filaTramos
             val minOffsetY =
                 (size.height - totalTableHeightPx * canvasState.escala).coerceAtMost(
-                    0f
+                    0f,
                 )
 
             // Forzamos offsets dentro de límites aquí (render time clamp)
@@ -376,28 +382,29 @@ fun TablaDeDocumentos(
                     borderWidthPx = borderWidthPx,
                     colores = tablaColors,
                     totalsPaddingTopPx = totalsPaddingTopPx,
-                    isSeleccionada = false
+                    isSeleccionada = false,
                 )
 
                 // DIBUJAR FILAS DE DATOS
                 state.dias.forEachIndexed { rowIndex, dia ->
-                    val dataTextos = listOf(
-                        dia.fecha, // Fecha
-                        dia.diaSemana, // Día
-                        if (dia.totalMinutos == 0) "00:00" else dia.horaInicio,
-                        if (dia.totalMinutos == 0) "00:00" else dia.horaFinal,
-                        formatTotalMinutes(dia.totalMinutos.toLong()),
-                        "",
-                        if (dia.esAdr) "SI" else "NO",
-                        "",
-                        dia.desayuno.dosDecimales(),
-                        dia.comida.dosDecimales(),
-                        dia.cena.dosDecimales(),
-                        dia.dormir.dosDecimales(),
-                        dia.totalDietas.dosDecimales(),
-                        "",
-                        dia.extras.dosDecimales()
-                    )
+                    val dataTextos =
+                        listOf(
+                            dia.fecha, // Fecha
+                            dia.diaSemana, // Día
+                            if (dia.totalMinutos == 0) "00:00" else dia.horaInicio,
+                            if (dia.totalMinutos == 0) "00:00" else dia.horaFinal,
+                            formatTotalMinutes(dia.totalMinutos.toLong()),
+                            "",
+                            if (dia.esAdr) "SI" else "NO",
+                            "",
+                            dia.desayuno.dosDecimales(),
+                            dia.comida.dosDecimales(),
+                            dia.cena.dosDecimales(),
+                            dia.dormir.dosDecimales(),
+                            dia.totalDietas.dosDecimales(),
+                            "",
+                            dia.extras.dosDecimales(),
+                        )
                     dibujarFila(
                         drawScope = this,
                         textPaint = textPaint,
@@ -412,29 +419,29 @@ fun TablaDeDocumentos(
                         borderWidthPx = borderWidthPx,
                         colores = tablaColors,
                         totalsPaddingTopPx = totalsPaddingTopPx,
-                        isSeleccionada = (dia.fecha in fechasSeleccionadas)
-
+                        isSeleccionada = (dia.fecha in fechasSeleccionadas),
                     )
                 }
 
                 // Valores fila de totales
-                val totalesTextos = listOf(
-                    "TOTALES", // Fecha
-                    "", // Día
-                    "", // Inicio
-                    "", // Final
-                    formatTotalMinutes(state.totales.totalHoras), // Total Horas
-                    "", // space
-                    state.totales.totalDiasAdr.toString(), // Total ADR
-                    "", // space
-                    state.totales.totalDesayuno.dosDecimales(), // Desayuno
-                    state.totales.totalComida.dosDecimales(),   // Comida
-                    state.totales.totalCena.dosDecimales(),     // Cena
-                    state.totales.totalDormir.dosDecimales(),   // Dormir
-                    state.totales.totalDietas.dosDecimales(),   // Total Dieta
-                    "", // space
-                    state.totales.totalExtras.dosDecimales()    // Extras
-                )
+                val totalesTextos =
+                    listOf(
+                        "TOTALES", // Fecha
+                        "", // Día
+                        "", // Inicio
+                        "", // Final
+                        formatTotalMinutes(state.totales.totalHoras), // Total Horas
+                        "", // space
+                        state.totales.totalDiasAdr.toString(), // Total ADR
+                        "", // space
+                        state.totales.totalDesayuno.dosDecimales(), // Desayuno
+                        state.totales.totalComida.dosDecimales(), // Comida
+                        state.totales.totalCena.dosDecimales(), // Cena
+                        state.totales.totalDormir.dosDecimales(), // Dormir
+                        state.totales.totalDietas.dosDecimales(), // Total Dieta
+                        "", // space
+                        state.totales.totalExtras.dosDecimales(), // Extras
+                    )
                 // Dibujar fila de totales
                 dibujarFila(
                     drawScope = this,
@@ -450,30 +457,30 @@ fun TablaDeDocumentos(
                     borderWidthPx = borderWidthPx,
                     colores = tablaColors,
                     totalsPaddingTopPx = totalsPaddingTopPx,
-                    isSeleccionada = false
+                    isSeleccionada = false,
                 )
-
 
                 // Dibujar fila tramos extras si se pasan de las 160 horas mensuales
                 if (mostrarFilaTramos) {
                     // Valores fila de tramos extra
-                    val filaTramosTexto = listOf(
-                        "", // Fecha
-                        "", // Día
-                        "", // Inicio
-                        "", // 3: Final
-                        formatTotalMinutes(tramoExtraEnMinutos), // Total Horas
-                        "", // space
-                        "", // Total ADR
-                        "", // space
-                        "", // Desayuno
-                        "", // Comida
-                        "", // Cena
-                        "", // Dormir
-                        "", // Total Dieta
-                        "", // space
-                        importeTramosExtras.dosDecimales() // Extras
-                    )
+                    val filaTramosTexto =
+                        listOf(
+                            "", // Fecha
+                            "", // Día
+                            "", // Inicio
+                            "", // 3: Final
+                            formatTotalMinutes(tramoExtraEnMinutos), // Total Horas
+                            "", // space
+                            "", // Total ADR
+                            "", // space
+                            "", // Desayuno
+                            "", // Comida
+                            "", // Cena
+                            "", // Dormir
+                            "", // Total Dieta
+                            "", // space
+                            importeTramosExtras.dosDecimales(), // Extras
+                        )
 
                     dibujarFila(
                         drawScope = this,
@@ -489,7 +496,7 @@ fun TablaDeDocumentos(
                         borderWidthPx = borderWidthPx,
                         colores = tablaColors,
                         totalsPaddingTopPx = totalsPaddingTopPx,
-                        isSeleccionada = false
+                        isSeleccionada = false,
                     )
                 }
             }
@@ -518,7 +525,9 @@ private fun DrawScope.dibujarCelda(
         color = Color.DarkGray,
         topLeft = Offset(x, y),
         size = Size(ancho, alto),
-        style = androidx.compose.ui.graphics.drawscope.Stroke(width = borderWidthPx)
+        style =
+            androidx.compose.ui.graphics.drawscope
+                .Stroke(width = borderWidthPx),
     )
 
     // Dibuja texto
@@ -528,16 +537,19 @@ private fun DrawScope.dibujarCelda(
         textPaint.color = textColor.toArgb()
         textPaint.textAlign = textAlign
 
-        val textX = when (textAlign) {
-            Paint.Align.CENTER -> x + ancho / 2
-            Paint.Align.LEFT -> x + 12.dp.toPx() // Padding izquierdo
-            Paint.Align.RIGHT -> x + ancho - 8.dp.toPx() // Padding derecho
-        }
+        val textX =
+            when (textAlign) {
+                Paint.Align.CENTER -> x + ancho / 2
+
+                // Padding izquierdo
+                Paint.Align.LEFT -> x + 12.dp.toPx()
+
+                Paint.Align.RIGHT -> x + ancho - 8.dp.toPx() // Padding derecho
+            }
         val textY = y + alto / 2 + textPaint.textSize / 3
         canvas.nativeCanvas.drawText(texto, textX, textY, textPaint)
     }
 }
-
 
 /** Función para dibujar una fila de la tabla */
 private fun dibujarFila(
@@ -566,10 +578,11 @@ private fun dibujarFila(
     }
 
     val esFinDeSemana =
-        !isHeader && !isTotalsRow && (dia?.fecha?.getDayOfWeekAsInt() == Calendar.SATURDAY ||
-                dia?.fecha?.getDayOfWeekAsInt() == Calendar.SUNDAY)
+        !isHeader && !isTotalsRow && (
+            dia?.fecha?.getDayOfWeekAsInt() == 6 ||
+                dia?.fecha?.getDayOfWeekAsInt() == 7
+        ) // 6 = Sábado, 7 = Domingo
     val esDiaDeRelleno = !isHeader && !isTotalsRow && dia?.totalMinutos == 0
-
 
     var currentX = 0f
 
@@ -584,15 +597,17 @@ private fun dibujarFila(
         val anchoPrimeraCelda = anchosPx[3]
         drawScope.dibujarCelda(
             texto = "TOTALES",
-            x = currentX, y = yPos,
-            ancho = anchoPrimeraCelda, alto = cellHeightPx,
+            x = currentX,
+            y = yPos,
+            ancho = anchoPrimeraCelda,
+            alto = cellHeightPx,
             backgroundColor = colores.fondoPrimario,
             textColor = colores.textoNormal,
             isBold = true,
             textAlign = Paint.Align.CENTER,
             textPaint = textPaint,
             borderWidthPx = borderWidthPx,
-            baseFontSizePx = baseFontSizePx
+            baseFontSizePx = baseFontSizePx,
         )
         currentX += anchoPrimeraCelda
 
@@ -606,19 +621,20 @@ private fun dibujarFila(
             val texto = textosDeFila.getOrNull(colIndex) ?: ""
             drawScope.dibujarCelda(
                 texto = texto,
-                x = currentX, y = yPos,
-                ancho = ancho, alto = cellHeightPx,
+                x = currentX,
+                y = yPos,
+                ancho = ancho,
+                alto = cellHeightPx,
                 backgroundColor = colores.fondoSecundario,
                 textColor = colores.textoNormal,
                 isBold = true,
                 textAlign = Paint.Align.CENTER,
                 textPaint = textPaint,
                 borderWidthPx = borderWidthPx,
-                baseFontSizePx = baseFontSizePx
+                baseFontSizePx = baseFontSizePx,
             )
             currentX += ancho
         }
-
     } else if (isFilaTramo) {
         // Hueco inicial
         val huecoInicial = anchosPx.subList(0, 4).sum()
@@ -636,7 +652,7 @@ private fun dibujarFila(
             textAlign = Paint.Align.CENTER,
             textPaint = textPaint,
             borderWidthPx = borderWidthPx,
-            baseFontSizePx = baseFontSizePx
+            baseFontSizePx = baseFontSizePx,
         )
         currentX += anchosPx[4]
 
@@ -656,9 +672,8 @@ private fun dibujarFila(
             textAlign = Paint.Align.CENTER,
             textPaint = textPaint,
             borderWidthPx = borderWidthPx,
-            baseFontSizePx = baseFontSizePx
+            baseFontSizePx = baseFontSizePx,
         )
-
     } else {
         var colIndex = 0
         while (colIndex < anchosPx.size) {
@@ -678,18 +693,20 @@ private fun dibujarFila(
                 textColor = colores.textoCabeceraPrincipal
                 isBold = true
             } else {
-                backgroundColor = when {
-                    isSeleccionada -> colores.fondoFilaSeleccionada
-                    colIndex == 0 -> colores.fondoPrimario
-                    else -> colores.fondoSecundario
-                }
-                textColor = when {
-                    isSeleccionada -> colores.textoFilaSeleccionada
-                    esFinDeSemana && !esDiaDeRelleno -> colores.textoFinDeSemana
-                    esDiaDeRelleno && esFinDeSemana -> colores.textoFinDeSemanaNoTrabajado
-                    esDiaDeRelleno -> colores.textoCeroOTransparente
-                    else -> colores.textoNormal
-                }
+                backgroundColor =
+                    when {
+                        isSeleccionada -> colores.fondoFilaSeleccionada
+                        colIndex == 0 -> colores.fondoPrimario
+                        else -> colores.fondoSecundario
+                    }
+                textColor =
+                    when {
+                        isSeleccionada -> colores.textoFilaSeleccionada
+                        esFinDeSemana && !esDiaDeRelleno -> colores.textoFinDeSemana
+                        esDiaDeRelleno && esFinDeSemana -> colores.textoFinDeSemanaNoTrabajado
+                        esDiaDeRelleno -> colores.textoCeroOTransparente
+                        else -> colores.textoNormal
+                    }
                 isBold = isSeleccionada
             }
 
@@ -697,21 +714,22 @@ private fun dibujarFila(
             val esCeldaInicioDeFindeSinTrabajo =
                 !isHeader && colIndex == 2 && esDiaDeRelleno && esFinDeSemana
 
-
             if (esCeldaInicioDeFindeSinTrabajo) {
                 // Unimos celdas "Inicio" y "Final"
                 val anchoFinde = anchosPx[colIndex] + anchosPx[colIndex + 1]
                 drawScope.dibujarCelda(
                     texto = "Fin de semana",
-                    x = currentX, y = yPos,
-                    ancho = anchoFinde, alto = cellHeightPx,
+                    x = currentX,
+                    y = yPos,
+                    ancho = anchoFinde,
+                    alto = cellHeightPx,
                     backgroundColor = backgroundColor,
                     textColor = textColor,
                     isBold = false,
                     textAlign = Paint.Align.LEFT,
                     textPaint = textPaint,
                     borderWidthPx = borderWidthPx,
-                    baseFontSizePx = baseFontSizePx
+                    baseFontSizePx = baseFontSizePx,
                 )
                 // Saltar las dos celdas unidas de finde
                 currentX += anchoFinde
@@ -720,15 +738,17 @@ private fun dibujarFila(
                 val texto = textosDeFila.getOrNull(colIndex) ?: ""
                 drawScope.dibujarCelda(
                     texto = texto,
-                    x = currentX, y = yPos,
-                    ancho = ancho, alto = cellHeightPx,
+                    x = currentX,
+                    y = yPos,
+                    ancho = ancho,
+                    alto = cellHeightPx,
                     backgroundColor = backgroundColor,
                     textColor = textColor,
                     isBold = isBold,
                     textAlign = Paint.Align.CENTER,
                     textPaint = textPaint,
                     borderWidthPx = borderWidthPx,
-                    baseFontSizePx = baseFontSizePx
+                    baseFontSizePx = baseFontSizePx,
                 )
                 // Avanzamos a la siguiente celda
                 currentX += ancho
@@ -737,6 +757,3 @@ private fun dibujarFila(
         }
     }
 }
-
-
-

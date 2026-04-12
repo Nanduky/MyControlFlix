@@ -6,6 +6,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.ui.model.MenuItemSettings
 import org.junit.Rule
 import org.junit.Test
@@ -23,24 +24,37 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class MyAppMenuAjustesTest {
-
     @get:Rule
     val composeTestRule = createComposeRule()
 
     @Test
     fun myAppMenuAjustes_Expanded_Snapshot() {
         // Preparamos una lista de opciones de menú de prueba
-        val testMenuList = listOf(
-            MenuItemSettings(text = "Ajustes", icon = Icons.Default.Settings, onClick = {}),
-            MenuItemSettings(text = "Ayuda", icon = Icons.AutoMirrored.Filled.HelpOutline, onClick = {})
-        )
+        val testMenuList =
+            listOf(
+                MenuItemSettings(
+                    textRes = R.string.appbar_item_settings,
+                    icon = Icons.Default.Settings,
+                    onClick = {},
+                ),
+                MenuItemSettings(
+                    textRes = R.string.enum_dieta_detalle_breakfast,
+                    icon = Icons.AutoMirrored.Filled.HelpOutline,
+                    onClick = {},
+                ),
+                MenuItemSettings(
+                    textRes = R.string.dataset_drawer_menu_document,
+                    icon = Icons.AutoMirrored.Filled.HelpOutline,
+                    onClick = {},
+                ),
+            )
 
         composeTestRule.setContent {
             // Renderizamos el componente forzando su estado expandido
             MyAppMenuAjustes(
                 expandedSettings = true,
                 onDismiss = {},
-                menuList = testMenuList
+                menuList = testMenuList,
             )
         }
 
@@ -48,5 +62,3 @@ class MyAppMenuAjustesTest {
         composeTestRule.onRoot().captureRoboImage()
     }
 }
-
-

@@ -1,7 +1,6 @@
 package com.nanduky.mycontrolflix.view.screens.home
 
 import android.app.Application
-import android.icu.util.Calendar
 import androidx.compose.material3.SnackbarDuration
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -35,6 +34,8 @@ import javax.inject.Inject
  * Autor: Fernando Piñón (nanduky)
  * Archivo: HomeViewModel.kt
  * Fecha de creación: 06/09/2025 a las 1:37
+ * Fecha de revisión 12/04/2026
+ *
  * ViewModel para la pantalla Home
  *
  */
@@ -699,7 +700,7 @@ class HomeViewModel
             if (yearFromDate != null) return yearFromDate // Devolvemos el año de la fecha
 
             // Si esto falla, devolvemos el año actual
-            return Calendar.getInstance().get(Calendar.YEAR)
+            return LocalDate.now().year
         }
     }
 
