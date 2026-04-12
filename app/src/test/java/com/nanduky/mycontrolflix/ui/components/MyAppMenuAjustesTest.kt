@@ -59,6 +59,6 @@ class MyAppMenuAjustesTest {
         }
 
         // Capturamos la imagen del menú desplegado
-        composeTestRule.onRoot().captureRoboImage("src/test/snapshots/Menu_Ajustes_Expandido.png")
+        composeTestRule.onRoot().captureRoboImage("src/test/snapshots/images/Menu_Ajustes_Expandido.png")
     }
 }
