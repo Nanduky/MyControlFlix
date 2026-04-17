@@ -137,6 +137,8 @@
    // NavigationWrapper.kt
     <string name="edit_name">Editando día</string>
     <string name="edit_cancel">Cancelar Edición</string>
+    <string name="back">Volver</string>
+    <string name="selected_diet">Seleccionar Dieta</string>
 
 </resources>
 

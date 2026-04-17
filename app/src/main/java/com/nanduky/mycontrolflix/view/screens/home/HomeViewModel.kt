@@ -34,7 +34,7 @@ import javax.inject.Inject
  * Autor: Fernando Piñón (nanduky)
  * Archivo: HomeViewModel.kt
  * Fecha de creación: 06/09/2025 a las 1:37
- * Fecha de revisión 12/04/2026
+ * Fecha de revisión 17/04/2026
  *
  * ViewModel para la pantalla Home
  *
@@ -701,6 +701,48 @@ class HomeViewModel
 
             // Si esto falla, devolvemos el año actual
             return LocalDate.now().year
+        }
+
+        /**
+         * Genera la lista de nombres de dietas permitidas según el tipo y el estado ADR.
+         */
+        fun getDietsNamesForSelection(dietType: EnumDietaDetalle): List<String> {
+            val esAdrActivado = (uiState.value.selectedADR == EnumADRStatus.SI)
+            val deleteDietText = application.getString(R.string.selected_diets_viewmodel_delete_diet)
+
+            val dietasOrdenadas =
+                listOf(
+                    EnumDietaGeneral.PLAZA,
+                    EnumDietaGeneral.NACIONAL,
+                    EnumDietaGeneral.ADR,
+                    EnumDietaGeneral.TIR,
+                    EnumDietaGeneral.ITALIANA,
+                    EnumDietaGeneral.ALEMANA,
+                )
+
+            return dietasOrdenadas.mapNotNull { dieta ->
+                when (dieta) {
+                    EnumDietaGeneral.PLAZA -> {
+                        // Plaza solo se muestra en Comida
+                        if (dietType == EnumDietaDetalle.COMIDA) dieta.name else null
+                    }
+
+                    EnumDietaGeneral.ADR -> {
+                        // ADR solo si el interruptor ADR está en SI
+                        if (esAdrActivado) dieta.name else null
+                    }
+
+                    EnumDietaGeneral.NACIONAL -> {
+                        // Nacional solo si el interruptor ADR está en NO
+                        if (!esAdrActivado) dieta.name else null
+                    }
+
+                    else -> {
+                        // El resto siempre se muestran
+                        dieta.name
+                    }
+                }
+            } + deleteDietText // Añadimos la opción de borrar al final
         }
     }
 

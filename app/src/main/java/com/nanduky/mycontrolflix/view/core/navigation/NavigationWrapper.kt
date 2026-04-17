@@ -1,13 +1,11 @@
 package com.nanduky.mycontrolflix.view.core.navigation
 
-
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHostState
@@ -28,8 +26,8 @@ import androidx.navigation.toRoute
 import com.nanduky.mycontrolflix.MainActivity
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
-import com.nanduky.mycontrolflix.domain.model.EnumDietaGeneral
 import com.nanduky.mycontrolflix.ui.components.MyAppIconHome
+import com.nanduky.mycontrolflix.ui.components.icons.MyAppBackNavIcons
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.Diets
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.DrawerArchive
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.DrawerDietsAnios
@@ -45,7 +43,6 @@ import com.nanduky.mycontrolflix.view.screens.diets.DietsScreen
 import com.nanduky.mycontrolflix.view.screens.diets.SelectedDietScreen
 import com.nanduky.mycontrolflix.view.screens.documents.DocumentScreen
 import com.nanduky.mycontrolflix.view.screens.documents.DocumentViewModel
-import com.nanduky.mycontrolflix.view.screens.home.EnumADRStatus
 import com.nanduky.mycontrolflix.view.screens.home.HomeAction
 import com.nanduky.mycontrolflix.view.screens.home.HomeScreen
 import com.nanduky.mycontrolflix.view.screens.home.HomeViewEvent
@@ -54,14 +51,13 @@ import com.nanduky.mycontrolflix.view.screens.home.OthersActivityScreen
 import com.nanduky.mycontrolflix.view.screens.settings.MySettingScreen
 import kotlinx.coroutines.flow.collectLatest
 
-
-/*
+/**
  * Autor: Fernando Piñón (nanduky)
  * Archivo: NavigationWrapper.kt
  * Fecha de creación: 26/07/2025 a las 9:37
+ * Fecha de revisión 17/04/2026
  *
-  */
-/**
+ *
  * Composable principal que define el grafo de navegación de la aplicación.
  *
  * Este `NavHost` contiene todas las rutas y las asocia con sus respectivas pantallas (Composables).
@@ -78,10 +74,8 @@ fun NavigationWrapper(
     onActionsChange: (@Composable RowScope.() -> Unit) -> Unit,
     onBottomBarChange: (@Composable () -> Unit) -> Unit,
 ) {
-
     // Crea el NavHost que contendrá todas las vistas. Al abrir la app se mostrará la pantalla Home
     NavHost(navController = navController, startDestination = Home()) {
-
         composable<Home> { navBackStackEntry ->
 
             // Obtener el ViewModel y su estado
@@ -103,11 +97,12 @@ fun NavigationWrapper(
                         Icon(
                             imageVector = Icons.Default.Close,
                             contentDescription = cancelDescription,
-                            modifier = Modifier
-                                .padding(end = 25.dp)
-                                .clickable {
-                                    homeViewModel.handleAction(HomeAction.OnCancelEdit)
-                                }
+                            modifier =
+                                Modifier
+                                    .padding(end = 25.dp)
+                                    .clickable {
+                                        homeViewModel.handleAction(HomeAction.OnCancelEdit)
+                                    },
                         )
                     }
                     // En el modo edición no hay acciones
@@ -157,31 +152,32 @@ fun NavigationWrapper(
             // Oculta la barra inferior
             onBottomBarChange { }
 
-
             // Obtener el contexto y el texto de "BORRAR DIETA"
             val context = LocalContext.current
             // Estado del Snackbar.
             val snackBarHostState = remember { SnackbarHostState() }
             val listState = rememberLazyListState() // Mueve estos estados aquí
 
-            val deleteDietText =
-                remember { context.getString(R.string.selected_diets_viewmodel_delete_diet) }
-
-
             // Recoge los eventos del ViewModel y los procesa
             LaunchedEffect(key1 = homeViewModel) {
-                homeViewModel.eventFlow.collectLatest { event -> // ¿este que hago?
+                homeViewModel.eventFlow.collectLatest { event ->
                     when (event) {
                         is HomeViewEvent.ShowSnackbar -> {
                             snackBarHostState.currentSnackbarData?.dismiss()
                             snackBarHostState.showSnackbar(
                                 message = event.message,
-                                duration = event.duration
+                                duration = event.duration,
                             )
                         }
 
-                        is HomeViewEvent.ExitApp -> (context as? MainActivity)?.finishAffinity()
-                        is HomeViewEvent.ScrollToTop -> listState.animateScrollToItem(0)
+                        is HomeViewEvent.ExitApp -> {
+                            (context as? MainActivity)?.finishAffinity()
+                        }
+
+                        is HomeViewEvent.ScrollToTop -> {
+                            listState.animateScrollToItem(0)
+                        }
+
                         is HomeViewEvent.ShowToast -> {
                             Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                         }
@@ -197,71 +193,26 @@ fun NavigationWrapper(
                 }
             }
 
-
             HomeScreen(
                 uiState = uiState,
                 snackBarHostState = snackBarHostState,
                 listState = listState,
                 onAction = homeViewModel::handleAction,
                 navigateToOtherActivity = navController::navigateToOtherActivity,
-                navigateToSelectedDiet = { enumDietaDetalle, adrValue ->
-                    val esAdrActivado = (adrValue == EnumADRStatus.SI.name)
-
-                    // Crear la lista de las dietas con el orden específico
-                    val dietasOrdenadas = listOf(
-                        EnumDietaGeneral.PLAZA,
-                        EnumDietaGeneral.NACIONAL,
-                        EnumDietaGeneral.ADR,
-                        EnumDietaGeneral.TIR,
-                        EnumDietaGeneral.ITALIANA,
-                        EnumDietaGeneral.ALEMANA,
-                    )
-
-                    // Preparamos la lista de nombres SIMPLES que se mostrarán.
-                    val dietNamesToShow = mutableListOf<String>()
-
-                    dietasOrdenadas.forEach { enumDietaGeneral ->
-                        val dietName = enumDietaGeneral.name
-
-                        when (enumDietaGeneral) {
-                            EnumDietaGeneral.PLAZA -> {
-                                if (enumDietaDetalle == EnumDietaDetalle.COMIDA) {
-                                    dietNamesToShow.add(dietName)
-                                }
-                            }
-
-                            EnumDietaGeneral.ADR -> {
-                                if (esAdrActivado) {
-                                    dietNamesToShow.add(dietName)
-                                }
-                            }
-
-                            EnumDietaGeneral.NACIONAL -> {
-                                if (!esAdrActivado) {
-                                    dietNamesToShow.add(dietName)
-                                }
-                            }
-                            // El resto (TIR, ITALIANA...) se añaden siempre
-                            else -> {
-                                dietNamesToShow.add(dietName)
-                            }
-                        }
-                    }
-
-                    // Añadir la opción de borrar la dieta
-                    dietNamesToShow.add(deleteDietText)
+                navigateToSelectedDiet = { enumDietaDetalle, _ ->
+                    // Pedir al ViewModel la lista ya filtrada
+                    val dietNamesToShow = homeViewModel.getDietsNamesForSelection(enumDietaDetalle)
 
                     // Navegamos a la pantalla de selección.
                     navController.navigate(
                         SelectedDiets(
                             dietType = enumDietaDetalle,
-                            dietNames = dietNamesToShow
-                        )
+                            dietNames = dietNamesToShow,
+                        ),
                     )
-                }
+                },
             )
         }
-
 
         /**
          * Ruta para la pantalla de "Otras Actividades".
@@ -270,22 +221,14 @@ fun NavigationWrapper(
             // Configuración para Otras Actividades
             LaunchedEffect(Unit) {
                 onTitleChange("Otras Actividades")
-                onNavIconChange {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Volver",
-                        modifier = Modifier
-                            .padding(end = 25.dp)
-                            .clickable { navController.popBackStack() }
-                    )
-                }
+                onNavIconChange { MyAppBackNavIcons(onClick = navController::popBackStack) }
 
                 onActionsChange { }
             }
 
             OthersActivityScreen(
                 navController = navController,
-                onBottomBarChange = onBottomBarChange
+                onBottomBarChange = onBottomBarChange,
             )
         }
 
@@ -293,13 +236,12 @@ fun NavigationWrapper(
          * Ruta para la pantalla de documentos (ej. Hoja Mensual).
          */
         composable<DrawerDocument> { navBackStackEntry ->
-            //Obtener el viewModel
+            // Obtener el viewModel
             val documentViewModel: DocumentViewModel = hiltViewModel()
             // Recogemos el resultado que nos manda la pantalla Home.
             val editSuccess by navBackStackEntry.savedStateHandle
                 .getStateFlow("edit_success", false) // Valor inicial 'false'
                 .collectAsStateWithLifecycle()
-
 
             LaunchedEffect(editSuccess) {
                 if (editSuccess) {
@@ -314,21 +256,13 @@ fun NavigationWrapper(
             // Configuración para Documentos
             LaunchedEffect(Unit) {
                 onTitleChange("Mes actual")
-                onNavIconChange {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Volver",
-                        modifier = Modifier
-                            .padding(end = 25.dp)
-                            .clickable { navController.popBackStack() }
-                    )
-                }
+                onNavIconChange { MyAppBackNavIcons(onClick = navController::popBackStack) }
                 onActionsChange { MyAppIconHome(onClick = navController::navigateToHome) }
             }
             DocumentScreen(
                 documentViewModel = documentViewModel,
                 navController = navController,
-                onBottomBarChange = onBottomBarChange
+                onBottomBarChange = onBottomBarChange,
             )
         }
 
@@ -339,15 +273,7 @@ fun NavigationWrapper(
             // Configuración para Archivos
             LaunchedEffect(Unit) {
                 onTitleChange("Archivo")
-                onNavIconChange {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Volver",
-                        modifier = Modifier
-                            .padding(end = 25.dp)
-                            .clickable { navController.popBackStack() }
-                    )
-                }
+                onNavIconChange { MyAppBackNavIcons(onClick = navController::popBackStack) }
                 onActionsChange { MyAppIconHome(onClick = navController::navigateToHome) }
             }
             ArchiveScreen(navController = navController, onBottomBarChange = onBottomBarChange)
@@ -360,15 +286,7 @@ fun NavigationWrapper(
             // Configuración para Ajustes
             LaunchedEffect(Unit) {
                 onTitleChange("Ajustes")
-                onNavIconChange {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Volver",
-                        modifier = Modifier
-                            .padding(end = 25.dp)
-                            .clickable { navController.popBackStack() }
-                    )
-                }
+                onNavIconChange { MyAppBackNavIcons(onClick = navController::popBackStack) }
                 onActionsChange { MyAppIconHome(onClick = navController::navigateToHome) }
             }
             MySettingScreen(navController = navController, onBottomBarChange = onBottomBarChange)
@@ -381,15 +299,7 @@ fun NavigationWrapper(
             // Configuración para Dietas por Año
             LaunchedEffect(Unit) {
                 onTitleChange("Dietas por Año")
-                onNavIconChange {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Volver",
-                        modifier = Modifier
-                            .padding(end = 25.dp)
-                            .clickable { navController.popBackStack() }
-                    )
-                }
+                onNavIconChange { MyAppBackNavIcons(onClick = navController::popBackStack) }
                 onActionsChange { MyAppIconHome(onClick = navController::navigateToHome) }
             }
             // Se utiliza un ViewModelFactory para poder instanciar el ViewModel sin parámetros.
@@ -401,7 +311,7 @@ fun NavigationWrapper(
                 onClickAnio = { anio ->
                     // Navega a la pantalla que muestra las dietas para el año seleccionado.
                     navController.navigate(Diets(anio))
-                }
+                },
             )
         }
 
@@ -414,15 +324,7 @@ fun NavigationWrapper(
             // Configuración para Dietas de un año
             LaunchedEffect(anio) {
                 onTitleChange("Dietas $anio")
-                onNavIconChange {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Volver",
-                        modifier = Modifier
-                            .padding(end = 25.dp)
-                            .clickable { navController.popBackStack() }
-                    )
-                }
+                onNavIconChange { MyAppBackNavIcons(onClick = navController::popBackStack) }
                 onActionsChange { } // Sin acciones
             }
             DietsScreen(navController = navController, onBottomBarChange = onBottomBarChange)
@@ -433,7 +335,12 @@ fun NavigationWrapper(
          */
         composable<SelectedDiets> { navBackStackEntry ->
             val ruta = navBackStackEntry.toRoute<SelectedDiets>()
-            //¿aquí no es necesario el LaunchedEffect?
+            val title = stringResource(R.string.selected_diet)
+            LaunchedEffect(Unit) {
+                onTitleChange(title)
+                onNavIconChange { MyAppBackNavIcons(onClick = navController::popBackStack) }
+                onActionsChange { }
+            }
             SelectedDietScreen(
                 navController = navController,
                 dietType = ruta.dietType,
@@ -442,6 +349,3 @@ fun NavigationWrapper(
         }
     }
 }
-
-
-
