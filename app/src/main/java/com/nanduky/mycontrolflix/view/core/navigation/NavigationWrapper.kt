@@ -84,8 +84,8 @@ fun NavigationWrapper(
 
             // Obtener los strings del titulo de la topAppBar
             val appNameTitleNormal = stringResource(R.string.app_name)
-            val appNameTitleEditing = stringResource(R.string.edit_name)
-            val cancelDescription = stringResource(R.string.edit_cancel)
+            val appNameTitleEditing = stringResource(R.string.nav_wrapper_title_edit_day)
+            val cancelDescription = stringResource(R.string.nav_wrapper_edit_cancel)
 
             // Se ejecuta al entrar el la pantalla Home
             LaunchedEffect(navBackStackEntry, uiState.isEditing) {
@@ -219,8 +219,9 @@ fun NavigationWrapper(
          */
         composable<OtherActivity> {
             // Configuración para Otras Actividades
+            val title: String = stringResource(R.string.nav_wrapper_title_other_activities)
             LaunchedEffect(Unit) {
-                onTitleChange("Otras Actividades")
+                onTitleChange(title)
                 onNavIconChange { MyAppBackNavIcons(onClick = navController::popBackStack) }
 
                 onActionsChange { }
@@ -254,8 +255,9 @@ fun NavigationWrapper(
             }
 
             // Configuración para Documentos
+            val title: String = stringResource(R.string.nav_wrapper_title_current_month)
             LaunchedEffect(Unit) {
-                onTitleChange("Mes actual")
+                onTitleChange(title)
                 onNavIconChange { MyAppBackNavIcons(onClick = navController::popBackStack) }
                 onActionsChange { MyAppIconHome(onClick = navController::navigateToHome) }
             }
@@ -270,9 +272,10 @@ fun NavigationWrapper(
          * Ruta para la pantalla de archivo.
          */
         composable<DrawerArchive> {
+            val title: String = stringResource(R.string.nav_wrapper_title_archive)
             // Configuración para Archivos
             LaunchedEffect(Unit) {
-                onTitleChange("Archivo")
+                onTitleChange(title)
                 onNavIconChange { MyAppBackNavIcons(onClick = navController::popBackStack) }
                 onActionsChange { MyAppIconHome(onClick = navController::navigateToHome) }
             }
@@ -284,8 +287,9 @@ fun NavigationWrapper(
          */
         composable<SettingsObj> {
             // Configuración para Ajustes
+            val title: String = stringResource(R.string.nav_wrapper_title_settings)
             LaunchedEffect(Unit) {
-                onTitleChange("Ajustes")
+                onTitleChange(title)
                 onNavIconChange { MyAppBackNavIcons(onClick = navController::popBackStack) }
                 onActionsChange { MyAppIconHome(onClick = navController::navigateToHome) }
             }
@@ -297,8 +301,9 @@ fun NavigationWrapper(
          */
         composable<DrawerDietsAnios> {
             // Configuración para Dietas por Año
+            val title: String = stringResource(R.string.nav_wrapper_title_diets_per_years)
             LaunchedEffect(Unit) {
-                onTitleChange("Dietas por Año")
+                onTitleChange(title)
                 onNavIconChange { MyAppBackNavIcons(onClick = navController::popBackStack) }
                 onActionsChange { MyAppIconHome(onClick = navController::navigateToHome) }
             }
@@ -321,9 +326,10 @@ fun NavigationWrapper(
          */
         composable<Diets> { navBackStackEntry ->
             val anio = navBackStackEntry.toRoute<Diets>().anio
+            val title = stringResource(R.string.nav_wrapper_title_diets, anio)
             // Configuración para Dietas de un año
             LaunchedEffect(anio) {
-                onTitleChange("Dietas $anio")
+                onTitleChange(title)
                 onNavIconChange { MyAppBackNavIcons(onClick = navController::popBackStack) }
                 onActionsChange { } // Sin acciones
             }
@@ -335,7 +341,7 @@ fun NavigationWrapper(
          */
         composable<SelectedDiets> { navBackStackEntry ->
             val ruta = navBackStackEntry.toRoute<SelectedDiets>()
-            val title = stringResource(R.string.selected_diet)
+            val title = stringResource(R.string.nav_wrapper_title_selected_diet)
             LaunchedEffect(Unit) {
                 onTitleChange(title)
                 onNavIconChange { MyAppBackNavIcons(onClick = navController::popBackStack) }

@@ -23,7 +23,7 @@ import com.nanduky.mycontrolflix.R
 fun MyAppBackNavIcons(onClick: () -> Unit) {
     Icon(
         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-        contentDescription = stringResource(R.string.back),
+        contentDescription = stringResource(R.string.nav_wrapper_back),
         modifier =
             Modifier
                 .padding(end = 25.dp)

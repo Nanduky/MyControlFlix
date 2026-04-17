@@ -135,10 +135,16 @@
     <string name="go_home_icon_description">Ir a inicio</string>
 
    // NavigationWrapper.kt
-    <string name="edit_name">Editando día</string>
-    <string name="edit_cancel">Cancelar Edición</string>
-    <string name="back">Volver</string>
-    <string name="selected_diet">Seleccionar Dieta</string>
+    <string name="nav_wrapper_title_edit_day">Editando día</string>
+    <string name="nav_wrapper_edit_cancel">Cancelar Edición</string>
+    <string name="nav_wrapper_back">Volver</string>
+    <string name="nav_wrapper_title_selected_diet">Seleccionar Dieta</string>
+    <string name="nav_wrapper_title_other_activities">Otras actividades</string>
+    <string name="nav_wrapper_title_current_month">Mes actual</string>
+    <string name="nav_wrapper_title_archive">Archivo</string>
+    <string name="nav_wrapper_title_settings">Ajustes</string>
+    <string name="nav_wrapper_title_diets_per_years">Dietas por año</string>
+    <string name="nav_wrapper_title_diets">Dietas %1$d</string>
 
 </resources>
 
