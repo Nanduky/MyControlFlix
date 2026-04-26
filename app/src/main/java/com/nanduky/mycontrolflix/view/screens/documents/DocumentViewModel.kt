@@ -19,7 +19,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -128,24 +127,11 @@ class DocumentViewModel
                     }
                 }
 
-            // Recalcular los totales con la nueva lista reseteada
-            val nuevosTotales =
-                TotalsState(
-                    totalHoras = diasActualizados.sumOf { it.totalMinutos.toLong() },
-                    totalDiasAdr = diasActualizados.count { it.esAdr },
-                    totalDesayuno = diasActualizados.sumOf { it.desayuno },
-                    totalComida = diasActualizados.sumOf { it.comida },
-                    totalCena = diasActualizados.sumOf { it.cena },
-                    totalDormir = diasActualizados.sumOf { it.dormir },
-                    totalDietas = diasActualizados.sumOf { it.totalDietas },
-                    totalExtras = diasActualizados.sumOf { it.extras },
-                )
-
             // Actualizar el estado de la UI
             _uiState.update {
                 it.copy(
                     dias = diasActualizados,
-                    totales = nuevosTotales,
+                    totales = calculateTotals(diasActualizados),
                     fechasSeleccionadas = emptyList(),
                     showUndoDeleteSnackbar = true,
                     undoMessage = "Se han borrado ${diasResetsTemporalmente.size} días.",
@@ -175,24 +161,11 @@ class DocumentViewModel
                     diasResetsTemporalmente.find { it.fecha == diaActual.fecha } ?: diaActual
                 }
 
-            // Recalcular los totales con la nueva lista restaurada
-            val totalesRestaurados =
-                TotalsState(
-                    totalHoras = diasRestaurados.sumOf { it.totalMinutos.toLong() },
-                    totalDiasAdr = diasRestaurados.count { it.esAdr },
-                    totalDesayuno = diasRestaurados.sumOf { it.desayuno },
-                    totalComida = diasRestaurados.sumOf { it.comida },
-                    totalCena = diasRestaurados.sumOf { it.cena },
-                    totalDormir = diasRestaurados.sumOf { it.dormir },
-                    totalDietas = diasRestaurados.sumOf { it.totalDietas },
-                    totalExtras = diasRestaurados.sumOf { it.extras },
-                )
-
             // Actualizar el estado de la UI
             _uiState.update {
                 it.copy(
                     dias = diasRestaurados,
-                    totales = totalesRestaurados,
+                    totales = calculateTotals(diasRestaurados),
                     showUndoDeleteSnackbar = false,
                 )
             }
@@ -211,118 +184,54 @@ class DocumentViewModel
         // LÓGICA INTERNA (Funciones Privadas)
         // =================================================================
 
-        /**
-         * Carga y procesa los datos del último mes registrado y actualiza el estado de la UI.
-         */
         fun loadLastRegisteredMonth() {
             viewModelScope.launch {
-                // No ponemos isLoading a true. Queremos que la tabla aparezca de golpe.
-
-                // Ejecutamos to.do el bloque en un hilo de fondo.
-                val finalState =
-                    withContext(Dispatchers.IO) {
-                        val savedZoom =
-                            try {
-                                userPreferencesRepository.documentState.first().zoomLevel
-                            } catch (_: Exception) {
-                                1.5f
-                            }
-
-                        val diasFromDb =
-                            try {
-                                useCaseGetLastMonthData().first()
-                            } catch (_: Exception) {
-                                null
-                            }
-
-                        // Procesamiento de datos USANDO .copy()
-                        when {
-                            diasFromDb == null -> {
-                                // Partimos del estado actual y lo modificamos
-                                _uiState.value.copy(
-                                    isLoading = false,
-                                    isError = true,
-                                    hasData = false, // Si hay error, no hay datos
-                                    zoomLevel = savedZoom,
-                                    dias = emptyList(),
-                                )
-                            }
-
-                            diasFromDb.isEmpty() -> {
-                                _uiState.value.copy(
-                                    isLoading = false,
-                                    isError = false,
-                                    hasData = false, // Lista vacía significa "sin datos"
-                                    zoomLevel = savedZoom,
-                                    dias = emptyList(),
-                                )
-                            }
-
-                            else -> {
-                                val listaCompletaSinExtras =
-                                    generateFullMonthList(diasFromDb)
-                                // Si el proceso de rellenar el mes falla, lo tratamos como error
-                                if (listaCompletaSinExtras.isEmpty()) {
-                                    _uiState.value.copy(
-                                        isLoading = false,
-                                        isError = true, // Error en la generación de la lista
-                                        hasData = false,
-                                        zoomLevel = savedZoom,
-                                    )
-                                } else {
-                                    // Para calcular los extras
-                                    val listaCompletaConExtras =
-                                        listaCompletaSinExtras.map { dia ->
-                                            // Comprobar si es fin de semana
-                                            val esFinDeSemana =
-                                                dia.fecha
-                                                    .getDayOfWeekAsInt()
-                                                    .let { it == 6 || it == 7 } // 6 = Sábado, 7 = Domingo
-
-                                            if (esFinDeSemana && dia.totalMinutos > 0) {
-                                                val nuevosExtras =
-                                                    when {
-                                                        // Hasta 4 horas, 50€
-                                                        dia.totalMinutos <= 240 -> 50.0
-
-                                                        else -> 100.0 // Más de 4 horas, 100€
-                                                    }
-                                                // Se retorna una copia del dia con los extras calculados
-                                                dia.copy(extras = nuevosExtras)
-                                            } else {
-                                                // Si no es un fin de semana con horas, devolvemos el día tal cual
-                                                dia
-                                            }
-                                        }
-
-                                    // Guardar los totales
-                                    val totalesCalculados =
-                                        TotalsState(
-                                            totalHoras = listaCompletaConExtras.sumOf { it.totalMinutos.toLong() },
-                                            totalDiasAdr = listaCompletaConExtras.count { it.esAdr },
-                                            totalDesayuno = listaCompletaConExtras.sumOf { it.desayuno },
-                                            totalComida = listaCompletaConExtras.sumOf { it.comida },
-                                            totalCena = listaCompletaConExtras.sumOf { it.cena },
-                                            totalDormir = listaCompletaConExtras.sumOf { it.dormir },
-                                            totalDietas = listaCompletaConExtras.sumOf { it.totalDietas },
-                                            totalExtras = listaCompletaConExtras.sumOf { it.extras },
-                                        )
-
-                                    _uiState.value.copy(
-                                        isLoading = false,
-                                        isError = false,
-                                        hasData = true,
-                                        dias = listaCompletaConExtras,
-                                        numDiasMes = listaCompletaConExtras.size,
-                                        zoomLevel = savedZoom,
-                                        totales = totalesCalculados,
-                                    )
-                                }
-                            }
-                        }
+                // Cargamos el zoom una sola vez (esto está bien así)
+                val savedZoom =
+                    try {
+                        userPreferencesRepository.documentState.first().zoomLevel
+                    } catch (_: Exception) {
+                        1.5f
                     }
-                // Cuando withContext termina, actualizamos la UI una sola vez
-                _uiState.value = finalState
+
+                // Esto se queda escuchando a la DB. Si editas en Home, esto salta solo.
+                useCaseGetLastMonthData().collect { diasFromDb ->
+                    // Si el caso de uso devuelve null, es que no hay nada o hubo error
+                    if (diasFromDb == null) {
+                        _uiState.update { it.copy(isLoading = false, isError = true, hasData = false) }
+                        return@collect
+                    }
+
+                    // Si está vacía, simplemente no hay datos
+                    if (diasFromDb.isEmpty()) {
+                        _uiState.update {
+                            it.copy(
+                                isLoading = false,
+                                isError = false, // No hay error en este caso?
+                                hasData = false,
+                                dias = emptyList(),
+                            )
+                        }
+                        return@collect
+                    }
+
+                    // Si hay datos, procesamos (He simplificado la lógica para que no falle)
+                    val listaCompleta = generateFullMonthList(diasFromDb)
+                    val listaConExtras = applyWeekendExtras(listaCompleta)
+
+                    // Actualizamos la UI de forma segura
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            isError = false,
+                            hasData = true,
+                            dias = listaConExtras,
+                            numDiasMes = listaConExtras.size,
+                            zoomLevel = savedZoom,
+                            totales = calculateTotals(listaConExtras),
+                        )
+                    }
+                }
             }
         }
 
@@ -330,19 +239,52 @@ class DocumentViewModel
          * Genera la lista completa de días para un mes, rellenando los días que faltan.
          */
         private fun generateFullMonthList(diasTrabajados: List<Dia>): List<Dia> {
-// Extraer la fecha del último mes registrado y el número de días
+            if (diasTrabajados.isEmpty()) {
+                return emptyList()
+            }
+            // Extraer la fecha del último mes registrado y el número de días
             val fechaDeReferencia = diasTrabajados.first().fecha
-// Comprobar si la fecha el valida, Si no, devolver una lista vacía
+            // Comprobar si la fecha el valida, Si no, devolver una lista vacía
             val totalDiasDelMes = extractNumDiasMes(fechaDeReferencia) ?: return emptyList()
-            val mesYAnio = fechaDeReferencia.substring(3) // "11/2025"
-// Mapa para los días trabajados
-            val diasTrabajadosMap = diasTrabajados.associateBy { it.fecha.substring(0, 2).toInt() }
 
-// Crear la lista completa del mes
+            val mesYAnio = fechaDeReferencia.substring(3) // "11/2025"
+            // Mapa para los días trabajados
+            val diasTrabajadosMap =
+                diasTrabajados.associateBy { dia ->
+                    dia.fecha
+                        .split("/")
+                        .first()
+                        .toInt()
+                }
+
+            // Crear la lista completa del mes
             return (1..totalDiasDelMes).map { diaDelMes ->
                 diasTrabajadosMap[diaDelMes] ?: createFillerDay(diaDelMes, mesYAnio)
             }
         }
+
+        private fun applyWeekendExtras(dias: List<Dia>): List<Dia> =
+            dias.map { dia ->
+                val esFinDeSemana = dia.fecha.getDayOfWeekAsInt().let { it == 6 || it == 7 }
+                if (esFinDeSemana && dia.totalMinutos > 0) {
+                    val nuevosExtras = if (dia.totalMinutos <= 240) 50.0 else 100.0
+                    dia.copy(extras = nuevosExtras)
+                } else {
+                    dia
+                }
+            }
+
+        private fun calculateTotals(dias: List<Dia>): TotalsState =
+            TotalsState(
+                totalHoras = dias.sumOf { it.totalMinutos.toLong() },
+                totalDiasAdr = dias.count { it.esAdr },
+                totalDesayuno = dias.sumOf { it.desayuno },
+                totalComida = dias.sumOf { it.comida },
+                totalCena = dias.sumOf { it.cena },
+                totalDormir = dias.sumOf { it.dormir },
+                totalDietas = dias.sumOf { it.totalDietas },
+                totalExtras = dias.sumOf { it.extras },
+            )
 
         /**
          * Crea una entidad `Dia` de relleno para un día no trabajado.
@@ -351,28 +293,12 @@ class DocumentViewModel
             diaDelMes: Int,
             mesYAnio: String,
         ): Dia {
-            val diaFormateado = String.format(Locale.ROOT, "%02d", diaDelMes)
-            val fechaRelleno = "$diaFormateado/$mesYAnio"
-            val dayOfWeekName = fechaRelleno.toDayOfWeekName()
+            val fechaRelleno = String.format(Locale.ROOT, "%02d/%s", diaDelMes, mesYAnio)
 
-// El resto de campos usan sus valores por defecto (0, 0.0, "", false)
+            // El resto de campos usan sus valores por defecto (0, 0.0, "", false)
             return Dia(
                 fecha = fechaRelleno,
-                diaSemana = dayOfWeekName,
-                esAdr = false,
-                horaInicio = "",
-                horaFinal = "",
-                totalMinutos = 0,
-                totalDietas = 0.0,
-                desayuno = 0.0,
-                comida = 0.0,
-                cena = 0.0,
-                dormir = 0.0,
-                extras = 0.0,
-                nombreDesayuno = "",
-                nombreComida = "",
-                nombreCena = "",
-                nombreDormir = "",
+                diaSemana = fechaRelleno.toDayOfWeekName(),
             )
         }
 
