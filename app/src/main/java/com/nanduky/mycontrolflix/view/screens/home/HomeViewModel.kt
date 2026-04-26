@@ -270,6 +270,9 @@ class HomeViewModel
             // Obtener el nombre del día de la semana
             val dayOfWeekName = currentState.selectedDate.toDayOfWeekName()
 
+            // RE-CALCULO FORZADO ANTES DE GUARDAR
+            val minutosParaGuardar = calcularTotalTime(currentState.startTime, currentState.endTime)
+
             val diaDominio =
                 Dia(
                     fecha = currentState.selectedDate,
@@ -277,7 +280,7 @@ class HomeViewModel
                     esAdr = currentState.selectedADR == EnumADRStatus.SI,
                     horaInicio = formatTime(currentState.startTime, ""),
                     horaFinal = formatTime(currentState.endTime, ""),
-                    totalMinutos = currentState.totalMinutes.toInt(),
+                    totalMinutos = minutosParaGuardar.toInt(),
                     totalDietas =
                         currentState.selectedDiets.values
                             .filterNotNull()
@@ -465,6 +468,8 @@ class HomeViewModel
                         dietasRecuperadas[EnumDietaDetalle.DORMIR] =
                             SelectedDietInfo(name = diaAEditar.nombreDormir, price = diaAEditar.dormir)
                     }
+                    // Calcular minutos al cargar.
+                    val minutosCargados = calcularTotalTime(horaInicio, horaFinal)
 
                     // Creamos un nuevo estado basado en el día cargado
                     val newState =
@@ -472,6 +477,7 @@ class HomeViewModel
                             selectedDate = diaAEditar.fecha,
                             startTime = horaInicio,
                             endTime = horaFinal,
+                            totalMinutes = minutosCargados,
                             selectedADR = if (diaAEditar.esAdr) EnumADRStatus.SI else EnumADRStatus.NO,
                             // Los valores de las dietas se cargan directamente
                             desayuno = diaAEditar.desayuno,
@@ -603,14 +609,16 @@ class HomeViewModel
         private fun calcularTotalTime(
             startTime: TimeSelected?,
             endTime: TimeSelected?,
-        ): Long =
-            horasCalculator
+        ): Long {
+            if (startTime == null || endTime == null) return 0L
+            return horasCalculator
                 .calcularTotalMinutosTrabajados(
-                    horaInicio = startTime?.hour,
-                    minutoInicio = startTime?.minute,
-                    horaFin = endTime?.hour,
-                    minutoFin = endTime?.minute,
+                    horaInicio = startTime.hour,
+                    minutoInicio = startTime.minute,
+                    horaFin = endTime.hour,
+                    minutoFin = endTime.minute,
                 )?.toLong() ?: 0L
+        }
 
         private fun recalculateAllDietPrices(stateToCalculate: HomeUiState = uiState.value) {
             viewModelScope.launch {
