@@ -6,9 +6,9 @@ import kotlinx.serialization.Serializable
  * Autor: Fernando Piñón (nanduky)
  * Archivo: Dia.kt
  * Fecha de creación: 24/01/2026 a las 19:55
+ * Fecha de revisión 26/04/2026
  *
  */
-
 
 /**
  * Modelo de dominio que representa un día de trabajo.
@@ -19,20 +19,20 @@ import kotlinx.serialization.Serializable
 data class Dia(
     val fecha: String,
     val diaSemana: String,
-    val esAdr: Boolean,
-    val horaInicio: String,
-    val horaFinal: String,
-    val totalMinutos: Int,
-    val totalDietas: Double,
-    val desayuno: Double,
-    val comida: Double,
-    val cena: Double,
-    val dormir: Double,
-    val extras: Double,
-    val nombreDesayuno: String,
-    val nombreComida: String,
-    val nombreCena: String,
-    val nombreDormir: String
+    val esAdr: Boolean = false,
+    val horaInicio: String = "",
+    val horaFinal: String = "",
+    val totalMinutos: Int = 0,
+    val totalDietas: Double = 0.0,
+    val desayuno: Double = 0.0,
+    val comida: Double = 0.0,
+    val cena: Double = 0.0,
+    val dormir: Double = 0.0,
+    val extras: Double = 0.0,
+    val nombreDesayuno: String = "",
+    val nombreComida: String = "",
+    val nombreCena: String = "",
+    val nombreDormir: String = "",
 )
 
 /**
@@ -40,8 +40,8 @@ data class Dia(
  * conservando únicamente la información estructural (fecha y día de la semana).
  * Esta es la ÚNICA fuente de verdad para la lógica de reseteo en el dominio.
  */
-fun Dia.toResetState(): Dia {
-    return this.copy(
+fun Dia.toResetState(): Dia =
+    this.copy(
         esAdr = false,
         horaInicio = "",
         horaFinal = "",
@@ -55,8 +55,5 @@ fun Dia.toResetState(): Dia {
         nombreDesayuno = "",
         nombreComida = "",
         nombreCena = "",
-        nombreDormir = ""
+        nombreDormir = "",
     )
-}
-
-
