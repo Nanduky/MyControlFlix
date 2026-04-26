@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.flowOn
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
-import kotlin.coroutines.cancellation.CancellationException
 
 /*
  * Autor: Fernando Piñón (nanduky)
@@ -51,14 +50,10 @@ class UseCaseGetLastMonthData
                     val ultimaFecha = LocalDate.parse(fechaString, formatter)
 
                     emitAll(repository.getDiasDelMes(ultimaFecha.monthValue, ultimaFecha.year))
-                } catch (e: CancellationException) {
-                    // Si la excepción es de cancelación, la corrutina debe detenerse.
-                    // La relanzamos para que el sistema la gestione.
-                    throw e
-                } catch (_: Exception) {
-                    // Para CUALQUIER OTRA excepción (SQLite, ParseException, etc.),
-                    // la consideramos un error de carga de datos.
-                    emit(null) // Emitimos null para que la UI muestre el error
+                } catch (e: Exception) {
+                    // Si es una excepción de cancelación, la relanzamos (buena práctica en corrutinas)
+                    if (e is kotlinx.coroutines.CancellationException) throw e
+                    emit(null)
                 }
             }.flowOn(Dispatchers.IO)
     }
