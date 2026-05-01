@@ -23,6 +23,7 @@ sealed interface NavigationDestinations {
         val dateToEdit: String? = null,
     ) : NavigationDestinations
 
+    /** Gestión de eventos laborales no productivos (Vacaciones, festivos, bajas, etc.). */
     @Serializable
     data object OtherActivity : NavigationDestinations
 
@@ -40,7 +41,7 @@ sealed interface NavigationDestinations {
 
     /** Listado de años disponibles para dietas (Acceso desde el Menú Lateral). */
     @Serializable
-    data object DietsAnios : NavigationDestinations
+    data object DietsYears : NavigationDestinations
 
     /** Dietas de un año concreto. */
     @Serializable

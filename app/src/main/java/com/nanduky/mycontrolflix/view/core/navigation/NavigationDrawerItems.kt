@@ -46,7 +46,7 @@ object NavigationDrawerItems {
             iconResId = R.drawable.ic_archive
         ),
         NavDrawerItemModel(
-            destination = NavigationDestinations.DietsAnios,
+            destination = NavigationDestinations.DietsYears,
             titleResId = R.string.dataset_drawer_menu_price_diets,
             iconResId = R.drawable.ic_dinner
         )

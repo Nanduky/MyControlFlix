@@ -30,7 +30,7 @@ import com.nanduky.mycontrolflix.ui.components.MyAppIconHome
 import com.nanduky.mycontrolflix.ui.components.icons.MyAppBackNavIcons
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.Diets
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.Archive
-import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.DietsAnios
+import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.DietsYears
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.Document
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.Home
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.OtherActivity
@@ -299,7 +299,7 @@ fun NavigationWrapper(
         /**
          * Ruta que muestra la lista de años en los que hay dietas registradas.
          */
-        composable<DietsAnios> {
+        composable<DietsYears> {
             // Configuración para Dietas por Año
             val title: String = stringResource(R.string.nav_wrapper_title_diets_per_years)
             LaunchedEffect(Unit) {
