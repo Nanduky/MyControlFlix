@@ -17,27 +17,19 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 sealed interface NavigationDestinations {
+    // --- FLUJO PRINCIPAL ---
+
     /** Pantalla principal. Permite editar una fecha específica o iniciar hoy. */
     @Serializable
     data class Home(
         val dateToEdit: String? = null,
     ) : NavigationDestinations
 
-    /** Gestión de eventos laborales no productivos (Vacaciones, festivos, bajas, etc.). */
-    @Serializable
-    data object OtherActivity : NavigationDestinations
-
-    /** Pantalla de gestión de documentos (Acceso desde el Menú Lateral). */
-    @Serializable
-    data object Document : NavigationDestinations
-
-    /** Pantalla de archivo histórico (Acceso desde el Menú Lateral). */
-    @Serializable
-    data object Archive : NavigationDestinations
-
     /** Ajustes de la aplicación (Acceso desde el menú de desbordamiento/tres puntos). */
     @Serializable
     data object Settings : NavigationDestinations
+
+    // --- FLUJO DE DIETAS ---
 
     /** Listado de años disponibles para dietas (Acceso desde el Menú Lateral). */
     @Serializable
@@ -59,5 +51,19 @@ sealed interface NavigationDestinations {
         val dietType: EnumDietaDetalle,
         val dietNames: List<String>,
     ) : NavigationDestinations
+
+    // --- OTROS FLUJOS / MENÚ LATERAL ---
+
+    /** Gestión de eventos laborales no productivos (Vacaciones, festivos, bajas, etc.). */
+    @Serializable
+    data object OtherActivity : NavigationDestinations
+
+    /** Pantalla de gestión de documentos (Acceso desde el Menú Lateral). */
+    @Serializable
+    data object Document : NavigationDestinations
+
+    /** Pantalla de archivo histórico (Acceso desde el Menú Lateral). */
+    @Serializable
+    data object Archive : NavigationDestinations
 }
 
