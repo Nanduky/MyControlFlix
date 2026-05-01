@@ -2,7 +2,6 @@ package com.nanduky.mycontrolflix.view.core.navigation
 
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -15,6 +14,7 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.ui.components.MyAppText
 import com.nanduky.mycontrolflix.ui.model.NavItem
+import com.nanduky.mycontrolflix.ui.theme.MyTheme
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.DrawerDietsAnios
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.Home
 
@@ -29,17 +29,19 @@ import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.Hom
  */
 
 /**
- * Composable "Inteligente" que gestiona el estado y la lógica de la barra de navegación.
+ * Composable que dibuja visualmente la barra de navegación.
+ *
+ * @param items Lista de elementos [NavItem] que se mostrarán.
+ * @param currentDestination El destino actual para saber qué icono iluminar.
+ * @param onItemClick Callback que recibe el ítem pulsado.
  */
-
-// Barra de navegación inferior de Dietas
 @Composable
 fun MyNavigationBarDietasContent(
     items: List<NavItem>,
     currentDestination: NavDestination?,
     onItemClick: (NavItem) -> Unit,
 ) {
-    NavigationBar(containerColor = MaterialTheme.colorScheme.secondary) {
+    NavigationBar(containerColor = MyTheme.colors.secondary) {
         items.forEach { item ->
             val isSelected = currentDestination?.hasRoute(item.route::class) ?: false
             ControlFlixItem(
@@ -51,6 +53,13 @@ fun MyNavigationBarDietasContent(
     }
 }
 
+/**
+ * Gestiona la lógica y las rutas de la barra de navegación de Dietas.
+ *
+ * @param currentDestination Destino actual obtenido del NavController.
+ * @param onNavigateToHome Acción para ir a la pantalla de Inicio.
+ * @param onBack Acción para volver al listado de años.
+ */
 @Composable
 fun MyNavigationBarDietas(
     currentDestination: NavDestination?,
@@ -93,6 +102,13 @@ fun MyNavigationBarDietas(
     )
 }
 
+/**
+ * Dibuja un elemento individual (botón) dentro de la barra de navegación.
+ *
+ * @param navItem Datos del ítem (icono, etiqueta, ruta).
+ * @param isSelected Indica si este botón es el que está activo actualmente.
+ * @param onClick Acción al pulsar el botón.
+ */
 @Composable
 fun RowScope.ControlFlixItem(
     navItem: NavItem,
@@ -114,11 +130,11 @@ fun RowScope.ControlFlixItem(
         label = { MyAppText(label) },
         colors =
             NavigationBarItemDefaults.colors(
-                selectedIconColor = MaterialTheme.colorScheme.onPrimary,
-                selectedTextColor = MaterialTheme.colorScheme.onPrimary,
-                indicatorColor = MaterialTheme.colorScheme.secondary,
-                unselectedIconColor = MaterialTheme.colorScheme.onPrimary,
-                unselectedTextColor = MaterialTheme.colorScheme.onPrimary,
+                selectedIconColor = MyTheme.colors.onPrimary,
+                selectedTextColor = MyTheme.colors.onPrimary,
+                indicatorColor = MyTheme.colors.secondary,
+                unselectedIconColor = MyTheme.colors.onPrimary,
+                unselectedTextColor = MyTheme.colors.onPrimary,
             ),
     )
 }
