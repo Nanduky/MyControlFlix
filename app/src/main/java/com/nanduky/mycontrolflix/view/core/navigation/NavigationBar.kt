@@ -15,7 +15,7 @@ import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.ui.components.MyAppText
 import com.nanduky.mycontrolflix.ui.model.NavItem
 import com.nanduky.mycontrolflix.ui.theme.MyTheme
-import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.DrawerDietsAnios
+import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.DietsAnios
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.Home
 
 /**
@@ -70,7 +70,7 @@ fun MyNavigationBarDietas(
     val itemsList =
         listOf(
             NavItem(
-                route = DrawerDietsAnios,
+                route = DietsAnios,
                 labelResId = R.string.navigation_bar_go_back,
                 iconResId = R.drawable.ic_close,
             ),
@@ -92,7 +92,7 @@ fun MyNavigationBarDietas(
                 }
 
                 // Si se pulsa atrás se vuelve a la lista de años
-                DrawerDietsAnios -> {
+                DietsAnios -> {
                     onBack()
                 }
 
@@ -145,7 +145,7 @@ private fun MyNavigationBarDietasOtroPreview() {
     val previewItems =
         listOf(
             NavItem(Home(), R.string.navigation_bar_go_to_home, R.drawable.ic_home),
-            NavItem(DrawerDietsAnios, R.string.navigation_bar_go_back, R.drawable.ic_close),
+            NavItem(DietsAnios, R.string.navigation_bar_go_back, R.drawable.ic_close),
         )
 
     MyNavigationBarDietasContent(

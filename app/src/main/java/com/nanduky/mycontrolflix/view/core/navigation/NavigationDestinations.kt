@@ -7,59 +7,56 @@ import kotlinx.serialization.Serializable
  * Autor: Fernando Piñón (nanduky)
  * Archivo: NavigationDestinations.kt
  * Fecha de creación: 12/10/2025 a las 22:04
+ * Fecha de revisión 01/05/2026
  *
  */
+
 /**
- * Define de forma centralizada todas las rutas de navegación de la aplicación
- * utilizando una interfaz sellada para garantizar la seguridad de tipos (type-safety).
- *
- * Cada objeto o clase dentro de esta interfaz representa una pantalla o un destino
- * navegable, y está marcado como [Serializable] para permitir que la librería
- * de Navigation Compose los pase como argumentos.
+ * Mapa centralizado de rutas de la aplicación.
+ * Utiliza [Serializable] para compatibilidad con Navigation Compose Type-Safe.
  */
 @Serializable
 sealed interface NavigationDestinations {
-    /**
-     * Ruta para la pantalla principal (Home).
-     * @param dateToEdit La fecha del día a editar (ej: "25/12/2025").
-     *                   Es opcional (nullable) para cuando se crea un día nuevo.
-     */
+    /** Pantalla principal. Permite editar una fecha específica o iniciar hoy. */
     @Serializable
-    data class Home(val dateToEdit: String? = null) : NavigationDestinations
+    data class Home(
+        val dateToEdit: String? = null,
+    ) : NavigationDestinations
 
     @Serializable
     data object OtherActivity : NavigationDestinations
 
+    /** Pantalla de gestión de documentos (Acceso desde el Menú Lateral). */
     @Serializable
-    data object DrawerDocument : NavigationDestinations
+    data object Document : NavigationDestinations
 
+    /** Pantalla de archivo histórico (Acceso desde el Menú Lateral). */
     @Serializable
-    data object DrawerArchive : NavigationDestinations
+    data object Archive : NavigationDestinations
 
+    /** Ajustes de la aplicación (Acceso desde el menú de desbordamiento/tres puntos). */
     @Serializable
-    data object SettingsObj : NavigationDestinations
+    data object Settings : NavigationDestinations
 
+    /** Listado de años disponibles para dietas (Acceso desde el Menú Lateral). */
     @Serializable
-    data object DrawerDietsAnios : NavigationDestinations
+    data object DietsAnios : NavigationDestinations
+
+    /** Dietas de un año concreto. */
+    @Serializable
+    data class Diets(
+        val anio: Int,
+    ) : NavigationDestinations
 
     /**
-     * Ruta para la pantalla que muestra las dietas de un año específico.
-     * @property anio El año del que se quieren mostrar las dietas.
+     * Detalle de dietas seleccionadas.
+     * @param dietType Categoría de la dieta.
+     * @param dietNames Lista de nombres (ej. Desayuno, Comida) a mostrar.
      */
     @Serializable
-    data class Diets(val anio: Int) : NavigationDestinations
-
-
-    /**
-     * Ruta para la pantalla de selección de una dieta, que requiere el tipo y el valor ADR.
-
-     */
-    @Serializable
-    data class SelectedDiets(val dietType: EnumDietaDetalle, val dietNames: List<String>) :
-        NavigationDestinations
-
-
+    data class SelectedDiets(
+        val dietType: EnumDietaDetalle,
+        val dietNames: List<String>,
+    ) : NavigationDestinations
 }
-
-
 

@@ -104,7 +104,7 @@ class MainActivity : ComponentActivity() {
                                     onOpenSettings = { expandedSettings = true },
                                     onNavigateToSettings = {
                                         navController.navigate(
-                                            NavigationDestinations.SettingsObj
+                                            NavigationDestinations.Settings
                                         )
                                     },
                                     expandedSettings = expandedSettings,

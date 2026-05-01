@@ -29,13 +29,13 @@ import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.ui.components.MyAppIconHome
 import com.nanduky.mycontrolflix.ui.components.icons.MyAppBackNavIcons
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.Diets
-import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.DrawerArchive
-import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.DrawerDietsAnios
-import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.DrawerDocument
+import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.Archive
+import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.DietsAnios
+import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.Document
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.Home
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.OtherActivity
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.SelectedDiets
-import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.SettingsObj
+import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.Settings
 import com.nanduky.mycontrolflix.view.screens.archive.ArchiveScreen
 import com.nanduky.mycontrolflix.view.screens.diets.DietasAniosList
 import com.nanduky.mycontrolflix.view.screens.diets.DietsAniosViewModel
@@ -236,7 +236,7 @@ fun NavigationWrapper(
         /**
          * Ruta para la pantalla de documentos (ej. Hoja Mensual).
          */
-        composable<DrawerDocument> { navBackStackEntry ->
+        composable<Document> { navBackStackEntry ->
             // Obtener el viewModel
             val documentViewModel: DocumentViewModel = hiltViewModel()
             // Recogemos el resultado que nos manda la pantalla Home.
@@ -271,7 +271,7 @@ fun NavigationWrapper(
         /**
          * Ruta para la pantalla de archivo.
          */
-        composable<DrawerArchive> {
+        composable<Archive> {
             val title: String = stringResource(R.string.nav_wrapper_title_archive)
             // Configuración para Archivos
             LaunchedEffect(Unit) {
@@ -285,7 +285,7 @@ fun NavigationWrapper(
         /**
          * Ruta para la pantalla de "Ajustes".
          */
-        composable<SettingsObj> {
+        composable<Settings> {
             // Configuración para Ajustes
             val title: String = stringResource(R.string.nav_wrapper_title_settings)
             LaunchedEffect(Unit) {
@@ -299,7 +299,7 @@ fun NavigationWrapper(
         /**
          * Ruta que muestra la lista de años en los que hay dietas registradas.
          */
-        composable<DrawerDietsAnios> {
+        composable<DietsAnios> {
             // Configuración para Dietas por Año
             val title: String = stringResource(R.string.nav_wrapper_title_diets_per_years)
             LaunchedEffect(Unit) {
@@ -333,7 +333,7 @@ fun NavigationWrapper(
                 onNavIconChange { MyAppBackNavIcons(onClick = navController::popBackStack) }
                 onActionsChange { } // Sin acciones
             }
-            DietsScreen(navController = navController, onBottomBarChange = onBottomBarChange)
+            DietsScreen(navController = navController, /*onBottomBarChange = onBottomBarChange*/)
         }
 
         /**

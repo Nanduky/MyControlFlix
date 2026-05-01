@@ -36,17 +36,17 @@ object NavigationDrawerItems {
             iconResId = R.drawable.ic_home
         ),
         NavDrawerItemModel(
-            destination = NavigationDestinations.DrawerDocument,
+            destination = NavigationDestinations.Document,
             titleResId = R.string.dataset_drawer_menu_document,
             iconResId = R.drawable.ic_document
         ),
         NavDrawerItemModel(
-            destination = NavigationDestinations.DrawerArchive,
+            destination = NavigationDestinations.Archive,
             titleResId = R.string.dataset_drawer_menu_archive,
             iconResId = R.drawable.ic_archive
         ),
         NavDrawerItemModel(
-            destination = NavigationDestinations.DrawerDietsAnios,
+            destination = NavigationDestinations.DietsAnios,
             titleResId = R.string.dataset_drawer_menu_price_diets,
             iconResId = R.drawable.ic_dinner
         )
