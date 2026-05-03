@@ -28,8 +28,8 @@ import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.ui.components.MyAppIconHome
 import com.nanduky.mycontrolflix.ui.components.icons.MyAppBackNavIcons
-import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.Diets
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.Archive
+import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.Diets
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.DietsYears
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.Document
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.Home
@@ -55,16 +55,11 @@ import kotlinx.coroutines.flow.collectLatest
  * Autor: Fernando Piñón (nanduky)
  * Archivo: NavigationWrapper.kt
  * Fecha de creación: 26/07/2025 a las 9:37
- * Fecha de revisión 17/04/2026
+ * Fecha de revisión 03/05/2026
  *
  *
  * Composable principal que define el grafo de navegación de la aplicación.
  *
- * Este `NavHost` contiene todas las rutas y las asocia con sus respectivas pantallas (Composables).
- * Utiliza la navegación de tipo seguro (`type-safe navigation`) con objetos serializables
- * definidos en [NavigationDestinations], estableciendo [Home] como la pantalla de inicio.
- *
- * @param navController El controlador de navegación que gestiona el estado y la pila de retroceso.
  */
 @Composable
 fun NavigationWrapper(
@@ -82,7 +77,7 @@ fun NavigationWrapper(
             val homeViewModel: HomeViewModel = hiltViewModel()
             val uiState by homeViewModel.uiState.collectAsStateWithLifecycle()
 
-            // Obtener los strings del titulo de la topAppBar
+            // Títulos y descripciones de la topAppBar
             val appNameTitleNormal = stringResource(R.string.app_name)
             val appNameTitleEditing = stringResource(R.string.nav_wrapper_title_edit_day)
             val cancelDescription = stringResource(R.string.nav_wrapper_edit_cancel)
@@ -117,15 +112,15 @@ fun NavigationWrapper(
 
             // Si estamos editando, cargamos el día a editar
             LaunchedEffect(Unit) {
+                // Limpia la barra inferior al entrar en Home
+                onBottomBarChange {}
+
                 val ruta = navBackStackEntry.toRoute<Home>()
                 ruta.dateToEdit?.let { fecha ->
                     //  Le decimos al ViewModel que cargue el día.
                     homeViewModel.loadDayToEdit(fecha)
                 }
             }
-
-            // Limpia la barra inferior al entrar en Home
-            onBottomBarChange {}
 
             // Usamos collectAsStateWithLifecycle para observar los cambios de forma segura
             val dietTypeResult by navBackStackEntry.savedStateHandle
@@ -138,19 +133,14 @@ fun NavigationWrapper(
 
             // El LaunchedEffect ahora reacciona a los cambios de estas variables de estado
             LaunchedEffect(dietTypeResult, dietNameResult) {
-                val type = dietTypeResult
-                val name = dietNameResult
-                if (type != null && name != null) {
-                    homeViewModel.onDietResultReturned(type, name)
+                if (dietTypeResult != null && dietNameResult != null) {
+                    homeViewModel.onDietResultReturned(dietTypeResult!!, dietNameResult!!)
 
                     // Limpiamos el estado para que no se vuelva a procesar
                     navBackStackEntry.savedStateHandle.remove<EnumDietaDetalle>("diet_type")
                     navBackStackEntry.savedStateHandle.remove<String>("selected_diet_name")
                 }
             }
-
-            // Oculta la barra inferior
-            onBottomBarChange { }
 
             // Obtener el contexto y el texto de "BORRAR DIETA"
             val context = LocalContext.current
@@ -302,13 +292,14 @@ fun NavigationWrapper(
         composable<DietsYears> {
             // Configuración para Dietas por Año
             val title: String = stringResource(R.string.nav_wrapper_title_diets_per_years)
+            // Se utiliza un ViewModelFactory para poder instanciar el ViewModel sin parámetros.
+            val aniosViewModel: DietsAniosViewModel = hiltViewModel()
+
             LaunchedEffect(Unit) {
                 onTitleChange(title)
                 onNavIconChange { MyAppBackNavIcons(onClick = navController::popBackStack) }
                 onActionsChange { MyAppIconHome(onClick = navController::navigateToHome) }
             }
-            // Se utiliza un ViewModelFactory para poder instanciar el ViewModel sin parámetros.
-            val aniosViewModel: DietsAniosViewModel = hiltViewModel()
             DietasAniosList(
                 onBottomBarChange = onBottomBarChange,
                 dietsAniosViewModel = aniosViewModel,
@@ -333,7 +324,7 @@ fun NavigationWrapper(
                 onNavIconChange { MyAppBackNavIcons(onClick = navController::popBackStack) }
                 onActionsChange { } // Sin acciones
             }
-            DietsScreen(navController = navController, /*onBottomBarChange = onBottomBarChange*/)
+            DietsScreen(navController = navController)
         }
 
         /**
