@@ -21,16 +21,16 @@ import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.navigation.NavController
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.compose.currentBackStackEntryAsState
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.ui.components.MyAppFABDrawer
 import com.nanduky.mycontrolflix.ui.components.MyAppText
@@ -98,17 +98,20 @@ private fun DrawerHeader() {
  */
 @Composable
 private fun DrawerContent(
-    selectedIndex: Int,
+    navController: NavController,
     onItemSelected: (NavDrawerItemModel) -> Unit,
 ) {
     // Lista de los elementos que se mostrarán en el menú lateral
     val myItems = NavigationDrawerItems.menuItems
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentDestination = navBackStackEntry?.destination
 
     // Columna que contiene la lista de opciones del menú lateral
     Column(modifier = Modifier.fillMaxWidth()) {
         // Genera un botón por cada item de la lista y
         // Recorre cada elemento del menú lateral con su índice
-        myItems.forEachIndexed { index, drawerItem ->
+        myItems.forEach { drawerItem ->
+            val isSelected = currentDestination?.hasRoute(drawerItem.destination::class) ?: false
             NavigationDrawerItem(
                 label = {
                     MyAppText(
@@ -116,7 +119,7 @@ private fun DrawerContent(
                         fontWeight = FontWeight.Normal,
                     )
                 }, // Muestra el título del elemento
-                selected = selectedIndex == index, // Indica si el elemento está seleccionado
+                selected = isSelected, // Indica si el elemento está seleccionado
                 // Acción al hacer click: actualiza el índice y cierra el drawer
                 onClick = { onItemSelected(drawerItem) },
                 modifier = Modifier.padding(end = Dimens.Spacing4XL), // Ajusta el espacio horizontal
@@ -162,12 +165,10 @@ fun BoxScope.DrawerFAB(drawerState: DrawerState) {
 @Composable
 fun MyModalDrawer(
     drawerState: DrawerState,
+    navController: NavController,
     onNavigate: (route: NavigationDestinations) -> Unit,
     content: @Composable (() -> Unit),
 ) {
-    // Índice del elemento seleccionado actualmente
-    var selectedIndex by remember { mutableIntStateOf(0) }
-
     // Crea un ámbito de corrutinas para manejar la animación del menú lateral
     val scope = rememberCoroutineScope()
 
@@ -194,8 +195,7 @@ fun MyModalDrawer(
                                 .fillMaxWidth()
                                 .background(MyTheme.colors.secondary),
                     ) {
-                        DrawerContent(selectedIndex) { selectedItem ->
-                            selectedIndex = NavigationDrawerItems.menuItems.indexOf(selectedItem)
+                        DrawerContent(navController) { selectedItem ->
                             scope.launch { drawerState.close() }
                             onNavigate(selectedItem.destination)
                         }

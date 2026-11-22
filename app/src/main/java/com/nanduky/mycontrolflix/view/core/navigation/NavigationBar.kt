@@ -6,6 +6,7 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -68,18 +69,20 @@ fun MyNavigationBarDietas(
 ) {
     // Listado con los elementos de la barra de navegación
     val itemsList =
-        listOf(
-            NavItem(
-                route = DietsYears,
-                labelResId = R.string.navigation_bar_go_back,
-                iconResId = R.drawable.ic_close,
-            ),
-            NavItem(
-                route = Home(),
-                labelResId = R.string.navigation_bar_go_to_home,
-                iconResId = R.drawable.ic_home,
-            ),
-        )
+        remember {
+            listOf(
+                NavItem(
+                    route = DietsYears,
+                    labelResId = R.string.navigation_bar_go_back,
+                    iconResId = R.drawable.ic_close,
+                ),
+                NavItem(
+                    route = Home(),
+                    labelResId = R.string.navigation_bar_go_to_home,
+                    iconResId = R.drawable.ic_home,
+                ),
+            )
+        }
 
     MyNavigationBarDietasContent(
         items = itemsList,

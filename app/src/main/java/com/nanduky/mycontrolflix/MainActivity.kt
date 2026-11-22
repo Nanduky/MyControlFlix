@@ -23,16 +23,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.rememberNavController
 import com.nanduky.mycontrolflix.ui.components.MyAppTopAppBar
 import com.nanduky.mycontrolflix.ui.composables.MyModalDrawer
 import com.nanduky.mycontrolflix.ui.theme.MyControlFlixTheme
-import com.nanduky.mycontrolflix.view.core.navigation.NavigationWrapper
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations
+import com.nanduky.mycontrolflix.view.core.navigation.NavigationWrapper
+import com.nanduky.mycontrolflix.view.core.navigation.navigateToArchive
+import com.nanduky.mycontrolflix.view.core.navigation.navigateToDietsYears
+import com.nanduky.mycontrolflix.view.core.navigation.navigateToDocument
+import com.nanduky.mycontrolflix.view.core.navigation.navigateToHome
+import com.nanduky.mycontrolflix.view.core.navigation.navigateToSettings
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
-
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -41,11 +44,12 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             MyControlFlixTheme {
-                val viewModelStoreOwner = checkNotNull(LocalViewModelStoreOwner.current) {
-                    "No ViewModelStoreOwner was provided via LocalViewModelStoreOwner"
-                }
+                val viewModelStoreOwner =
+                    checkNotNull(LocalViewModelStoreOwner.current) {
+                        "No ViewModelStoreOwner was provided via LocalViewModelStoreOwner"
+                    }
                 CompositionLocalProvider(
-                    LocalViewModelStoreOwner provides viewModelStoreOwner
+                    LocalViewModelStoreOwner provides viewModelStoreOwner,
                 ) {
                     // Estado del menú lateral (drawer), inicialmente cerrado
                     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
@@ -66,7 +70,7 @@ class MainActivity : ComponentActivity() {
                     var topAppBarTitle by remember { mutableStateOf(getString(R.string.app_name)) }
                     var topAppBarNavIcon by remember {
                         mutableStateOf<(@Composable () -> Unit)?>(
-                            null
+                            null,
                         )
                     }
                     // Variable para almacenar las acciones de la barra superior
@@ -77,18 +81,27 @@ class MainActivity : ComponentActivity() {
                     // Crea el menú lateral deslizante
                     MyModalDrawer(
                         drawerState = drawerState,
+                        navController = navController,
                         onNavigate = { route ->
-                            navController.navigate(route) {
+                            /*navController.navigate(route) {
                                 // Limpia la pila de navegación hasta el inicio.
                                 popUpTo(navController.graph.findStartDestination().id)
                                 // Evita crear múltiples copias de la misma pantalla.
                                 launchSingleTop = true
+                            }*/
+
+                            when (route) {
+                                is NavigationDestinations.Home -> navController.navigateToHome()
+                                is NavigationDestinations.Document -> navController.navigateToDocument()
+                                is NavigationDestinations.Archive -> navController.navigateToArchive()
+                                is NavigationDestinations.DietsYears -> navController.navigateToDietsYears()
+                                else -> navController.navigate(route) // Para rutas simples
                             }
                             // Cierra el drawer después de navegar.
                             scope.launch {
                                 drawerState.close()
                             }
-                        }
+                        },
                     ) {
                         // Crea el andamiaje visual (barra superior, contenido, etc.)
                         Scaffold(
@@ -103,23 +116,25 @@ class MainActivity : ComponentActivity() {
                                     // Al hacer click en el icono de ajustes, abre el menú de ajustes
                                     onOpenSettings = { expandedSettings = true },
                                     onNavigateToSettings = {
-                                        navController.navigate(
+                                        /*navController.navigate(
                                             NavigationDestinations.Settings
-                                        )
+                                        )*/
+                                        navController.navigateToSettings()
                                     },
                                     expandedSettings = expandedSettings,
                                     onDismissSettings = { expandedSettings = false },
                                 )
                             },
                             // Añade una barra inferior personalizada
-                            bottomBar = { bottomBar() }
+                            bottomBar = { bottomBar() },
                         ) { innerPadding ->
                             Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(innerPadding)
-                                    .background(MaterialTheme.colorScheme.background), // Color de mondo del MainActivity
-                                contentAlignment = Alignment.Center
+                                modifier =
+                                    Modifier
+                                        .fillMaxSize()
+                                        .padding(innerPadding)
+                                        .background(MaterialTheme.colorScheme.background), // Color de mondo del MainActivity
+                                contentAlignment = Alignment.Center,
                             ) {
                                 // Contenedor de navegación donde están las vistas
                                 NavigationWrapper(
@@ -129,7 +144,7 @@ class MainActivity : ComponentActivity() {
                                     onActionsChange = { newActions ->
                                         topAppBarActions = newActions
                                     },
-                                    onBottomBarChange = { newBottomBar -> bottomBar = newBottomBar }
+                                    onBottomBarChange = { newBottomBar -> bottomBar = newBottomBar },
                                 )
                             }
                         }
@@ -139,6 +154,4 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-
-
 

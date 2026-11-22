@@ -7,7 +7,7 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
  * Autor: Fernando Piñón (nanduky)
  * Archivo: NavControllerExtensions.kt
  * Fecha de creación: 12/02/2026 a las 23:16
- * Fecha de revisión: 13/04/2026
+ * Fecha de revisión: 22/11/2026
  *
  */
 
@@ -16,9 +16,38 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
  */
 fun NavController.navigateToHome() {
     navigate(NavigationDestinations.Home()) {
-        popUpTo(graph.findStartDestination().id)
+        popUpTo(graph.findStartDestination().id) {
+            saveState = true
+        }
         launchSingleTop = true
         restoreState = true
+    }
+}
+
+/**
+ * Navega a la pantalla de Documentos (Hoja Mensual).
+ */
+fun NavController.navigateToDocument() {
+    navigate(NavigationDestinations.Document) {
+        launchSingleTop = true
+    }
+}
+
+/**
+ * Navega a la pantalla de Archivo histórico.
+ */
+fun NavController.navigateToArchive() {
+    navigate(NavigationDestinations.Archive) {
+        launchSingleTop = true
+    }
+}
+
+/**
+ * Navega a la pantalla de Ajustes de la aplicación.
+ */
+fun NavController.navigateToSettings() {
+    navigate(NavigationDestinations.Settings) {
+        launchSingleTop = true
     }
 }
 
@@ -27,4 +56,11 @@ fun NavController.navigateToHome() {
  */
 fun NavController.navigateToOtherActivity() {
     navigate(NavigationDestinations.OtherActivity)
+}
+
+/**
+ * Navega al listado de años de las dietas.
+ */
+fun NavController.navigateToDietsYears() {
+    navigate(NavigationDestinations.DietsYears)
 }
