@@ -16,13 +16,15 @@ import java.util.Locale
  * Formatea un objeto TimeSelected a un String HH:mm.
  * Si el objeto es nulo, devuelve el valor de fallback proporcionado.
  *
- * @param time El objeto TimeSelected? a formatear.
- * @param defaultString El String a devolver si time es null.
  * @return El tiempo formateado o el String por defecto.
  */
 
-// Función para formatear hora (o devolver "" si no hay)
+object TimeConstants {
+    const val TIME_PATTERN = "%02d:%02d"
+    const val DEFAULT_TIME = "00:00"
+}
 
+// Función para formatear hora (o devolver "" si no hay)
 fun formatTime(
     time: TimeSelected?,
     defaultString: String,
@@ -30,7 +32,7 @@ fun formatTime(
     if (time != null) {
         String.format(
             Locale.ROOT,
-            format = "%02d:%02d",
+            format = TimeConstants.TIME_PATTERN,
             time.hour,
             time.minute,
         )
@@ -48,9 +50,9 @@ fun formatTotalMinutes(totalMinutes: Long): String =
     if (totalMinutes > 0) {
         val hours = totalMinutes / 60
         val minutes = totalMinutes % 60
-        String.format(Locale.ROOT, "%02d:%02d", hours, minutes)
+        String.format(Locale.ROOT, TimeConstants.TIME_PATTERN, hours, minutes)
     } else {
-        "00:00" // Devuelve un valor por defecto consistente
+        TimeConstants.DEFAULT_TIME // Devuelve un valor por defecto consistente
     }
 
 /**
