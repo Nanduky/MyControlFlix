@@ -50,7 +50,12 @@ sealed interface NavigationDestinations {
     data class SelectedDiets(
         val dietType: EnumDietaDetalle,
         val dietNames: List<String>,
-    ) : NavigationDestinations
+    ) : NavigationDestinations {
+        companion object {
+            const val KEY_DIET_TYPE = "diet_type"
+            const val KEY_DIET_NAME = "selected_diet_name"
+        }
+    }
 
     // --- OTROS FLUJOS / MENÚ LATERAL ---
 

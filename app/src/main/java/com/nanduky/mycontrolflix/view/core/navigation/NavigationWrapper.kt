@@ -83,7 +83,7 @@ fun NavigationWrapper(
             val cancelDescription = stringResource(R.string.nav_wrapper_edit_cancel)
 
             // Se ejecuta al entrar el la pantalla Home
-            LaunchedEffect(navBackStackEntry, uiState.isEditing) {
+            LaunchedEffect(uiState.isEditing) {
                 // --- MODO EDICIÓN ---
                 if (uiState.isEditing) {
                     onTitleChange(appNameTitleEditing)
@@ -124,12 +124,16 @@ fun NavigationWrapper(
 
             // Usamos collectAsStateWithLifecycle para observar los cambios de forma segura
             val dietTypeResult by navBackStackEntry.savedStateHandle
-                .getStateFlow<EnumDietaDetalle?>("diet_type", null)
-                .collectAsStateWithLifecycle()
+                .getStateFlow<EnumDietaDetalle?>(
+                    SelectedDiets.KEY_DIET_TYPE,
+                    null,
+                ).collectAsStateWithLifecycle()
 
             val dietNameResult by navBackStackEntry.savedStateHandle
-                .getStateFlow<String?>("selected_diet_name", null)
-                .collectAsStateWithLifecycle()
+                .getStateFlow<String?>(
+                    SelectedDiets.KEY_DIET_NAME,
+                    null,
+                ).collectAsStateWithLifecycle()
 
             // El LaunchedEffect ahora reacciona a los cambios de estas variables de estado
             LaunchedEffect(dietTypeResult, dietNameResult) {
@@ -137,8 +141,8 @@ fun NavigationWrapper(
                     homeViewModel.onDietResultReturned(dietTypeResult!!, dietNameResult!!)
 
                     // Limpiamos el estado para que no se vuelva a procesar
-                    navBackStackEntry.savedStateHandle.remove<EnumDietaDetalle>("diet_type")
-                    navBackStackEntry.savedStateHandle.remove<String>("selected_diet_name")
+                    navBackStackEntry.savedStateHandle.remove<EnumDietaDetalle>(SelectedDiets.KEY_DIET_TYPE)
+                    navBackStackEntry.savedStateHandle.remove<String>(SelectedDiets.KEY_DIET_NAME)
                 }
             }
 
@@ -292,7 +296,6 @@ fun NavigationWrapper(
         composable<DietsYears> {
             // Configuración para Dietas por Año
             val title: String = stringResource(R.string.nav_wrapper_title_diets_per_years)
-            // Se utiliza un ViewModelFactory para poder instanciar el ViewModel sin parámetros.
             val aniosViewModel: DietsAniosViewModel = hiltViewModel()
 
             LaunchedEffect(Unit) {

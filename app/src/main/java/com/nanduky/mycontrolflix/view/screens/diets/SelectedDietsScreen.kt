@@ -24,6 +24,7 @@ import com.nanduky.mycontrolflix.ui.components.MyAppStyleButton
 import com.nanduky.mycontrolflix.ui.components.MyAppText
 import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.ui.theme.MyTheme
+import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations
 import com.nanduky.mycontrolflix.view.core.navigation.navigateToHome
 
 /*
@@ -33,6 +34,7 @@ import com.nanduky.mycontrolflix.view.core.navigation.navigateToHome
  * Composable para recoger los precios de las dietas
  *
  */
+
 /**
  * Composable que muestra una lista de tipos de dieta para que el usuario seleccione una.
  * La UI se actualiza según el estado proporcionado por [SelectedDietsViewModel].
@@ -47,66 +49,62 @@ fun SelectedDietScreen(
 ) {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        floatingActionButton = { MyAppFABHome(onClick = navController::navigateToHome) }
+        floatingActionButton = { MyAppFABHome(onClick = navController::navigateToHome) },
     ) { innerPadding ->
 
         LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MyTheme.colors.background)
-                .padding(innerPadding)
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .background(MyTheme.colors.background)
+                    .padding(innerPadding),
         ) {
             item {
                 Box(
                     Modifier
                         .padding(
                             horizontal = Dimens.SpacingL,
-                            vertical = Dimens.SpacingXS
-                        )
-                        .fillMaxWidth()
+                            vertical = Dimens.SpacingXS,
+                        ).fillMaxWidth()
                         .clip(MaterialTheme.shapes.medium)
-                        .background(MyTheme.colors.surface)
+                        .background(MyTheme.colors.surface),
                 ) {
-
                     MyAppText(
                         text = stringResource(R.string.selected_diets_screen_selected_type_diet),
                         modifier = Modifier.padding(Dimens.SpacingXL),
                         color = MyTheme.colors.onSurface,
                         fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
                     )
                 }
             }
 
             items(dietList, key = { it }) { dietName ->
                 Box(
-                    modifier = Modifier
-                        .padding(
-                            horizontal = Dimens.SpacingL,
-                            vertical = Dimens.SpacingXS
-                        )
-                        .clickable {
-                            // Le decimos a la pantalla anterior cuál es el TIPO que estábamos editando
-                            navController.previousBackStackEntry?.savedStateHandle?.set(
-                                "diet_type",
-                                dietType // <--- ¡¡¡AÑADE ESTA LÍNEA!!!
-                            )
-                            // Y le decimos el NOMBRE que hemos seleccionado
-                            navController.previousBackStackEntry?.savedStateHandle?.set(
-                                "selected_diet_name",
-                                dietName
-                            )
-                            // Y ahora sí, volvemos
-                            navController.popBackStack()
-                        }
+                    modifier =
+                        Modifier
+                            .padding(
+                                horizontal = Dimens.SpacingL,
+                                vertical = Dimens.SpacingXS,
+                            ).clickable {
+                                // Le decimos a la pantalla anterior cuál es el TIPO que estábamos editando
+                                navController.previousBackStackEntry?.savedStateHandle?.set(
+                                    NavigationDestinations.SelectedDiets.KEY_DIET_TYPE,
+                                    dietType,
+                                )
+                                // Y le decimos el NOMBRE que hemos seleccionado
+                                navController.previousBackStackEntry?.savedStateHandle?.set(
+                                    NavigationDestinations.SelectedDiets.KEY_DIET_NAME,
+                                    dietName,
+                                )
+                                // Y ahora sí, volvemos
+                                navController.popBackStack()
+                            },
                 ) {
                     MyAppStyleButton(text = dietName)
                 }
             }
-
         }
     }
 }
-
-
 
