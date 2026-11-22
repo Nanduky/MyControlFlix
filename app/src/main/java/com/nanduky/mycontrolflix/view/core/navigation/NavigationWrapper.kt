@@ -180,7 +180,7 @@ fun NavigationWrapper(
                             // Le decimos a la pantalla anterior ('DocumentScreen') que la edición fue un éxito.
                             navController.previousBackStackEntry
                                 ?.savedStateHandle
-                                ?.set("edit_success", true)
+                                ?.set(Document.KEY_EDIT_SUCCESS, true)
                             navController.popBackStack()
                         }
                     }
@@ -235,7 +235,7 @@ fun NavigationWrapper(
             val documentViewModel: DocumentViewModel = hiltViewModel()
             // Recogemos el resultado que nos manda la pantalla Home.
             val editSuccess by navBackStackEntry.savedStateHandle
-                .getStateFlow("edit_success", false) // Valor inicial 'false'
+                .getStateFlow(Document.KEY_EDIT_SUCCESS, false) // Valor inicial 'false'
                 .collectAsStateWithLifecycle()
 
             LaunchedEffect(editSuccess) {
@@ -244,7 +244,7 @@ fun NavigationWrapper(
                     documentViewModel.loadLastRegisteredMonth()
                     // Y MUY IMPORTANTE: reseteamos el estado para que no se vuelva
                     // a ejecutar si solo hay una recomposición.
-                    navBackStackEntry.savedStateHandle["edit_success"] = false
+                    navBackStackEntry.savedStateHandle[Document.KEY_EDIT_SUCCESS] = false
                 }
             }
 

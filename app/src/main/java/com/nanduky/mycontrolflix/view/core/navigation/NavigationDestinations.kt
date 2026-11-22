@@ -65,7 +65,9 @@ sealed interface NavigationDestinations {
 
     /** Pantalla de gestión de documentos (Acceso desde el Menú Lateral). */
     @Serializable
-    data object Document : NavigationDestinations
+    data object Document : NavigationDestinations {
+        const val KEY_EDIT_SUCCESS = "edit_success"
+    }
 
     /** Pantalla de archivo histórico (Acceso desde el Menú Lateral). */
     @Serializable
