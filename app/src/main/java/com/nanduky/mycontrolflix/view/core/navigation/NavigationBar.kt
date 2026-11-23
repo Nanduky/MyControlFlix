@@ -19,11 +19,11 @@ import com.nanduky.mycontrolflix.ui.theme.MyTheme
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.DietsYears
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.Home
 
-/**
+/*
  * Autor: Fernando Piñón (nanduky)
  * Archivo: NavigationBar
  * Fecha de creación: 24/08/2025 a las 19:19
- * Fechas de Revisión: 01/05/2026
+ * Fechas de Revisión: 23/11/2026
  * Para la barra de navegación de la zona de
  * abajo  de la pantalla con los precios de las dietas
  *
@@ -127,7 +127,7 @@ fun RowScope.ControlFlixItem(
         icon = {
             Icon(
                 painter = painterResource(id = navItem.iconResId),
-                contentDescription = label,
+                contentDescription = null,
             )
         },
         label = { MyAppText(label) },
