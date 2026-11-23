@@ -7,7 +7,7 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
  * Autor: Fernando Piñón (nanduky)
  * Archivo: NavControllerExtensions.kt
  * Fecha de creación: 12/02/2026 a las 23:16
- * Fecha de revisión: 22/11/2026
+ * Fecha de revisión: 23/11/2026
  *
  */
 
@@ -55,12 +55,16 @@ fun NavController.navigateToSettings() {
  * Navega a la pantalla de otras actividades.
  */
 fun NavController.navigateToOtherActivity() {
-    navigate(NavigationDestinations.OtherActivity)
+    navigate(NavigationDestinations.OtherActivity){
+        launchSingleTop = true
+    }
 }
 
 /**
  * Navega al listado de años de las dietas.
  */
 fun NavController.navigateToDietsYears() {
-    navigate(NavigationDestinations.DietsYears)
+    navigate(NavigationDestinations.DietsYears){
+        launchSingleTop = true
+    }
 }
