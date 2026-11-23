@@ -15,10 +15,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavController
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.ui.components.MyAppBoxHeader
 import com.nanduky.mycontrolflix.ui.components.MyAppStyleButton
@@ -28,48 +26,44 @@ import com.nanduky.mycontrolflix.ui.theme.Dimens
  * Autor: Fernando Piñón (nanduky)
  * Archivo: DietsAniosScreen.kt
  * Fecha de creación: 15/08/2025 a las 9:19
+ * Fecha de revisión: 23/11/2026
  * Archivo que contiene la vista de los años que hay dietas
  *
- * Revisado
  */
-
 
 @Composable
 fun DietasAniosList(
     dietsAniosViewModel: DietsAniosViewModel = hiltViewModel(),
-    navController: NavController,
     onClickAnio: (Int) -> Unit,
-    onBottomBarChange: (@Composable () -> Unit) -> Unit
 ) {
-
     // Acceder al viewModel
     val uiState by dietsAniosViewModel.uiState.collectAsStateWithLifecycle()
     // Variable que contendrá los colores de MaterialTheme
     val myColors = MaterialTheme.colorScheme
 
-
     LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(myColors.background)
-            .padding(top =  16.dp)
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .background(myColors.background)
+                .padding(top = Dimens.SpacingL),
     ) {
         item {
             MyAppBoxHeader(
                 text = stringResource(R.string.diets_anios_screen_label_years),
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
             )
         }
 
-        item { Spacer(modifier = Modifier.height(16.dp)) }
-
+        item { Spacer(modifier = Modifier.height(Dimens.SpacingL)) }
 
         // Invertimos la lista para mostrar del año más reciente al más antiguo
         items(items = uiState.newListAnios) { anio ->
             Box(
-                modifier = Modifier
-                    .padding(vertical = Dimens.SpacingXS, horizontal = Dimens.SpacingL)
-                    .clickable(onClick = { onClickAnio(anio) })
+                modifier =
+                    Modifier
+                        .padding(vertical = Dimens.SpacingXS, horizontal = Dimens.SpacingL)
+                        .clickable(onClick = { onClickAnio(anio) }),
             ) {
                 MyAppStyleButton(
                     text = stringResource(R.string.diets_anios_screen_button_year, anio),
@@ -78,8 +72,4 @@ fun DietasAniosList(
         }
     }
 }
-
-
-
-
 

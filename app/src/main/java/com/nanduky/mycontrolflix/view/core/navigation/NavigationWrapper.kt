@@ -305,9 +305,7 @@ fun NavigationWrapper(
                 onActionsChange { MyAppIconHome(onClick = navController::navigateToHome) }
             }
             DietasAniosList(
-                onBottomBarChange = onBottomBarChange,
                 dietsAniosViewModel = aniosViewModel,
-                navController = navController,
                 onClickAnio = { anio ->
                     // Navega a la pantalla que muestra las dietas para el año seleccionado.
                     navController.navigate(Diets(anio))
