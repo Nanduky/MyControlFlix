@@ -7,7 +7,8 @@ import java.util.Locale
 /*
  * Autor: Fernando Piñón (nanduky)
  * Archivo: DateUtilsTest.kt
- * Fecha de creación: 12/04/2026 a las 14:09
+ * Fecha de creación: 12/04/2026
+ * Fecha de revisión: 22/11/2026
  *
  */
 
@@ -16,6 +17,7 @@ class DateUtilsTest {
     fun `toDayOfWeekName devuelve Domingo para el dia de hoy`() {
         // 12/04/2026 es Domingo
         val fecha = "12/04/2026"
+        // Blindaje: Usamos forLanguageTag para evitar el constructor obsoleto (deprecated)
         val resultado = fecha.toDayOfWeekName(Locale.forLanguageTag("es-ES"))
         assertEquals("Domingo", resultado)
     }
@@ -30,7 +32,7 @@ class DateUtilsTest {
     @Test
     fun `getDayOfWeekAsInt devuelve 7 para un domingo`() {
         val fecha = "12/04/2026"
-        // Según tu nueva lógica ISO: 1=Lunes, 7=Domingo
+        // Según ISO-8601: 1=Lunes, 7=Domingo
         assertEquals(7, fecha.getDayOfWeekAsInt())
     }
 
@@ -41,8 +43,9 @@ class DateUtilsTest {
     }
 
     @Test
-    fun `fecha vacia o invalida no rompe la app`() {
-        assertEquals("", "".toDayOfWeekName())
-        assertEquals(-1, "esto-no-es-una-fecha".getDayOfWeekAsInt())
+    fun `fecha vacia o invalida devuelve constantes de error`() {
+        // Blindaje MGU-T: Comprobamos contra las constantes de DateConstants
+        assertEquals(DateConstants.EMPTY_DATE_NAME, "".toDayOfWeekName())
+        assertEquals(DateConstants.INVALID_DAY_INT, "esto-no-es-una-fecha".getDayOfWeekAsInt())
     }
 }
