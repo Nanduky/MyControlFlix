@@ -1,13 +1,13 @@
 package com.nanduky.mycontrolflix.view.core.navigation
 
-import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle // <- añadido
+import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import kotlinx.serialization.Serializable
 
 /*
  * Autor: Fernando Piñón (nanduky)
  * Archivo: NavigationDestinations.kt
  * Fecha de creación: 12/10/2025 a las 22:04
- * Fecha de revisión 01/05/2026
+ * Fecha de revisión 23/11/2026
  *
  */
 
