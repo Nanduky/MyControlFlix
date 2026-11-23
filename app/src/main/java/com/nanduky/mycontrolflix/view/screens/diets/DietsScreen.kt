@@ -19,12 +19,13 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.ui.components.MyAppText
 import com.nanduky.mycontrolflix.view.core.navigation.MyNavigationBarDietas
-import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations
+import com.nanduky.mycontrolflix.view.core.navigation.navigateToHome
 
 /*
  * Autor: Fernando Piñón (nanduky)
  * Archivo: DietsScreen
  * Fecha de creación: 27/07/2025 a las 7:58
+ * Fecha de revisión: 23/11/2026
  * Archivo que contiene la pantalla de Dietas y
  * la buttonBar en la misma screen
  *
@@ -48,12 +49,7 @@ fun DietsScreen(navController: NavController) {
             MyNavigationBarDietas(
                 currentDestination = currentDestination,
                 onNavigateToHome = {
-                    navController.navigate(NavigationDestinations.Home()) {
-                        popUpTo(navController.graph.startDestinationId) {
-                            inclusive = false
-                        }
-                        launchSingleTop = true
-                    }
+                    navController.navigateToHome()
                 },
                 onBack = {
                     navController.popBackStack()
@@ -63,10 +59,10 @@ fun DietsScreen(navController: NavController) {
     ) { innerPadding ->
         Box(
             Modifier
-                .fillMaxSize() // Nueva linea
+                .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
                 .padding(innerPadding),
-            contentAlignment = Alignment.Center, // Nueva línea, centra el box
+            contentAlignment = Alignment.Center,
         ) {
             // Lógica para mostrar contenido basado en uiState
             if (uiState.isLoading) {
@@ -76,7 +72,7 @@ fun DietsScreen(navController: NavController) {
                 MyAppText(text = uiState.error ?: stringResource(R.string.diets_screen_error_unknown))
             } else if (uiState.dietGroups.isNotEmpty()) {
                 // No hay error de carga
-                MostrarDietasPorAnio(dietGroups = uiState.dietGroups) // Usamos el !! porque ya comprobamos que no es null
+                MostrarDietasPorAnio(dietGroups = uiState.dietGroups)
             } else {
                 MyAppText(text = stringResource(R.string.diets_screen_data_no_available))
             }
