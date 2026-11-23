@@ -55,7 +55,7 @@ fun NavController.navigateToSettings() {
  * Navega a la pantalla de otras actividades.
  */
 fun NavController.navigateToOtherActivity() {
-    navigate(NavigationDestinations.OtherActivity){
+    navigate(NavigationDestinations.OtherActivity) {
         launchSingleTop = true
     }
 }
@@ -64,7 +64,7 @@ fun NavController.navigateToOtherActivity() {
  * Navega al listado de años de las dietas.
  */
 fun NavController.navigateToDietsYears() {
-    navigate(NavigationDestinations.DietsYears){
+    navigate(NavigationDestinations.DietsYears) {
         launchSingleTop = true
     }
 }
