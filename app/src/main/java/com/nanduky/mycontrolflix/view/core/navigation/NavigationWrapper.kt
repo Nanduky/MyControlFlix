@@ -16,7 +16,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -28,6 +27,7 @@ import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.ui.components.MyAppIconHome
 import com.nanduky.mycontrolflix.ui.components.icons.MyAppBackNavIcons
+import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.Archive
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.Diets
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.DietsYears
@@ -51,12 +51,11 @@ import com.nanduky.mycontrolflix.view.screens.home.OthersActivityScreen
 import com.nanduky.mycontrolflix.view.screens.settings.MySettingScreen
 import kotlinx.coroutines.flow.collectLatest
 
-/**
+/*
  * Autor: Fernando Piñón (nanduky)
  * Archivo: NavigationWrapper.kt
  * Fecha de creación: 26/07/2025 a las 9:37
- * Fecha de revisión 03/05/2026
- *
+ * Fecha de revisión 23/11/2026
  *
  * Composable principal que define el grafo de navegación de la aplicación.
  *
@@ -94,7 +93,7 @@ fun NavigationWrapper(
                             contentDescription = cancelDescription,
                             modifier =
                                 Modifier
-                                    .padding(end = 25.dp)
+                                    .padding(end = Dimens.SpacingXL)
                                     .clickable {
                                         homeViewModel.handleAction(HomeAction.OnCancelEdit)
                                     },
@@ -137,8 +136,10 @@ fun NavigationWrapper(
 
             // El LaunchedEffect ahora reacciona a los cambios de estas variables de estado
             LaunchedEffect(dietTypeResult, dietNameResult) {
-                if (dietTypeResult != null && dietNameResult != null) {
-                    homeViewModel.onDietResultReturned(dietTypeResult!!, dietNameResult!!)
+                val currentType = dietTypeResult
+                val currentName = dietNameResult
+                if (currentType != null && currentName != null) {
+                    homeViewModel.onDietResultReturned(currentType, currentName)
 
                     // Limpiamos el estado para que no se vuelva a procesar
                     navBackStackEntry.savedStateHandle.remove<EnumDietaDetalle>(SelectedDiets.KEY_DIET_TYPE)
