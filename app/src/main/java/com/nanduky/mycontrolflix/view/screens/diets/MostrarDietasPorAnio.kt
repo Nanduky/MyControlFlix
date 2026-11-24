@@ -1,5 +1,7 @@
 package com.nanduky.mycontrolflix.view.screens.diets
 
+import android.content.res.Configuration
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -12,11 +14,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import com.nanduky.mycontrolflix.R
+import com.nanduky.mycontrolflix.domain.model.Diet
+import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.ui.components.MyAppBoxHeader
 import com.nanduky.mycontrolflix.ui.components.MyAppGridCell
 import com.nanduky.mycontrolflix.ui.theme.Dimens
+import com.nanduky.mycontrolflix.ui.theme.MyControlFlixTheme
 import com.nanduky.mycontrolflix.ui.theme.MyTheme
+import com.nanduky.mycontrolflix.utils.toSpanishEuroFormat
 import java.util.Locale
 
 /*
@@ -33,10 +40,13 @@ import java.util.Locale
  * @param dietGroups La lista de grupos de dietas (ej: "NACIONAL", "TIR", etc.).
  */
 @Composable
-fun MostrarDietasPorAnio(dietGroups: List<DietGroupUiModel>) {
+fun MostrarDietasPorAnio(
+    dietGroups: List<DietGroupUiModel>,
+    modifier: Modifier = Modifier,
+) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(count = 2),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         contentPadding = PaddingValues(horizontal = Dimens.SpacingL),
         horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingXS),
         verticalArrangement = Arrangement.spacedBy(Dimens.SpacingXS),
@@ -45,7 +55,7 @@ fun MostrarDietasPorAnio(dietGroups: List<DietGroupUiModel>) {
         dietGroups.forEach { dietGroup ->
             // PINTAMOS LA CABECERA DEL GRUPO (Ej: "NACIONAL")
             item(
-                // Año (ocupa 2 columnas)
+                // Titulo (ocupa 2 columnas)
                 span = { GridItemSpan(currentLineSpan = 2) },
                 key = "header_${dietGroup.groupName}",
             ) {
@@ -75,7 +85,7 @@ fun MostrarDietasPorAnio(dietGroups: List<DietGroupUiModel>) {
                 item(key = "price_${dietItem.id}") {
                     MyAppGridCell(
                         // Formateamos el precio para que muestre 2 decimales y el símbolo €
-                        text = "%,.2f €".format(dietItem.precio),
+                        text = dietItem.precio.toSpanishEuroFormat(),
                         backgroundColor = MyTheme.colors.onPrimary,
                         textColor = MyTheme.colors.primary,
                         fontWeight = FontWeight.Bold,
@@ -83,7 +93,7 @@ fun MostrarDietasPorAnio(dietGroups: List<DietGroupUiModel>) {
                 }
             }
 
-            // 3. ¡LÓGICA DE TOTALES! Si no es la dieta de Plaza, mostrar el total
+            // 3. LÓGICA DE TOTALES: Si el grupo requiere mostrar total
             if (dietGroup.showTotal) {
                 // Espacio en blanco antes del total
                 item(
@@ -106,7 +116,7 @@ fun MostrarDietasPorAnio(dietGroups: List<DietGroupUiModel>) {
                 // El valor del total, con otro color para destacarlo
                 item(key = "total_value_${dietGroup.groupName}") {
                     MyAppGridCell(
-                        text = "%,.2f €".format(dietGroup.total),
+                        text = dietGroup.total.toSpanishEuroFormat(),
                         // Color secundario para destacar
                         backgroundColor = MyTheme.colors.secondary,
                         textColor = MyTheme.colors.onSecondary,
@@ -115,7 +125,7 @@ fun MostrarDietasPorAnio(dietGroups: List<DietGroupUiModel>) {
                 }
             }
 
-            // Separador del año
+            // Separador de grupo
             item(
                 span = { GridItemSpan(2) },
                 key = "footer_spacer_${dietGroup.groupName}",
@@ -125,3 +135,69 @@ fun MostrarDietasPorAnio(dietGroups: List<DietGroupUiModel>) {
         }
     }
 }
+
+@Preview(
+    showBackground = true,
+    name = "MostrarDietasPorAnio - Modo Oscuro",
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+)
+@Composable
+private fun MostrarDietasPorAnioPreview() {
+    val mockPlaza =
+        DietGroupUiModel(
+            groupName = "PLAZA",
+            dietItems =
+                listOf(
+                    Diet(
+                        id = 1,
+                        anio = 2026,
+                        ambito = "PLAZA",
+                        tipoDieta = EnumDietaDetalle.COMIDA.name,
+                        esAdr = false,
+                        precio = 15.0,
+                        nombreDescriptivo = "Comida",
+                        ordenEnGrupo = 1,
+                    ),
+                ),
+            showTotal = false,
+            total = 0.0,
+        )
+
+    val mockNacional =
+        DietGroupUiModel(
+            groupName = "NACIONAL",
+            dietItems =
+                listOf(
+                    Diet(
+                        id = 2,
+                        anio = 2026,
+                        ambito = "NACIONAL",
+                        tipoDieta = EnumDietaDetalle.COMIDA.name,
+                        esAdr = false,
+                        precio = 35.0,
+                        nombreDescriptivo = "Nacional Comida",
+                        ordenEnGrupo = 1,
+                    ),
+                    Diet(
+                        id = 3,
+                        anio = 2026,
+                        ambito = "NACIONAL",
+                        tipoDieta = EnumDietaDetalle.CENA.name,
+                        esAdr = false,
+                        precio = 50.0,
+                        nombreDescriptivo = "Nacional Cena",
+                        ordenEnGrupo = 2,
+                    ),
+                ),
+            showTotal = true,
+            total = 85.0,
+        )
+
+    MyControlFlixTheme(darkTheme = true) {
+        MostrarDietasPorAnio(
+            dietGroups = listOf(mockPlaza, mockNacional),
+            modifier = Modifier.background(MyTheme.colors.background),
+        )
+    }
+}
+
