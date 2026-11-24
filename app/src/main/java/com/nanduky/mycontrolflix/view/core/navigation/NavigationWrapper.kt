@@ -341,9 +341,20 @@ fun NavigationWrapper(
                 onActionsChange { }
             }
             SelectedDietScreen(
-                navController = navController,
                 dietType = ruta.dietType,
                 dietList = ruta.dietNames,
+                onDietSelected = { selectedDietName ->
+                    navController.previousBackStackEntry?.savedStateHandle?.set(
+                        SelectedDiets.KEY_DIET_TYPE,
+                        ruta.dietType,
+                    )
+                    navController.previousBackStackEntry?.savedStateHandle?.set(
+                        SelectedDiets.KEY_DIET_NAME,
+                        selectedDietName,
+                    )
+                    navController.popBackStack()
+                },
+                onNavigateToHome = navController::navigateToHome,
             )
         }
     }
