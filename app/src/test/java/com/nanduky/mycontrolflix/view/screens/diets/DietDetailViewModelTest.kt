@@ -25,6 +25,7 @@ import org.robolectric.RobolectricTestRunner
  * Autor: Fernando Piñón (nanduky)
  * Archivo: DietDetailViewModelTest.kt
  * Fecha de creación: 23/11/2026 a las 14:01
+ * Fecha de revisión: 24/11/2026
  *
  */
 
@@ -94,6 +95,9 @@ class DietDetailViewModelTest {
             // Verificamos que PLAZA va antes que NACIONAL
             assertEquals("PLAZA", state.dietGroups[0].groupName)
             assertEquals("NACIONAL", state.dietGroups[1].groupName)
+            assertEquals(false, state.dietGroups[0].showTotal)
+            assertEquals(true, state.dietGroups[1].showTotal)
+            assertEquals(30.0, state.dietGroups[1].total, 0.001)
         }
 
     @Test

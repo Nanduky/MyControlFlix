@@ -21,7 +21,7 @@ import javax.inject.Inject
  * Autor: Fernando Piñón (nanduky)
  * Archivo: DietDetailViewModel.kt
  * Fecha de creación: 26/09/2025 a las 18:05
- * Fecha de revisión: 23/11/2026
+ * Fecha de revisión: 24/11/2026
  */
 
 // Crea el ViewModel
@@ -73,9 +73,16 @@ class DietDetailViewModel
             return diets
                 .groupBy { it.ambito } // Agrupa la lista por el campo "ambito"
                 .map { (ambito, dietasList) ->
+                    // Ordena para consistencia
+                    val sortedItems = dietasList.sortedBy { it.ordenEnGrupo }
+                    // Regla de negocio, Si NO es Plaza, debe mostrar total
+                    val showTotal = !ambito.equals(EnumDietaGeneral.PLAZA.name, ignoreCase = true)
+                    val total = if (showTotal) sortedItems.sumOf { it.precio } else 0.0
                     DietGroupUiModel(
                         groupName = ambito,
-                        dietItems = dietasList.sortedBy { it.ordenEnGrupo }, // Ordena para consistencia
+                        dietItems = sortedItems,
+                        showTotal = showTotal,
+                        total = total,
                     )
                 }.sortedWith(compareBy { customGroupOrder.indexOf(it.groupName) }) // Orden personalizado
         }
@@ -88,6 +95,10 @@ data class DietGroupUiModel(
     val groupName: String,
     // La lista de dietas de ese grupo
     val dietItems: List<Diet>,
+    // Comprobar si muestra el total
+    val showTotal: Boolean = false,
+    // Valor calculado
+    val total: Double = 0.0,
 )
 
 // Define tu UiState

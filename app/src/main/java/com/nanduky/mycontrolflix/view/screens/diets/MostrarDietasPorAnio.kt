@@ -10,7 +10,9 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.ui.components.MyAppBoxHeader
 import com.nanduky.mycontrolflix.ui.components.MyAppGridCell
 import com.nanduky.mycontrolflix.ui.theme.Dimens
@@ -21,6 +23,7 @@ import java.util.Locale
  * Autor: Fernando Piñón (nanduky)
  * Archivo: MostrarDietasPorAnio.kt
  * Fecha de creación: 28/08/2025 a las 11:27
+ * Fecha de revisión: 24/11/2026
  * Contenedor para mostrar los precios de las dietas
  *
  */
@@ -31,20 +34,20 @@ import java.util.Locale
  */
 @Composable
 fun MostrarDietasPorAnio(dietGroups: List<DietGroupUiModel>) {
-
     LazyVerticalGrid(
         columns = GridCells.Fixed(count = 2),
         modifier = Modifier.fillMaxWidth(),
         contentPadding = PaddingValues(horizontal = Dimens.SpacingL),
         horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingXS),
-        verticalArrangement = Arrangement.spacedBy(Dimens.SpacingXS)
+        verticalArrangement = Arrangement.spacedBy(Dimens.SpacingXS),
     ) {
         // --- BUCLE PRINCIPAL: Recorremos los grupos de dietas ---
         dietGroups.forEach { dietGroup ->
             // PINTAMOS LA CABECERA DEL GRUPO (Ej: "NACIONAL")
             item(
-                span = { GridItemSpan(currentLineSpan = 2) },// Año (ocupa 2 columnas)
-                key = "header_${dietGroup.groupName}"
+                // Año (ocupa 2 columnas)
+                span = { GridItemSpan(currentLineSpan = 2) },
+                key = "header_${dietGroup.groupName}",
             ) {
                 MyAppBoxHeader(
                     text = dietGroup.groupName.replaceFirstChar { it.titlecase(Locale.getDefault()) },
@@ -52,7 +55,7 @@ fun MostrarDietasPorAnio(dietGroups: List<DietGroupUiModel>) {
                     textColor = MyTheme.colors.onPrimary,
                     fontWeight = FontWeight.Bold,
                     applyInternalPadding = false,
-                    fontSize = Dimens.FontSize2XL
+                    fontSize = Dimens.FontSize2XL,
                 )
             }
 
@@ -75,20 +78,17 @@ fun MostrarDietasPorAnio(dietGroups: List<DietGroupUiModel>) {
                         text = "%,.2f €".format(dietItem.precio),
                         backgroundColor = MyTheme.colors.onPrimary,
                         textColor = MyTheme.colors.primary,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
                     )
                 }
             }
 
             // 3. ¡LÓGICA DE TOTALES! Si no es la dieta de Plaza, mostrar el total
-            if (dietGroup.groupName != "PLAZA") {
-                // Calculamos el total sumando los precios de los items del grupo
-                val total = dietGroup.dietItems.sumOf { it.precio }
-
+            if (dietGroup.showTotal) {
                 // Espacio en blanco antes del total
                 item(
                     span = { GridItemSpan(2) },
-                    key = "spacer_total_${dietGroup.groupName}"
+                    key = "spacer_total_${dietGroup.groupName}",
                 ) {
                     Spacer(modifier = Modifier.height(Dimens.SpacingXS))
                 }
@@ -96,30 +96,30 @@ fun MostrarDietasPorAnio(dietGroups: List<DietGroupUiModel>) {
                 // La etiqueta "Total"
                 item(key = "total_label_${dietGroup.groupName}") {
                     MyAppGridCell(
-                        text = "Total:", // Puedes usar un string resource aquí
+                        text = stringResource(R.string.header_total) + ":",
                         backgroundColor = MyTheme.colors.primary,
                         textColor = MyTheme.colors.onPrimary,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
                     )
                 }
 
                 // El valor del total, con otro color para destacarlo
                 item(key = "total_value_${dietGroup.groupName}") {
                     MyAppGridCell(
-                        text = "%,.2f €".format(total),
-                        backgroundColor = MyTheme.colors.secondary, // Color secundario para destacar
+                        text = "%,.2f €".format(dietGroup.total),
+                        // Color secundario para destacar
+                        backgroundColor = MyTheme.colors.secondary,
                         textColor = MyTheme.colors.onSecondary,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
                     )
                 }
             }
 
-
             // Separador del año
             item(
-                span = { GridItemSpan(2)},
-                    key = "footer_spacer_${dietGroup.groupName}"
-                ) {
+                span = { GridItemSpan(2) },
+                key = "footer_spacer_${dietGroup.groupName}",
+            ) {
                 Spacer(modifier = Modifier.height(height = Dimens.HeightRowM))
             }
         }
