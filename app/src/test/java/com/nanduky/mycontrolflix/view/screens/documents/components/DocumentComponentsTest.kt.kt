@@ -18,7 +18,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /*
  * Autor: Fernando Piñón (nanduky)
- * Archivo: DocumentActionsBottomBarTest.kt
+ * Archivo: DocumentComponentsTest.kt
  * Fecha de creación: 26/11/2026 a las 20:33
  *
  */
@@ -26,7 +26,7 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [33], qualifiers = "w360dp-h640dp-xhdpi")
-class DocumentActionsBottomBarTest {
+class DocumentComponentsTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
