@@ -71,7 +71,7 @@ fun DocumentScreen(
             // Si hay selección, devolvemos un Composable que pinta la barra.
             {
                 DocumentActionsBottomBar(
-                    fechasSeleccionadas = state.fechasSeleccionadas,
+                    selectedCount = state.fechasSeleccionadas.size,
                     totalDias = state.numDiasMes, // Le pasamos el total de días
                     onSelectAllClick = { documentViewModel.onSelectAll() },
                     onDeleteClick = { documentViewModel.onResetSelected() },
