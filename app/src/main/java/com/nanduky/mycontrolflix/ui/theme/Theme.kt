@@ -55,7 +55,7 @@ private val LightColorScheme =
 // -------------------------------------------------------------------------------
 @Composable
 fun MyControlFlixTheme(
-    darkTheme: Boolean = true, // Todo Bloqueado temporalmente a tema oscura
+    darkTheme: Boolean = true, // TODO Bloqueado temporalmente a tema oscura
     // darkTheme: Boolean = isSystemInDarkTheme(),
     // Dynamic color is available on Android 12+
     dynamicColor: Boolean = false,
