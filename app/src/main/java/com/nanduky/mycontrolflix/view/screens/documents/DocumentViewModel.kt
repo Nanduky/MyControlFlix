@@ -10,7 +10,6 @@ import com.nanduky.mycontrolflix.domain.usecase.UseCaseResetDays
 import com.nanduky.mycontrolflix.utils.getDayOfWeekAsInt
 import com.nanduky.mycontrolflix.utils.toDayOfWeekName
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,12 +23,13 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.seconds
 
 /*
 * Autor: Fernando Piñón (nanduky)
 * Archivo: DocumentViewModel.kt
 * Fecha de creación: 02/11/2025 a las 19:26
-* Fecha de revisión 12/04/2026
+* Fecha de revisión 27/11/2026
 *
 */
 
@@ -46,6 +46,13 @@ class DocumentViewModel
         private val useCaseResetDays: UseCaseResetDays,
         private val userPreferencesRepository: UserPreferencesRepository,
     ) : ViewModel() {
+        companion object {
+            private const val MINUTOS_JORNADA_CORTA_EXTRA = 240
+            private const val IMPORTE_EXTRA_CORTO = 50.0
+            private const val IMPORTE_EXTRA_LARGO = 100.0
+            private val DELAY_BORRADO = 3.seconds
+        }
+
         // --- ESTADO ---
         private val _uiState = MutableStateFlow(DocumentState())
         val uiState: StateFlow<DocumentState> = _uiState.asStateFlow()
@@ -68,10 +75,14 @@ class DocumentViewModel
          * @param newZoomLevel El nuevo nivel de zoom.
          */
         fun onZoomChanged(newZoomLevel: Float) {
-            updateStateAndPersist(_uiState.value.copy(zoomLevel = newZoomLevel))
+            _uiState.update { currentState ->
+                val updatedState = currentState.copy(zoomLevel = newZoomLevel)
+                persistZoomLevel(newZoomLevel)
+                updatedState
+            }
         }
 
-        // Función para los dias seleccionados
+        // Función para los días seleccionados
         fun onDiaSeleccionado(fecha: String) {
             _uiState.update { currentState ->
                 val seleccionActual = currentState.fechasSeleccionadas.toMutableList()
@@ -141,8 +152,8 @@ class DocumentViewModel
             // Lanzar corrutina con delay para el borrado definitivo
             resetJob?.cancel() // Cancela el borrado
             resetJob =
-                viewModelScope.launch(Dispatchers.IO) {
-                    delay(3000)
+                viewModelScope.launch {
+                    delay(DELAY_BORRADO)
                     // Si no se cancela, ejecutamos el borrado definitivo
                     useCaseResetDays(fechasAResetear)
                 }
@@ -207,7 +218,7 @@ class DocumentViewModel
                         _uiState.update {
                             it.copy(
                                 isLoading = false,
-                                isError = false, // No hay error en este caso?
+                                isError = false, // ¿No hay error en este caso?
                                 hasData = false,
                                 dias = emptyList(),
                             )
@@ -244,17 +255,20 @@ class DocumentViewModel
             }
             // Extraer la fecha del último mes registrado y el número de días
             val fechaDeReferencia = diasTrabajados.first().fecha
-            // Comprobar si la fecha el valida, Si no, devolver una lista vacía
+            // Comprobar si la fecha es válida, Si no, devolver una lista vacía
             val totalDiasDelMes = extractNumDiasMes(fechaDeReferencia) ?: return emptyList()
 
-            val mesYAnio = fechaDeReferencia.substring(3) // "11/2025"
+            val partesFecha = fechaDeReferencia.split("/")
+            if (partesFecha.size < 3) return emptyList()
+            val mesYAnio = "${partesFecha[1]}/${partesFecha[2]}" // "11/2025"
+
             // Mapa para los días trabajados
             val diasTrabajadosMap =
                 diasTrabajados.associateBy { dia ->
                     dia.fecha
                         .split("/")
-                        .first()
-                        .toInt()
+                        .firstOrNull()
+                        ?.toIntOrNull() ?: 0
                 }
 
             // Crear la lista completa del mes
@@ -267,7 +281,7 @@ class DocumentViewModel
             dias.map { dia ->
                 val esFinDeSemana = dia.fecha.getDayOfWeekAsInt().let { it == 6 || it == 7 }
                 if (esFinDeSemana && dia.totalMinutos > 0) {
-                    val nuevosExtras = if (dia.totalMinutos <= 240) 50.0 else 100.0
+                    val nuevosExtras = if (dia.totalMinutos <= MINUTOS_JORNADA_CORTA_EXTRA) IMPORTE_EXTRA_CORTO else IMPORTE_EXTRA_LARGO
                     dia.copy(extras = nuevosExtras)
                 } else {
                     dia
@@ -295,7 +309,7 @@ class DocumentViewModel
         ): Dia {
             val fechaRelleno = String.format(Locale.ROOT, "%02d/%s", diaDelMes, mesYAnio)
 
-            // El resto de campos usan sus valores por defecto (0, 0.0, "", false)
+            // El resto de campos usan sus valores por defecto (0, 0.0,"", false)
             return Dia(
                 fecha = fechaRelleno,
                 diaSemana = fechaRelleno.toDayOfWeekName(),
@@ -314,11 +328,10 @@ class DocumentViewModel
         /**
          * Actualiza el estado de la UI y lo persiste en DataStore.
          */
-        private fun updateStateAndPersist(newState: DocumentState) {
-            _uiState.value = newState
+        private fun persistZoomLevel(newZoomLevel: Float) {
             viewModelScope.launch {
                 // Suponiendo que tienes un userPreferencesRepository como en HomeViewModel
-                userPreferencesRepository.saveDocumentState(newState)
+                userPreferencesRepository.saveDocumentState(_uiState.value.copy(zoomLevel = newZoomLevel))
             }
         }
     }
