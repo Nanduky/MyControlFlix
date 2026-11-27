@@ -55,7 +55,7 @@ import kotlinx.coroutines.flow.collectLatest
  * Autor: Fernando Piñón (nanduky)
  * Archivo: NavigationWrapper.kt
  * Fecha de creación: 26/07/2025 a las 9:37
- * Fecha de revisión 23/11/2026
+ * Fecha de revisión 26/11/2026
  *
  * Composable principal que define el grafo de navegación de la aplicación.
  *
@@ -258,7 +258,9 @@ fun NavigationWrapper(
             }
             DocumentScreen(
                 documentViewModel = documentViewModel,
-                navController = navController,
+                onNavigateToEditDay = { fechaAEditar ->
+                    navController.navigate(Home(dateToEdit = fechaAEditar))
+                },
                 onBottomBarChange = onBottomBarChange,
             )
         }

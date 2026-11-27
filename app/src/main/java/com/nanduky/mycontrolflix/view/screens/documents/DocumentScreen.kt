@@ -12,7 +12,6 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,35 +32,39 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavController
+import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.domain.model.Dia
+import com.nanduky.mycontrolflix.ui.components.MyAppText
 import com.nanduky.mycontrolflix.ui.model.EnumCabeceraTabla
 import com.nanduky.mycontrolflix.ui.theme.Dimens
+import com.nanduky.mycontrolflix.ui.theme.MyControlFlixTheme
 import com.nanduky.mycontrolflix.ui.theme.MyTheme
 import com.nanduky.mycontrolflix.utils.dosDecimales
 import com.nanduky.mycontrolflix.utils.formatTotalMinutes
 import com.nanduky.mycontrolflix.utils.getDayOfWeekAsInt
-import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations
 import com.nanduky.mycontrolflix.view.screens.documents.components.DocumentActionsBottomBar
 
 /*
  * Autor: Fernando Piñón (nanduky)
  * Archivo: DocumentScreen.kt
  * Fecha de creación: 27/07/2025 a las 7:56
- * Fecha de revisión 12/04/2026
+ * Fecha de revisión 26/11/2026
  *
  * Archivo que contiene la pantalla de Hoja Mensual
  */
 
 @Composable
 fun DocumentScreen(
-    navController: NavController,
-    onBottomBarChange: (@Composable () -> Unit) -> Unit,
     documentViewModel: DocumentViewModel,
+    onNavigateToEditDay: (String) -> Unit,
+    onBottomBarChange: (@Composable () -> Unit) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val state by documentViewModel.uiState.collectAsStateWithLifecycle()
     val enModoSeleccion = state.fechasSeleccionadas.isNotEmpty()
@@ -78,7 +81,7 @@ fun DocumentScreen(
                     onEditClick = {
                         val fechaAEditar = state.fechasSeleccionadas.first()
                         // Navegamos a la ruta Home, pasándole la fecha a editar
-                        navController.navigate(NavigationDestinations.Home(dateToEdit = fechaAEditar))
+                        onNavigateToEditDay(fechaAEditar)
                     },
                     onCancelClick = { documentViewModel.onCancelSelection() },
                 )
@@ -91,6 +94,7 @@ fun DocumentScreen(
 
     // Estado que controla el snackbar
     val snackbarHostState = remember { SnackbarHostState() }
+    val undoLabel = stringResource(R.string.document_screen_undo)
 
     // Se lanza cuando el showUndoDeleteSnackbar cambia a true
     LaunchedEffect(state.showUndoDeleteSnackbar) {
@@ -98,7 +102,7 @@ fun DocumentScreen(
             val result =
                 snackbarHostState.showSnackbar(
                     message = state.undoMessage,
-                    actionLabel = "Deshacer",
+                    actionLabel = undoLabel,
                     duration = SnackbarDuration.Short,
                 )
             // Comprobar si se pulsó el botón "Deshacer"
@@ -110,23 +114,39 @@ fun DocumentScreen(
         }
     }
 
-    // Usar un Scaffold tonto para anclar el snackbar
+    DocumentContent(
+        state = state,
+        snackbarHostState = snackbarHostState,
+        onZoomChanged = documentViewModel::onZoomChanged,
+        onRowLongClick = documentViewModel::onDiaSeleccionado,
+        modifier = modifier,
+    )
+}
+
+@Composable
+fun DocumentContent(
+    state: DocumentState,
+    snackbarHostState: SnackbarHostState,
+    onZoomChanged: (Float) -> Unit,
+    onRowLongClick: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Scaffold(
+        modifier = modifier,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) { contentPadding ->
-
         Box(
             modifier =
                 Modifier
                     .fillMaxSize()
                     .padding(contentPadding)
-                    .padding(bottom = 20.dp),
+                    .padding(bottom = Dimens.SpacingM),
             contentAlignment = Alignment.Center,
         ) {
             when {
                 state.isError -> {
-                    Text(
-                        text = "Ha ocurrido un error al cargar los datos",
+                    MyAppText(
+                        text = stringResource(R.string.document_screen_error_load_data),
                         color = MyTheme.colors.error,
                         fontSize = Dimens.FontSizeXL,
                         textAlign = TextAlign.Center,
@@ -137,16 +157,19 @@ fun DocumentScreen(
                 state.dias.isNotEmpty() -> {
                     TablaDeDocumentos(
                         state = state,
-                        onZoomChanged = documentViewModel::onZoomChanged,
-                        onRowLongClick = { fecha ->
-                            documentViewModel.onDiaSeleccionado(fecha)
-                        },
+                        onZoomChanged = onZoomChanged,
+                        onRowLongClick = onRowLongClick,
                         fechasSeleccionadas = state.fechasSeleccionadas,
                     )
                 }
 
                 !state.hasData && !state.isLoading -> {
-                    Text(text = "No hay datos para mostrar")
+                    MyAppText(
+                        text = stringResource(R.string.document_screen_no_data),
+                        color = MyTheme.colors.onBackground,
+                        fontSize = Dimens.FontSizeM,
+                        textAlign = TextAlign.Center,
+                    )
                 }
             }
         }
@@ -304,6 +327,11 @@ fun TablaDeDocumentos(
         }
 
     val cabeceraTextos = getCabeceraTextos(LocalContext.current)
+    val textoTotales = stringResource(R.string.document_screen_totals)
+    val textoSi = stringResource(R.string.document_screen_yes)
+    val textoNo = stringResource(R.string.document_screen_no)
+    val textoFinde = stringResource(R.string.document_screen_weekend)
+    val textoHoraDefecto = stringResource(R.string.document_screen_default_time)
 
     // todos los colores en un contexto composable
     val tablaColors =
@@ -383,6 +411,8 @@ fun TablaDeDocumentos(
                     colores = tablaColors,
                     totalsPaddingTopPx = totalsPaddingTopPx,
                     isSeleccionada = false,
+                    textoTotales = textoTotales,
+                    textoFinde = textoFinde,
                 )
 
                 // DIBUJAR FILAS DE DATOS
@@ -391,11 +421,11 @@ fun TablaDeDocumentos(
                         listOf(
                             dia.fecha, // Fecha
                             dia.diaSemana, // Día
-                            if (dia.totalMinutos == 0) "00:00" else dia.horaInicio,
-                            if (dia.totalMinutos == 0) "00:00" else dia.horaFinal,
+                            if (dia.totalMinutos == 0) textoHoraDefecto else dia.horaInicio,
+                            if (dia.totalMinutos == 0) textoHoraDefecto else dia.horaFinal,
                             formatTotalMinutes(dia.totalMinutos.toLong()),
                             "",
-                            if (dia.esAdr) "SI" else "NO",
+                            if (dia.esAdr) textoSi else textoNo,
                             "",
                             dia.desayuno.dosDecimales(),
                             dia.comida.dosDecimales(),
@@ -420,13 +450,15 @@ fun TablaDeDocumentos(
                         colores = tablaColors,
                         totalsPaddingTopPx = totalsPaddingTopPx,
                         isSeleccionada = (dia.fecha in fechasSeleccionadas),
+                        textoTotales = textoTotales,
+                        textoFinde = textoFinde,
                     )
                 }
 
                 // Valores fila de totales
                 val totalesTextos =
                     listOf(
-                        "TOTALES", // Fecha
+                        textoTotales, // Fecha
                         "", // Día
                         "", // Inicio
                         "", // Final
@@ -458,6 +490,8 @@ fun TablaDeDocumentos(
                     colores = tablaColors,
                     totalsPaddingTopPx = totalsPaddingTopPx,
                     isSeleccionada = false,
+                    textoTotales = textoTotales,
+                    textoFinde = textoFinde,
                 )
 
                 // Dibujar fila tramos extras si se pasan de las 160 horas mensuales
@@ -497,6 +531,8 @@ fun TablaDeDocumentos(
                         colores = tablaColors,
                         totalsPaddingTopPx = totalsPaddingTopPx,
                         isSeleccionada = false,
+                        textoTotales = textoTotales,
+                        textoFinde = textoFinde,
                     )
                 }
             }
@@ -567,6 +603,8 @@ private fun dibujarFila(
     colores: TablaColors,
     totalsPaddingTopPx: Float,
     isSeleccionada: Boolean,
+    textoTotales: String,
+    textoFinde: String,
 ) {
     val isHeader = rowIndex == -1
     val isTotalsRow = rowIndex == totalFilasDeDatos
@@ -596,7 +634,7 @@ private fun dibujarFila(
         // Dibuja la primera celda con el texto "TOTALES"
         val anchoPrimeraCelda = anchosPx[3]
         drawScope.dibujarCelda(
-            texto = "TOTALES",
+            texto = textoTotales,
             x = currentX,
             y = yPos,
             ancho = anchoPrimeraCelda,
@@ -718,7 +756,7 @@ private fun dibujarFila(
                 // Unimos celdas "Inicio" y "Final"
                 val anchoFinde = anchosPx[colIndex] + anchosPx[colIndex + 1]
                 drawScope.dibujarCelda(
-                    texto = "Fin de semana",
+                    texto = textoFinde,
                     x = currentX,
                     y = yPos,
                     ancho = anchoFinde,
@@ -755,5 +793,50 @@ private fun dibujarFila(
                 colIndex++
             }
         }
+    }
+}
+
+@Preview(
+    showBackground = true,
+    name = "DocumentContent - Modo Oscuro con Datos",
+    device = "spec:width=800dp,height=400dp,orientation=landscape",
+)
+@Composable
+private fun DocumentContentPreview() {
+    MyControlFlixTheme(darkTheme = true) {
+        DocumentContent(
+            state =
+                DocumentState(
+                    dias =
+                        listOf(
+                            Dia(
+                                fecha = "01/04/2026",
+                                diaSemana = "Miércoles",
+                                horaInicio = "08:00",
+                                horaFinal = "16:00",
+                                totalMinutos = 480,
+                                esAdr = true,
+                                desayuno = 10.0,
+                                comida = 20.0,
+                                cena = 0.0,
+                                dormir = 0.0,
+                                totalDietas = 30.0,
+                                extras = 0.0,
+                            ),
+                        ),
+                    hasData = true,
+                    totales =
+                        TotalsState(
+                            totalHoras = 480L,
+                            totalDiasAdr = 1,
+                            totalDesayuno = 10.0,
+                            totalComida = 20.0,
+                            totalDietas = 30.0,
+                        ),
+                ),
+            snackbarHostState = remember { SnackbarHostState() },
+            onZoomChanged = {},
+            onRowLongClick = {},
+        )
     }
 }

@@ -130,6 +130,14 @@
     <string name="header_cena">CENA</string>
     <string name="header_dormir">DORMIR</string>
     <string name="header_extras">EXTRAS</string>
+    <string name="document_screen_error_load_data">Ha ocurrido un error al cargar los datos</string>
+    <string name="document_screen_no_data">No hay datos para mostrar</string>
+    <string name="document_screen_undo">Deshacer</string>
+    <string name="document_screen_totals">TOTALES</string>
+    <string name="document_screen_yes">SI</string>
+    <string name="document_screen_no">NO</string>
+    <string name="document_screen_weekend">Fin de semana</string>
+    <string name="document_screen_default_time">00:00</string>
 
     // MyAppIconHome.kt
     <string name="go_home_icon_description">Ir a inicio</string>
