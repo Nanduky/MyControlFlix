@@ -27,6 +27,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -184,29 +185,30 @@ fun HomeScreen(
                     Modifier
                         .fillMaxWidth()
                         .padding(horizontal = Dimens.SpacingL),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     // Etiqueta ADR
-                    Box(modifier = Modifier.weight(2f)) { LabelADR() }
+                    LabelADR()
+                    Spacer(modifier = Modifier.weight(1f))
 
                     // 🔘 Botón "Sí"
-                    Box(modifier = Modifier.weight(1f)) {
-                        BotonSelectedADR(
-                            strValue = stringResource(R.string.homescreen_radiobutton_yes),
-                            state = EnumADRStatus.SI,
-                            selectedADR = uiState.selectedADR,
-                            onSelectedName = { status -> onAction(HomeAction.OnADRChange(status)) },
-                        )
-                    }
+
+                    BotonSelectedADR(
+                        strValue = stringResource(R.string.homescreen_radiobutton_yes),
+                        state = EnumADRStatus.SI,
+                        selectedADR = uiState.selectedADR,
+                        onSelectedName = { status -> onAction(HomeAction.OnADRChange(status)) },
+                    )
+
+                    Spacer(modifier = Modifier.width(Dimens.SpacingS))
 
                     // 🔘 Botón "No"
-                    Box(modifier = Modifier.weight(1f)) {
-                        BotonSelectedADR(
-                            strValue = stringResource(R.string.homescreen_radiobutton_no),
-                            state = EnumADRStatus.NO,
-                            selectedADR = uiState.selectedADR,
-                            onSelectedName = { status -> onAction(HomeAction.OnADRChange(status)) },
-                        )
-                    }
+                    BotonSelectedADR(
+                        strValue = stringResource(R.string.homescreen_radiobutton_no),
+                        state = EnumADRStatus.NO,
+                        selectedADR = uiState.selectedADR,
+                        onSelectedName = { status -> onAction(HomeAction.OnADRChange(status)) },
+                    )
                 }
             }
 
