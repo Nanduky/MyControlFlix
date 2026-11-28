@@ -2,6 +2,7 @@
 
 package com.nanduky.mycontrolflix.view.screens.home
 
+import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -22,10 +24,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
@@ -34,6 +38,7 @@ import com.nanduky.mycontrolflix.ui.composables.DatePickerBridge
 import com.nanduky.mycontrolflix.ui.composables.TimePickerBridge
 import com.nanduky.mycontrolflix.ui.model.mappers.stringResId
 import com.nanduky.mycontrolflix.ui.theme.Dimens
+import com.nanduky.mycontrolflix.ui.theme.MyControlFlixTheme
 import com.nanduky.mycontrolflix.utils.HandleDoubleBackToExit
 import com.nanduky.mycontrolflix.utils.formatTime
 import com.nanduky.mycontrolflix.utils.formatTotalMinutes
@@ -42,6 +47,7 @@ import com.nanduky.mycontrolflix.utils.formatTotalMinutes
  * Autor: Fernando Piñón (nanduky)
  * Archivo: HomeScreen.kt
  * Fecha de creación: 26/07/2025 a las 9:54
+ * Fecha de revisión 28/11/2026
  *
  */
 
@@ -61,16 +67,23 @@ fun HomeScreen(
     val hoursZeroText = stringResource(R.string.my_homescreen_label_hours_zero)
     val selectedDateText = stringResource(R.string.my_homescreen_label_selected_date)
 
-    // Dialog para la opciones de guardar si existe o no
+    // Dialog para las opciones de guardar si existe o no
     if (uiState.diaDuplicadoParaConfirmar != null) {
-        val titleText = if (uiState.isEditing) "Actualizar Día" else "Día Duplicado"
+        val actualizado = stringResource(R.string.home_dialog_title_update)
+        val duplicado = stringResource(R.string.home_dialog_title_duplicate)
+        val confirmar = R.string.home_dialog_message_update
+        val sobrescribir = R.string.home_dialog_message_overwrite
+        val actualizar = stringResource(R.string.my_homescreen_button_update)
+        val cancelar = stringResource(R.string.my_dialogs_cancel)
+
+        val titleText = if (uiState.isEditing) actualizado else duplicado
         val messageText =
             if (uiState.isEditing) {
-                "La fecha ${uiState.diaDuplicadoParaConfirmar.fecha} ya tiene datos. ¿Confirmas la actualización?"
+                stringResource(confirmar, uiState.diaDuplicadoParaConfirmar.fecha)
             } else {
-                "La fecha ${uiState.diaDuplicadoParaConfirmar.fecha} ya existe. ¿Quieres sobrescribir los datos?"
+                stringResource(sobrescribir, uiState.diaDuplicadoParaConfirmar.fecha)
             }
-        val confirmButtonText = if (uiState.isEditing) "Actualizar" else "Sobrescribir"
+        val confirmButtonText = if (uiState.isEditing) actualizar else stringResource(sobrescribir)
         AlertDialog(
             onDismissRequest = { onAction(HomeAction.OnDismissDialog) },
             title = { Text(text = titleText) },
@@ -82,7 +95,7 @@ fun HomeScreen(
             },
             dismissButton = {
                 Button(onClick = { onAction(HomeAction.OnDismissDialog) }) {
-                    Text("Cancelar")
+                    Text(cancelar)
                 }
             },
         )
@@ -122,7 +135,7 @@ fun HomeScreen(
         ) {
             // Label Fecha
             item { LabelTitle(stringResource(R.string.homescreen_header_date)) }
-            item { Spacer(Modifier.height(5.dp)) }
+            item { Spacer(Modifier.height(Dimens.SpacingXS)) }
 
             // Botones selección días
             item {
@@ -135,11 +148,11 @@ fun HomeScreen(
                         ButtonToday { onAction(HomeAction.OnTodaySelected) }
                     }
                     // Espacio horizontal entre los botones
-                    Spacer(Modifier.width(15.dp))
+                    Spacer(Modifier.width(Dimens.SpacingL))
 
                     // 📅 BOTÓN "OTRO DÍA": abre el diálogo para seleccionar manualmente la fecha
                     Box(modifier = Modifier.weight(1f)) {
-                        // Muestra el dialogo para seleccionar una fecha
+                        // Muestra el diálogo para seleccionar una fecha
                         DatePickerBridge(
                             initialDateMillis = uiState.selectedDateMillis,
                             onDateChange = { day, month, year ->
@@ -153,7 +166,7 @@ fun HomeScreen(
             }
 
             // Spacer
-            item { Spacer(modifier = Modifier.height(15.dp)) }
+            item { Spacer(modifier = Modifier.height(Dimens.SpacingL)) }
             // 🧾 Etiqueta con la fecha seleccionada o mensaje por defecto
             item {
                 val dateToShow = uiState.selectedDate.ifEmpty { selectedDateText }
@@ -230,7 +243,7 @@ fun HomeScreen(
             }
 
             // Spacer entre botones
-            item { Spacer(Modifier.height(5.dp)) }
+            item { Spacer(Modifier.height(Dimens.SpacingXS)) }
 
             // Horas de finalization
             item {
@@ -254,7 +267,7 @@ fun HomeScreen(
             }
 
             // Spacer entre botones
-            item { Spacer(Modifier.height(5.dp)) }
+            item { Spacer(Modifier.height(Dimens.SpacingXS)) }
 
             // Horas trabajadas
             item { LabelTotalHoras(formatTotalMinutes(uiState.totalMinutes)) }
@@ -284,17 +297,13 @@ fun HomeScreen(
                     // Navega a la pantalla de dietas
                     navigateToSelectedDiet(dieta, uiState.selectedADR.name)
                 }
-                Spacer(Modifier.height(5.dp))
+                Spacer(Modifier.height(Dimens.SpacingXS))
             }
 
             // Etiquetas Total dietas y precio totalTotal dietas
             item {
                 // Suma todos los precios del mapa que no sean nulos.
-                val totalDietsPrice =
-                    uiState.selectedDiets.values
-                        .filterNotNull()
-                        .sumOf { it.price }
-                LabelsTotalDiets(totalDietsPrice)
+                LabelsTotalDiets(uiState.totalDietsPrice)
             }
 
             // Spacer separator ******************************** FIN DIETAS ************************
@@ -310,12 +319,14 @@ fun HomeScreen(
                 )
             }
             // Spacer
-            item { Spacer(modifier = Modifier.height(15.dp)) }
+            item { Spacer(modifier = Modifier.height(Dimens.SpacingL)) }
         }
     }
 }
 
-// FALTA EL COMENTARIO
+/**
+ * Acciones que la HomeScreen puede enviar al HomeViewModel.
+ */
 sealed interface HomeAction {
     data class OnADRChange(
         val selectedADR: EnumADRStatus,
@@ -349,3 +360,31 @@ sealed interface HomeAction {
 
     object OnCancelEdit : HomeAction
 }
+
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES) // <-- NUEVO
+@Composable // <-- NUEVO
+private fun HomeScreenPreview() { // <-- NUEVO
+    MyControlFlixTheme(darkTheme = true) {
+        // <-- NUEVO
+        Surface(color = MaterialTheme.colorScheme.background) {
+            // <-- NUEVO
+            HomeScreen(
+                // <-- NUEVO
+                uiState =
+                    HomeUiState(
+                        // <-- NUEVO
+                        selectedDate = "15/04/2026", // <-- NUEVO
+                        selectedADR = EnumADRStatus.NO, // <-- NUEVO
+                        totalMinutes = 480L, // <-- NUEVO
+                        totalDietsPrice = 25.50, // <-- NUEVO
+                    ),
+                // <-- NUEVO
+                snackBarHostState = SnackbarHostState(), // <-- NUEVO
+                listState = rememberLazyListState(), // <-- NUEVO
+                onAction = {}, // <-- NUEVO
+                navigateToOtherActivity = {}, // <-- NUEVO
+                navigateToSelectedDiet = { _, _ -> }, // <-- NUEVO
+            ) // <-- NUEVO
+        } // <-- NUEVO
+    } // <-- NUEVO
+} // <-- NUEVO

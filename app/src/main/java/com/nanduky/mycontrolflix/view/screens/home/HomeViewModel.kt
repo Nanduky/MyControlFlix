@@ -34,7 +34,7 @@ import javax.inject.Inject
  * Autor: Fernando Piñón (nanduky)
  * Archivo: HomeViewModel.kt
  * Fecha de creación: 06/09/2025 a las 1:37
- * Fecha de revisión 17/04/2026
+ * Fecha de revisión 28/11/2026
  *
  * ViewModel para la pantalla Home
  *
@@ -196,12 +196,12 @@ class HomeViewModel
                 val dietInfo = currentState.selectedDiets[dietType]
                 if (dietInfo != null) {
                     if (selectedADR == EnumADRStatus.SI && dietInfo.name == nacionalName) {
-                        // CASO 1: Si cambiamos a "SI" y teníamos "Nacional" seleccionada...
-                        // ...la reemplazamos por "ADR"
+                        // CASO 1: Si cambiamos a "SÍ" y teníamos "Nacional" seleccionada...
+                        // ... La reemplazamos por "ADR"
                         newSelectedDiets[dietType] = dietInfo.copy(name = adrName)
                     } else if (selectedADR == EnumADRStatus.NO && dietInfo.name == adrName) {
                         // CASO 2: Si cambiamos a "NO" y teníamos "ADR" seleccionada...
-                        // ...la reemplazamos por "Nacional"
+                        // ... Lla reemplazamos por "Nacional"
                         newSelectedDiets[dietType] = dietInfo.copy(name = nacionalName)
                     }
                 }
@@ -369,7 +369,7 @@ class HomeViewModel
          * Se llama cuando el usuario cancela la sobreescritura (o cierra el diálogo).
          */
         private fun onDismissDialog() {
-            // Simplemente limpiamos el estado para ocultar el diálogo
+            // Simplemente, limpiamos el estado para ocultar el diálogo
             updateUiState(uiState.value.copy(diaDuplicadoParaConfirmar = null))
             persistStateToDataStore()
         }
@@ -415,7 +415,7 @@ class HomeViewModel
 
         /**
          * Carga los datos de un día existente en el formulario para su edición.
-         * @param fecha La fecha del dia a editar (seleccionada del DocumentScreen)
+         * @param fecha La fecha del día a editar (seleccionada del DocumentScreen)
          */
         fun loadDayToEdit(fecha: String) {
             // Si ya hemos cargado los datos para editar, no hacemos NADA más.
@@ -447,7 +447,7 @@ class HomeViewModel
                             null
                         }
 
-                    // Cargar el mapa de los nombre de las dietas y su precio
+                    // Cargar el mapa de los nombres de las dietas y su precio
                     val dietasRecuperadas = mutableMapOf<EnumDietaDetalle, SelectedDietInfo?>()
                     if (diaAEditar.nombreDesayuno.isNotBlank()) {
                         dietasRecuperadas[EnumDietaDetalle.DESAYUNO] =
@@ -499,7 +499,7 @@ class HomeViewModel
                         )
                     updateUiState(newState)
 
-                    // Una vez cargado, recalculamos los precios y validamos e formulario
+                    // Una vez cargado, recalculamos los precios y validamos el formulario
                     recalculateAllDietPrices(stateToCalculate = newState)
                 } else {
                     requestShowSnackBar("Error: No se encontró el día a editar.")
@@ -602,7 +602,13 @@ class HomeViewModel
 
         // Cada vez que el estado cambie, lo guardamos en el DataStore
         private fun updateUiState(newState: HomeUiState) {
-            _uiState.value = newState
+            val calculatedTotalDiets =
+                newState
+                    .selectedDiets
+                    .values
+                    .filterNotNull()
+                    .sumOf { it.price }
+            _uiState.value = newState.copy(totalDietsPrice = calculatedTotalDiets)
         }
 
         // Función para calcular el tiempo de trabajo formateado
@@ -770,6 +776,7 @@ data class HomeUiState(
     val extras: Double = 0.0,
     // Otros campos
     val totalMinutes: Long = 0L,
+    val totalDietsPrice: Double = 0.0,
     val dietsDetallesToShow: List<EnumDietaDetalle> = emptyList(),
     val selectedDiets: Map<EnumDietaDetalle, SelectedDietInfo?> = emptyMap(),
     val isEnabledButton: Boolean = false,

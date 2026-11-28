@@ -20,6 +20,13 @@
     <string name="home_screen_select_start_time">Selecciona la hora de inicio</string>
     <string name="home_screen_select_end_time">Selecciona la hora final</string>
 
+    //HomeScreen Dialogs
+    <string name="home_dialog_title_update">Actualizar Día</string>
+    <string name="home_dialog_title_duplicate">Día Duplicado</string>
+    <string name="home_dialog_message_update">La fecha %1$s ya tiene datos. ¿Confirmas la actualización?</string>
+    <string name="home_dialog_message_overwrite">La fecha %1$s ya existe. ¿Quieres sobrescribir los datos?</string>
+    <string name="home_dialog_button_overwrite">Sobrescribir</string>
+
     // MyDialogs.kt
     <string name="my_dialogs_cancel">Cancelar</string>
     <string name="my_dialogs_confirm">Confirmar</string>

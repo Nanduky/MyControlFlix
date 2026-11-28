@@ -1,5 +1,6 @@
 package com.nanduky.mycontrolflix.view.screens.home
 
+import android.content.res.Configuration
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,11 +12,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.ui.components.MyAppLabelFilled
 import com.nanduky.mycontrolflix.ui.components.MyAppLabelUnderlined
@@ -24,33 +27,33 @@ import com.nanduky.mycontrolflix.ui.components.MyAppStyleButton
 import com.nanduky.mycontrolflix.ui.components.MyAppStyleButtonLarge
 import com.nanduky.mycontrolflix.ui.components.MyAppText
 import com.nanduky.mycontrolflix.ui.theme.Dimens
+import com.nanduky.mycontrolflix.ui.theme.MyControlFlixTheme
 import com.nanduky.mycontrolflix.ui.theme.MyTheme
 import com.nanduky.mycontrolflix.ui.theme.ShapeLabelEnd
 import com.nanduky.mycontrolflix.ui.theme.ShapeLabelStart
-import java.util.Locale
+import com.nanduky.mycontrolflix.utils.toSpanishDecimalFormat
+import com.nanduky.mycontrolflix.utils.toSpanishEuroFormat
 
 /*
  * Autor: Fernando Piñón (nanduky)
  * Archivo: MyHomeScreenComposableFiles.kt
  * Fecha de creación: 05/08/2025 a las 21:24
+ * Fecha de revisión 28/11/2026
  * Archivo que contendrá los composable de la pantalla HomesScreen.kt
  *
  */
 
-
 // Composable de la etiqueta de los títulos
 @Composable
-// Obtiene texto desde strings.xml y dibuja la etiqueta sin fondo
 fun LabelTitle(title: String) = Box { MyAppLabelUnderlined(title) }
 
-
 /*********************************** ZONA FECHA **************************************************/
-@Composable
 // ✅ BOTÓN "HOY": selecciona directamente la fecha de hoy sin abrir el calendario
+@Composable
 fun ButtonToday(onClick: () -> Unit) {
     Box(
         modifier = Modifier.clickable { onClick() },
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.Center,
         // Dibuja el botón "Hoy"
     ) { MyAppStyleButtonLarge(stringResource(R.string.my_homescreen_button_select_today)) }
 }
@@ -61,7 +64,7 @@ fun ButtonOtherDay(onOtherDayClick: () -> Unit) {
     // Activa el diálogo y Dibuja el botón "Otro día"
     Box(
         modifier = Modifier.clickable { onOtherDayClick() },
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.Center,
     ) { MyAppStyleButtonLarge(stringResource(R.string.my_homescreen_button_other_day)) }
 }
 
@@ -82,12 +85,13 @@ fun LabelDateSelected(dateText: String) {
 fun LabelADR() {
     MyAppText(
         text = stringResource(R.string.my_homescreen_header_adr),
-        modifier = Modifier
-            .height(Dimens.HeightRowM)
-            .wrapContentSize(Alignment.CenterStart),
+        modifier =
+            Modifier
+                .height(Dimens.HeightRowM)
+                .wrapContentSize(Alignment.CenterStart),
         color = MaterialTheme.colorScheme.onBackground,
         fontSize = Dimens.FontSizeM,
-        fontWeight = FontWeight.Normal
+        fontWeight = FontWeight.Normal,
     )
 }
 
@@ -97,16 +101,15 @@ fun BotonSelectedADR(
     strValue: String,
     state: EnumADRStatus,
     selectedADR: EnumADRStatus,
-    onSelectedName: (EnumADRStatus) -> Unit
+    onSelectedName: (EnumADRStatus) -> Unit,
 ) {
     // Cambia el valor seleccionado al pulsar
     MyAppRadioButtonADR(name = strValue, selected = state == selectedADR) { onSelectedName(state) }
 }
 
-
 /*********************************** ZONA ADR ****************************************************/
 
-/*********************************** ZONA OTHER ACTIVITY'S ***************************************/
+/*********************************** ZONA OTHERS ACTIVITY ***************************************/
 // Botón que te lleva a la vista de otras actividades
 @Composable
 fun BotonOtherActivity(navigateToOtherActivity: () -> Unit) {
@@ -116,39 +119,37 @@ fun BotonOtherActivity(navigateToOtherActivity: () -> Unit) {
             .padding(horizontal = Dimens.SpacingL)
             .clickable { navigateToOtherActivity() },
         // Distribuye el botón con espacio alrededor
-        horizontalArrangement = Arrangement.SpaceAround
+        horizontalArrangement = Arrangement.SpaceAround,
     ) { MyAppStyleButton(stringResource(R.string.my_homescreen_button_other_activities)) }
 }
 /*********************************** ZONA OTHER ACTIVITY *****************************************/
 
 /*********************************** ZONA HORAS DE TRABAJO ***************************************/
 
-
 // Composable Hora de inicio y final con label de las horas
 @Composable
 fun SelectedHours(
     hourSelected: String,
     selectTimeWork: String,
-    onClick: () -> Unit
+    onClick: () -> Unit,
 ) {
     Row(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = Dimens.SpacingL),
-        horizontalArrangement = Arrangement.SpaceAround
-
+        horizontalArrangement = Arrangement.SpaceAround,
     ) {
         // Botón "Hora inicio o final"
         Box(
             Modifier
                 .weight(2f)
-                .clickable { onClick() }
+                .clickable { onClick() },
             // Dibuja el botón con estilo personalizado
         ) { MyAppStyleButton(hourSelected) }
 
         Spacer(Modifier.width(Dimens.SpacingS))
 
-        // Etiqueta con valor por defecto (0h)
+        // Etiqueta con valor por defecto (0 h)
         Box(Modifier.weight(1f)) {
             // Dibuja la etiqueta con fondo
             MyAppLabelFilled(selectTimeWork)
@@ -160,26 +161,33 @@ fun SelectedHours(
 @Composable
 fun LabelTotalHoras(totalTimeFormatted: String) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Dimens.SpacingL),
-        horizontalArrangement = Arrangement.SpaceAround
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(
+                    horizontal = Dimens.SpacingL,
+                ),
+        horizontalArrangement = Arrangement.SpaceAround,
     ) {
         // Etiqueta "Total de horas", alineada a la derecha, con esquinas redondeadas
         Box(modifier = Modifier.weight(2f)) {
             MyAppLabelFilled(
                 text = stringResource(R.string.my_homescreen_label_total_hours),
-                modifier = Modifier.padding(end = Dimens.SpacingL),
+                modifier =
+                    Modifier
+                        .padding(
+                            end = Dimens.SpacingL,
+                        ),
                 shape = ShapeLabelStart,
-                alignment = Alignment.CenterEnd
+                alignment = Alignment.CenterEnd,
             )
         }
 
-        // Valor por defecto: "0h", con esquinas opuestas redondeadas
+        // Valor por defecto: "0 h", con esquinas opuestas redondeadas
         Box(Modifier.weight(1f)) {
             MyAppLabelFilled(
                 text = totalTimeFormatted,
-                shape = ShapeLabelEnd
+                shape = ShapeLabelEnd,
             )
         }
     }
@@ -188,20 +196,20 @@ fun LabelTotalHoras(totalTimeFormatted: String) {
 
 /*********************************** ZONA DIETAS *************************************************/
 
-
 // Composable con el tipo de dieta, el botón y el precio
 @Composable
 fun TipoDieta(
     tipo: String,
     price: Double?,
     btnSelectedText: String,
-    navigateToSelectedDiet: () -> Unit
+    navigateToSelectedDiet: () -> Unit,
 ) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Dimens.SpacingL),
-        horizontalArrangement = Arrangement.SpaceAround
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Dimens.SpacingL),
+        horizontalArrangement = Arrangement.SpaceAround,
     ) {
         // Etiqueta con el tipo de dieta
         Box(Modifier.weight(2f)) { MyAppLabelFilled(tipo) }
@@ -210,7 +218,7 @@ fun TipoDieta(
         Box(
             Modifier
                 .weight(2f)
-                .clickable { navigateToSelectedDiet() }
+                .clickable { navigateToSelectedDiet() },
         ) {
             val isSelected = btnSelectedText != stringResource(R.string.my_homescreen_button_select)
             val textColor =
@@ -218,22 +226,22 @@ fun TipoDieta(
             val fontSize = if (isSelected) Dimens.FontSizeXS else Dimens.FontSizeM
             val fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
 
-
             MyAppStyleButton(
                 text = btnSelectedText,
                 textColor = textColor,
                 fontSize = fontSize,
-                fontWeight = fontWeight
+                fontWeight = fontWeight,
             )
         }
         Spacer(modifier = Modifier.width(Dimens.SpacingS))
         // Etiqueta con el precio
         Box(Modifier.weight(1f)) {
-            val priceText = if (price != null && price > 0) {
-                String.format(Locale.getDefault(), "%.2f", price)
-            } else {
-                stringResource(R.string.my_homescreen_label_diets_zero)
-            }
+            val priceText =
+                if (price != null && price > 0) {
+                    price.toSpanishDecimalFormat()
+                } else {
+                    stringResource(R.string.my_homescreen_label_diets_zero)
+                }
             MyAppLabelFilled(priceText)
         }
     }
@@ -243,33 +251,35 @@ fun TipoDieta(
 @Composable
 fun LabelsTotalDiets(totalPrice: Double) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Dimens.SpacingL),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Dimens.SpacingL),
     ) {
         Box(modifier = Modifier.weight(2f)) {
             MyAppLabelFilled(
                 stringResource(R.string.my_homescreen_label_total_diets),
                 Modifier.padding(end = Dimens.SpacingXL),
                 shape = ShapeLabelStart,
-                alignment = Alignment.CenterEnd
+                alignment = Alignment.CenterEnd,
             )
         }
         Box(Modifier.weight(1f)) {
-            val priceText = if (totalPrice > 0) {
-                String.format(Locale.getDefault(), "%.2f€", totalPrice)
-            } else {
-                stringResource(R.string.my_homescreen_label_diets_zero)
-            }
+            val priceText =
+                if (totalPrice > 0) {
+                    totalPrice.toSpanishEuroFormat()
+                } else {
+                    stringResource(R.string.my_homescreen_label_diets_zero)
+                }
             MyAppLabelFilled(
                 text = priceText, // <-- USA el valor calculado
-                shape = ShapeLabelEnd
+                shape = ShapeLabelEnd,
             )
         }
     }
-
 }
 /*********************************** ZONA DIETAS *************************************************/
+
 /*********************************** ZONA BOTONES GUARDAR Y LIMPIAR ******************************/
 // Botones de guardar y limpiar
 @Composable
@@ -277,15 +287,15 @@ fun ButtonsSaveAndClean(
     isSaveEnabled: Boolean,
     isEditing: Boolean,
     onSaveClick: () -> Unit,
-    onCleanClick: () -> Unit
+    onCleanClick: () -> Unit,
 ) {
-
 // Variable para las coroutines
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Dimens.SpacingL),
-        horizontalArrangement = Arrangement.SpaceAround
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Dimens.SpacingL),
+        horizontalArrangement = Arrangement.SpaceAround,
     ) {
         // Botón Guardar
         Box(
@@ -293,18 +303,18 @@ fun ButtonsSaveAndClean(
                 .weight(1f)
                 .clickable(
                     enabled = isSaveEnabled,
-                    onClick = onSaveClick
-                )
+                    onClick = onSaveClick,
+                ),
         ) {
-            val buttonText = if (isEditing) {
-                stringResource(R.string.my_homescreen_button_update)
-
-            } else {
-                stringResource(R.string.my_homescreen_button_save)
-            }
+            val buttonText =
+                if (isEditing) {
+                    stringResource(R.string.my_homescreen_button_update)
+                } else {
+                    stringResource(R.string.my_homescreen_button_save)
+                }
             MyAppStyleButtonLarge(
                 text = buttonText,
-                enabled = isSaveEnabled
+                enabled = isSaveEnabled,
             )
         }
         Spacer(modifier = Modifier.width(Dimens.SpacingL))
@@ -312,13 +322,27 @@ fun ButtonsSaveAndClean(
         Box(
             Modifier
                 .weight(1f)
-                .clickable(onClick = onCleanClick)
+                .clickable(onClick = onCleanClick),
         ) {
             val clean = stringResource(R.string.my_homescreen_button_clean)
             MyAppStyleButtonLarge(clean)
         }
     }
 }
+
 /*********************************** ZONA BOTONES GUARDAR Y LIMPIAR ******************************/
 
-
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun TipoDietaPreview() {
+    MyControlFlixTheme(darkTheme = true) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            TipoDieta(
+                tipo = "Comida",
+                price = 15.50,
+                btnSelectedText = "NACIONAL",
+                navigateToSelectedDiet = {},
+            )
+        }
+    }
+}
