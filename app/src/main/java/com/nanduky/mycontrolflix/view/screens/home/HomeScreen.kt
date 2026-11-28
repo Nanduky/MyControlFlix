@@ -58,7 +58,7 @@ fun HomeScreen(
     listState: LazyListState,
     onAction: (HomeAction) -> Unit,
     navigateToOtherActivity: () -> Unit,
-    navigateToSelectedDiet: (EnumDietaDetalle, adr: String) -> Unit,
+    navigateToSelectedDiet: (EnumDietaDetalle) -> Unit,
 ) {
     // Atajo para los colores del tema.
     val myColors = MaterialTheme.colorScheme
@@ -68,22 +68,23 @@ fun HomeScreen(
     val selectedDateText = stringResource(R.string.my_homescreen_label_selected_date)
 
     // Dialog para las opciones de guardar si existe o no
-    if (uiState.diaDuplicadoParaConfirmar != null) {
+    if (uiState.duplicateDateToConfirm != null) {
         val actualizado = stringResource(R.string.home_dialog_title_update)
         val duplicado = stringResource(R.string.home_dialog_title_duplicate)
         val confirmar = R.string.home_dialog_message_update
-        val sobrescribir = R.string.home_dialog_message_overwrite
+        val mensajeSobrescribir = R.string.home_dialog_message_overwrite
+        val botonSobrescribir = stringResource(R.string.home_dialog_button_overwrite)
         val actualizar = stringResource(R.string.my_homescreen_button_update)
         val cancelar = stringResource(R.string.my_dialogs_cancel)
 
         val titleText = if (uiState.isEditing) actualizado else duplicado
         val messageText =
             if (uiState.isEditing) {
-                stringResource(confirmar, uiState.diaDuplicadoParaConfirmar.fecha)
+                stringResource(confirmar, uiState.duplicateDateToConfirm)
             } else {
-                stringResource(sobrescribir, uiState.diaDuplicadoParaConfirmar.fecha)
+                stringResource(mensajeSobrescribir, uiState.duplicateDateToConfirm)
             }
-        val confirmButtonText = if (uiState.isEditing) actualizar else stringResource(sobrescribir)
+        val confirmButtonText = if (uiState.isEditing) actualizar else botonSobrescribir
         AlertDialog(
             onDismissRequest = { onAction(HomeAction.OnDismissDialog) },
             title = { Text(text = titleText) },
@@ -130,7 +131,7 @@ fun HomeScreen(
                 Modifier
                     .fillMaxSize()
                     .background(myColors.background)
-                    .padding(top = (paddingValues.calculateTopPadding() - 20.dp).coerceAtLeast(0.dp)),
+                    .padding(top = (paddingValues.calculateTopPadding() - Dimens.SpacingTopOffset).coerceAtLeast(0.dp)),
             state = listState,
         ) {
             // Label Fecha
@@ -295,7 +296,7 @@ fun HomeScreen(
                     btnSelectedText = buttonText,
                 ) {
                     // Navega a la pantalla de dietas
-                    navigateToSelectedDiet(dieta, uiState.selectedADR.name)
+                    navigateToSelectedDiet(dieta)
                 }
                 Spacer(Modifier.height(Dimens.SpacingXS))
             }
@@ -346,45 +347,40 @@ sealed interface HomeAction {
         val year: Int,
     ) : HomeAction
 
-    object OnSaveForm : HomeAction
+    data object OnSaveForm : HomeAction
 
-    object OnCleanForm : HomeAction
+    data object OnCleanForm : HomeAction
 
-    object OnConfirmOverwrite : HomeAction
+    data object OnConfirmOverwrite : HomeAction
 
-    object OnDismissDialog : HomeAction
+    data object OnDismissDialog : HomeAction
 
-    object OnTodaySelected : HomeAction
+    data object OnTodaySelected : HomeAction
 
-    object OnNavigateBackAttempt : HomeAction
+    data object OnNavigateBackAttempt : HomeAction
 
-    object OnCancelEdit : HomeAction
+    data object OnCancelEdit : HomeAction
 }
 
-@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES) // <-- NUEVO
-@Composable // <-- NUEVO
-private fun HomeScreenPreview() { // <-- NUEVO
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun HomeScreenPreview() {
     MyControlFlixTheme(darkTheme = true) {
-        // <-- NUEVO
         Surface(color = MaterialTheme.colorScheme.background) {
-            // <-- NUEVO
             HomeScreen(
-                // <-- NUEVO
                 uiState =
                     HomeUiState(
-                        // <-- NUEVO
-                        selectedDate = "15/04/2026", // <-- NUEVO
-                        selectedADR = EnumADRStatus.NO, // <-- NUEVO
-                        totalMinutes = 480L, // <-- NUEVO
-                        totalDietsPrice = 25.50, // <-- NUEVO
+                        selectedDate = "15/04/2026",
+                        selectedADR = EnumADRStatus.NO,
+                        totalMinutes = 480L,
+                        totalDietsPrice = 25.50,
                     ),
-                // <-- NUEVO
-                snackBarHostState = SnackbarHostState(), // <-- NUEVO
-                listState = rememberLazyListState(), // <-- NUEVO
-                onAction = {}, // <-- NUEVO
-                navigateToOtherActivity = {}, // <-- NUEVO
-                navigateToSelectedDiet = { _, _ -> }, // <-- NUEVO
-            ) // <-- NUEVO
-        } // <-- NUEVO
-    } // <-- NUEVO
-} // <-- NUEVO
+                snackBarHostState = SnackbarHostState(),
+                listState = rememberLazyListState(),
+                onAction = {},
+                navigateToOtherActivity = {},
+                navigateToSelectedDiet = {},
+            )
+        }
+    }
+}

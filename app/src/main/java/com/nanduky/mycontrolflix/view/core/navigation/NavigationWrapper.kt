@@ -55,7 +55,7 @@ import kotlinx.coroutines.flow.collectLatest
  * Autor: Fernando Piñón (nanduky)
  * Archivo: NavigationWrapper.kt
  * Fecha de creación: 26/07/2025 a las 9:37
- * Fecha de revisión 26/11/2026
+ * Fecha de revisión 28/11/2026
  *
  * Composable principal que define el grafo de navegación de la aplicación.
  *
@@ -194,7 +194,7 @@ fun NavigationWrapper(
                 listState = listState,
                 onAction = homeViewModel::handleAction,
                 navigateToOtherActivity = navController::navigateToOtherActivity,
-                navigateToSelectedDiet = { enumDietaDetalle, _ ->
+                navigateToSelectedDiet = { enumDietaDetalle ->
                     // Pedir al ViewModel la lista ya filtrada
                     val dietNamesToShow = homeViewModel.getDietsNamesForSelection(enumDietaDetalle)
 

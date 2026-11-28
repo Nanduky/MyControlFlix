@@ -7,7 +7,7 @@ import androidx.compose.ui.unit.sp
  * Autor: Fernando Piñón (nanduky)
  * Archivo: Dimens.kt
  * Fecha de creación: 06/10/2025 a las 8:10
- * Fecha de revisión: 06/04/2026
+ * Fecha de revisión: 28/11/2026
  *
  */
 
@@ -35,6 +35,7 @@ object Dimens {
     val Spacing2XL = 32.dp
     val Spacing3XL = 44.dp
     val Spacing4XL = 90.dp
+    val SpacingTopOffset = 20.dp
 
     // FontSize
     val FontSizeXS = 16.sp

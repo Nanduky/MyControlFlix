@@ -1,3 +1,7 @@
+<!--
+    Archivo: strings.xml
+    Última actualización: 28/11/2026
+-->
 <resources>
     // AndroidManifest.xml
     <string name="app_name">MyControlFlix</string>
@@ -120,6 +124,12 @@
 
     // MyToasts.kt
     <string name="home_view_model_press_again_to_exit">Presiona de nuevo para salir</string>
+    <string name="home_view_model_missing_data">Faltan datos por rellenar</string>
+    <string name="home_view_model_day_saved_success">Día guardado correctamente</string>
+    <string name="home_view_model_day_save_error">Error al guardar: %1$s</string>
+    <string name="home_view_model_day_updated_success">Día actualizado correctamente</string>
+    <string name="home_view_model_day_update_error">Error al actualizar: %1$s</string>
+    <string name="home_view_model_day_not_found">Error: No se encontró el día a editar.</string>
 
     // NavigationBar
     <string name="navigation_bar_go_back">Volver atrás</string>

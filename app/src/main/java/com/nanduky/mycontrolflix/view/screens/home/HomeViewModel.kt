@@ -84,6 +84,8 @@ class HomeViewModel
         private var dietTypeToUpdate: EnumDietaDetalle? = null
         private var availableYears: List<Int> = emptyList()
 
+        private var pendingDayToOverwrite: Dia? = null
+
         // ================================================================================
         // (3) BLOQUE DE INICIALIZACIÓN
         //
@@ -262,7 +264,7 @@ class HomeViewModel
         // Función para guardar los datos del form
         private fun onSaveForm() {
             if (!uiState.value.isEnabledButton) {
-                requestShowSnackBar("Faltan datos por rellenar")
+                requestShowSnackBar(application.getString(R.string.home_view_model_missing_data))
                 return
             }
             val currentState = _uiState.value
@@ -304,25 +306,26 @@ class HomeViewModel
                     // Si estamos editando, actualizamos el día existente
                     try {
                         homeRepository.saveDay(diaDominio)
-                        requestShowSnackBar("Día actualizado correctamente")
+                        requestShowSnackBar(application.getString(R.string.home_view_model_day_updated_success))
                         isEditing = false
                         hasLoadedForEditing = false
                         eventChannel.send(HomeViewEvent.NavigateBack)
                     } catch (e: Exception) {
-                        requestShowSnackBar("Error al actualizar: ${e.message}")
+                        requestShowSnackBar(application.getString(R.string.home_view_model_day_update_error, e.message ?: ""))
                     }
                 } else {
                     // Si no estamos editando, comprobamos si el día ya existe
                     if (diaExistente != null && diaExistente.totalMinutos > 0) {
+                        pendingDayToOverwrite = diaDominio
                         // Si existe, actualizamos el estado para que la UI muestre el diálogo
-                        updateUiState(currentState.copy(diaDuplicadoParaConfirmar = diaDominio))
+                        updateUiState(currentState.copy(duplicateDateToConfirm = diaDominio.fecha))
                     } else {
                         try {
                             homeRepository.saveDay(diaDominio)
-                            requestShowSnackBar("Día guardado correctamente")
+                            requestShowSnackBar(application.getString(R.string.home_view_model_day_saved_success))
                             onCleanForm()
                         } catch (e: Exception) {
-                            requestShowSnackBar("Error al guardar: ${e.message}")
+                            requestShowSnackBar(application.getString(R.string.home_view_model_day_save_error, e.message ?: ""))
                         }
                     }
                 }
@@ -350,17 +353,19 @@ class HomeViewModel
          */
         private fun onConfirmOverwrite() {
             viewModelScope.launch {
-                val diaAGuardar = uiState.value.diaDuplicadoParaConfirmar ?: return@launch
+                val diaAGuardar = pendingDayToOverwrite ?: return@launch
                 try {
                     homeRepository.saveDay(diaAGuardar)
-                    requestShowSnackBar("Día actualizado correctamente")
+                    requestShowSnackBar(application.getString(R.string.home_view_model_day_updated_success))
 
                     onCleanForm()
                 } catch (e: Exception) {
-                    requestShowSnackBar("Error al actualizar: ${e.message}")
+                    requestShowSnackBar(application.getString(R.string.home_view_model_day_update_error, e.message ?: ""))
 
                     // Ocultamos el diálogo limpiando el estado, pase lo que pase
-                    updateUiState(uiState.value.copy(diaDuplicadoParaConfirmar = null))
+                    updateUiState(uiState.value.copy(duplicateDateToConfirm = null))
+                } finally {
+                    pendingDayToOverwrite = null
                 }
             }
         }
@@ -369,8 +374,9 @@ class HomeViewModel
          * Se llama cuando el usuario cancela la sobreescritura (o cierra el diálogo).
          */
         private fun onDismissDialog() {
+            pendingDayToOverwrite = null
             // Simplemente, limpiamos el estado para ocultar el diálogo
-            updateUiState(uiState.value.copy(diaDuplicadoParaConfirmar = null))
+            updateUiState(uiState.value.copy(duplicateDateToConfirm = null))
             persistStateToDataStore()
         }
 
@@ -502,7 +508,7 @@ class HomeViewModel
                     // Una vez cargado, recalculamos los precios y validamos el formulario
                     recalculateAllDietPrices(stateToCalculate = newState)
                 } else {
-                    requestShowSnackBar("Error: No se encontró el día a editar.")
+                    requestShowSnackBar(application.getString(R.string.home_view_model_day_not_found))
                 }
             }
         }
@@ -781,7 +787,7 @@ data class HomeUiState(
     val selectedDiets: Map<EnumDietaDetalle, SelectedDietInfo?> = emptyMap(),
     val isEnabledButton: Boolean = false,
     val dietNamesForSelection: List<String> = emptyList(),
-    val diaDuplicadoParaConfirmar: Dia? = null,
+    val duplicateDateToConfirm: String? = null,
     // Modo edición del día seleccionado
     val isEditing: Boolean = false,
 )
