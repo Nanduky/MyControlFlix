@@ -1,7 +1,6 @@
 package com.nanduky.mycontrolflix.view.screens.home
 
 import android.app.Application
-import androidx.compose.material3.SnackbarDuration
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -567,12 +566,9 @@ class HomeViewModel
             }
         }
 
-        fun requestShowSnackBar(
-            message: String,
-            duration: SnackbarDuration = SnackbarDuration.Short,
-        ) {
+        fun requestShowSnackBar(message: String) {
             viewModelScope.launch {
-                eventChannel.send(HomeViewEvent.ShowSnackbar(message, duration))
+                eventChannel.send(HomeViewEvent.ShowSnackbar(message))
             }
         }
 

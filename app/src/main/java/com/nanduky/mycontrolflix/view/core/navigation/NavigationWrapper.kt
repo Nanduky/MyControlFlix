@@ -1,6 +1,5 @@
 package com.nanduky.mycontrolflix.view.core.navigation
 
-import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
@@ -8,6 +7,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -161,7 +161,7 @@ fun NavigationWrapper(
                             snackBarHostState.currentSnackbarData?.dismiss()
                             snackBarHostState.showSnackbar(
                                 message = event.message,
-                                duration = event.duration,
+                                duration = SnackbarDuration.Short,
                             )
                         }
 
@@ -171,10 +171,6 @@ fun NavigationWrapper(
 
                         is HomeViewEvent.ScrollToTop -> {
                             listState.animateScrollToItem(0)
-                        }
-
-                        is HomeViewEvent.ShowToast -> {
-                            Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                         }
 
                         is HomeViewEvent.NavigateBack -> {
