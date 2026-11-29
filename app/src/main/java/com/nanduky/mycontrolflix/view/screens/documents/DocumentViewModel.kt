@@ -29,7 +29,7 @@ import kotlin.time.Duration.Companion.seconds
 * Autor: Fernando Piñón (nanduky)
 * Archivo: DocumentViewModel.kt
 * Fecha de creación: 02/11/2025 a las 19:26
-* Fecha de revisión 27/11/2026
+* Fecha de revisión 29/11/2026
 *
 */
 
@@ -145,7 +145,7 @@ class DocumentViewModel
                     totales = calculateTotals(diasActualizados),
                     fechasSeleccionadas = emptyList(),
                     showUndoDeleteSnackbar = true,
-                    undoMessage = "Se han borrado ${diasResetsTemporalmente.size} días.",
+                    deletedDaysCount = diasResetsTemporalmente.size,
                 )
             }
 
@@ -178,6 +178,7 @@ class DocumentViewModel
                     dias = diasRestaurados,
                     totales = calculateTotals(diasRestaurados),
                     showUndoDeleteSnackbar = false,
+                    deletedDaysCount = 0,
                 )
             }
             // Limpiar la copia temporal
@@ -188,7 +189,7 @@ class DocumentViewModel
          * Ocultar el snackbar después de que se haya mostrado
          */
         fun onSnackbarShown() {
-            _uiState.update { it.copy(showUndoDeleteSnackbar = false, undoMessage = "") }
+            _uiState.update { it.copy(showUndoDeleteSnackbar = false, deletedDaysCount = 0) }
         }
 
         // =================================================================
@@ -358,7 +359,7 @@ data class DocumentState(
     val totales: TotalsState = TotalsState(),
     val fechasSeleccionadas: List<String> = emptyList(),
     val showUndoDeleteSnackbar: Boolean = false,
-    val undoMessage: String = "",
+    val deletedDaysCount: Int = 0,
 )
 
 /**

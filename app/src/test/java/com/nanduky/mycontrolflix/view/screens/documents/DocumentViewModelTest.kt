@@ -27,6 +27,7 @@ import org.junit.Test
  * Autor: Fernando Piñón (nanduky)
  * Archivo: DocumentViewModelTest.kt
  * Fecha de creación: 27/11/2026 a las 23:24
+* Fecha de revisión 29/11/2026
  *
  */
 
@@ -110,6 +111,7 @@ class DocumentViewModelTest {
 
             viewModel.onResetSelected()
             assertTrue(viewModel.uiState.value.showUndoDeleteSnackbar)
+            assertEquals(1, viewModel.uiState.value.deletedDaysCount)
             assertTrue(
                 viewModel
                     .uiState
@@ -143,6 +145,7 @@ class DocumentViewModelTest {
             // Cancelar mediante undo antes de que pasen los 3000 ms
             viewModel.onUndoReset()
             assertFalse(viewModel.uiState.value.showUndoDeleteSnackbar)
+            assertEquals(0, viewModel.uiState.value.deletedDaysCount)
 
             testDispatcher.scheduler.advanceTimeBy(3500)
             coVerify(exactly = 0) { useCaseResetDays(any()) }

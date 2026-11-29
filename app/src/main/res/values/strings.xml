@@ -1,6 +1,6 @@
 <!--
     Archivo: strings.xml
-    Última actualización: 28/11/2026
+    Última actualización: 29/11/2026
 -->
 <resources>
     // AndroidManifest.xml
@@ -150,6 +150,10 @@
     <string name="document_screen_error_load_data">Ha ocurrido un error al cargar los datos</string>
     <string name="document_screen_no_data">No hay datos para mostrar</string>
     <string name="document_screen_undo">Deshacer</string>
+    <plurals name="document_screen_days_deleted">
+        <item quantity="one">Se ha borrado %1$d día.</item>
+        <item quantity="other">Se han borrado %1$d días.</item>
+    </plurals>
     <string name="document_screen_totals">TOTALES</string>
     <string name="document_screen_yes">SI</string>
     <string name="document_screen_no">NO</string>

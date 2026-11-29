@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -54,7 +55,7 @@ import com.nanduky.mycontrolflix.view.screens.documents.components.DocumentActio
  * Autor: Fernando Piñón (nanduky)
  * Archivo: DocumentScreen.kt
  * Fecha de creación: 27/07/2025 a las 7:56
- * Fecha de revisión 26/11/2026
+* Fecha de revisión 29/11/2026
  *
  * Archivo que contiene la pantalla de Hoja Mensual
  */
@@ -95,13 +96,23 @@ fun DocumentScreen(
     // Estado que controla el snackbar
     val snackbarHostState = remember { SnackbarHostState() }
     val undoLabel = stringResource(R.string.document_screen_undo)
+    val deletedDaysMessage =
+        if (state.deletedDaysCount > 0) {
+            pluralStringResource(
+                id = R.plurals.document_screen_days_deleted,
+                count = state.deletedDaysCount,
+                state.deletedDaysCount,
+            )
+        } else {
+            ""
+        }
 
     // Se lanza cuando el showUndoDeleteSnackbar cambia a true
     LaunchedEffect(state.showUndoDeleteSnackbar) {
         if (state.showUndoDeleteSnackbar) {
             val result =
                 snackbarHostState.showSnackbar(
-                    message = state.undoMessage,
+                    message = deletedDaysMessage,
                     actionLabel = undoLabel,
                     duration = SnackbarDuration.Short,
                 )
@@ -297,7 +308,7 @@ fun TablaDeDocumentos(
                 60.dp, // Día
                 50.dp, // inicio
                 50.dp, // Final
-                40.dp, // Total horas
+                40.dp, // Total hora
                 8.dp, // space
                 40.dp, // ADR
                 8.dp, // space
@@ -315,7 +326,7 @@ fun TablaDeDocumentos(
     val spacerWidthPx = remember { with(density) { 8.dp.toPx() } }
     val borderWidthPx = remember { with(density) { 1.dp.toPx() } }
 
-    // Para añadir un padding top a la linea de totales
+    // Para añadir un padding top a la línea de totales
     val totalsPaddingTopPx = remember { with(density) { 4.dp.toPx() } }
 
     val textPaint =
@@ -619,7 +630,7 @@ private fun dibujarFila(
         !isHeader && !isTotalsRow && (
             dia?.fecha?.getDayOfWeekAsInt() == 6 ||
                 dia?.fecha?.getDayOfWeekAsInt() == 7
-        ) // 6 = Sábado, 7 = Domingo
+        ) // 6 = sábado, 7 = domingo
     val esDiaDeRelleno = !isHeader && !isTotalsRow && dia?.totalMinutos == 0
 
     var currentX = 0f
@@ -627,7 +638,7 @@ private fun dibujarFila(
     if (isTotalsRow) {
         // --- FILA DE TOTALES CON CELDA UNIDA ---
 
-        // para crear un espacio vacío al principio. (Día, Inicio, Final)
+        // Para crear un espacio vacío al principio. (Día, Inicio, Final)
         val anchoDelHueco = anchosPx[0] + anchosPx[1] + anchosPx[2]
         currentX += anchoDelHueco
 
@@ -677,7 +688,7 @@ private fun dibujarFila(
         // Hueco inicial
         val huecoInicial = anchosPx.subList(0, 4).sum()
         currentX += huecoInicial
-        // // Celda con el texto "Exceso sobre 160h"
+        // // Celda con el texto "Exceso sobre 160 h"
         drawScope.dibujarCelda(
             texto = textosDeFila[4],
             x = currentX,
