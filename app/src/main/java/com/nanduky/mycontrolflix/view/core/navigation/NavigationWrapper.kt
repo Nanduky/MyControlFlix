@@ -134,12 +134,16 @@ fun NavigationWrapper(
                     null,
                 ).collectAsStateWithLifecycle()
 
+            val deleteDietLabel = stringResource(R.string.selected_diets_viewmodel_delete_diet)
+
             // El LaunchedEffect ahora reacciona a los cambios de estas variables de estado
             LaunchedEffect(dietTypeResult, dietNameResult) {
                 val currentType = dietTypeResult
                 val currentName = dietNameResult
                 if (currentType != null && currentName != null) {
-                    homeViewModel.onDietResultReturned(currentType, currentName)
+                    val normalizedName =
+                        if (currentName == deleteDietLabel) HomeViewModel.DELETE_DIET_OPTION else currentName
+                    homeViewModel.onDietResultReturned(currentType, normalizedName)
 
                     // Limpiamos el estado para que no se vuelva a procesar
                     navBackStackEntry.savedStateHandle.remove<EnumDietaDetalle>(SelectedDiets.KEY_DIET_TYPE)
@@ -158,9 +162,15 @@ fun NavigationWrapper(
                 homeViewModel.eventFlow.collectLatest { event ->
                     when (event) {
                         is HomeViewEvent.ShowSnackbar -> {
+                            val resolvedMessage =
+                                if (event.args.isEmpty()) {
+                                    context.getString(event.messageResId)
+                                } else {
+                                    context.getString(event.messageResId, *event.args.toTypedArray())
+                                }
                             snackBarHostState.currentSnackbarData?.dismiss()
                             snackBarHostState.showSnackbar(
-                                message = event.message,
+                                message = resolvedMessage,
                                 duration = SnackbarDuration.Short,
                             )
                         }
@@ -191,8 +201,13 @@ fun NavigationWrapper(
                 onAction = homeViewModel::handleAction,
                 navigateToOtherActivity = navController::navigateToOtherActivity,
                 navigateToSelectedDiet = { enumDietaDetalle ->
-                    // Pedir al ViewModel la lista ya filtrada
-                    val dietNamesToShow = homeViewModel.getDietsNamesForSelection(enumDietaDetalle)
+                    // // Pedir al ViewModel la lista ya filtrada y traducir la opción de borrado en UI
+                    val dietNamesToShow =
+                        homeViewModel
+                            .getDietsNamesForSelection(enumDietaDetalle)
+                            .map { option ->
+                                if (option == HomeViewModel.DELETE_DIET_OPTION) deleteDietLabel else option
+                            }
 
                     // Navegamos a la pantalla de selección.
                     navController.navigate(

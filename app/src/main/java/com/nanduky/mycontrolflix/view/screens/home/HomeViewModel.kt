@@ -1,6 +1,6 @@
 package com.nanduky.mycontrolflix.view.screens.home
 
-import android.app.Application
+import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -11,7 +11,6 @@ import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
 import com.nanduky.mycontrolflix.domain.model.EnumDietaGeneral
 import com.nanduky.mycontrolflix.domain.repository.HomeRepository
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseCalculateDietPrice
-import com.nanduky.mycontrolflix.domain.usecase.UseCaseGetAniosDisponibles
 import com.nanduky.mycontrolflix.domain.util.HorasCalculator
 import com.nanduky.mycontrolflix.utils.formatTime
 import com.nanduky.mycontrolflix.utils.toDayOfWeekName
@@ -45,11 +44,9 @@ class HomeViewModel
     constructor(
         // DEPENDENCIAS INYECTADAS
         private val savedStateHandle: SavedStateHandle,
-        private val application: Application,
         private val horasCalculator: HorasCalculator,
         private val userPreferencesRepository: UserPreferencesRepository,
         private val useCaseCalculateDietPrice: UseCaseCalculateDietPrice,
-        private val useCaseGetAniosDisponibles: UseCaseGetAniosDisponibles,
         private val homeRepository: HomeRepository,
     ) : ViewModel() {
         // ================================================================================
@@ -80,9 +77,6 @@ class HomeViewModel
         private var lastBackPressTime = 0L
         private val doubleBackPressExitDelay = 2000L // 2 segundos
 
-        private var dietTypeToUpdate: EnumDietaDetalle? = null
-        private var availableYears: List<Int> = emptyList()
-
         private var pendingDayToOverwrite: Dia? = null
 
         // ================================================================================
@@ -92,9 +86,6 @@ class HomeViewModel
         // ================================================================================
 
         init {
-            // Primero, cargamos la lista de años disponibles
-            loadAvailableYears()
-
             userPreferencesRepository.homeUiState
                 .onEach { savedState ->
                     if (isEditing) {
@@ -232,8 +223,8 @@ class HomeViewModel
                     selectedDateMillis = millis,
                 ),
             )
-            recalculateAllDietPrices()
             validateForm()
+            recalculateAllDietPrices(stateToCalculate = _uiState.value)
         }
 
         // Actualiza el estado de la hora de inicio
@@ -263,7 +254,7 @@ class HomeViewModel
         // Función para guardar los datos del form
         private fun onSaveForm() {
             if (!uiState.value.isEnabledButton) {
-                requestShowSnackBar(application.getString(R.string.home_view_model_missing_data))
+                requestShowSnackBar(R.string.home_view_model_missing_data)
                 return
             }
             val currentState = _uiState.value
@@ -305,26 +296,26 @@ class HomeViewModel
                     // Si estamos editando, actualizamos el día existente
                     try {
                         homeRepository.saveDay(diaDominio)
-                        requestShowSnackBar(application.getString(R.string.home_view_model_day_updated_success))
+                        requestShowSnackBar(R.string.home_view_model_day_updated_success)
                         isEditing = false
                         hasLoadedForEditing = false
                         eventChannel.send(HomeViewEvent.NavigateBack)
                     } catch (e: Exception) {
-                        requestShowSnackBar(application.getString(R.string.home_view_model_day_update_error, e.message ?: ""))
+                        requestShowSnackBar(R.string.home_view_model_day_update_error, e.message ?: "")
                     }
                 } else {
                     // Si no estamos editando, comprobamos si el día ya existe
                     if (diaExistente != null && diaExistente.totalMinutos > 0) {
                         pendingDayToOverwrite = diaDominio
                         // Si existe, actualizamos el estado para que la UI muestre el diálogo
-                        updateUiState(currentState.copy(duplicateDateToConfirm = diaDominio.fecha))
+                        updateUiState(_uiState.value.copy(duplicateDateToConfirm = diaDominio.fecha))
                     } else {
                         try {
                             homeRepository.saveDay(diaDominio)
-                            requestShowSnackBar(application.getString(R.string.home_view_model_day_saved_success))
+                            requestShowSnackBar(R.string.home_view_model_day_saved_success)
                             onCleanForm()
                         } catch (e: Exception) {
-                            requestShowSnackBar(application.getString(R.string.home_view_model_day_save_error, e.message ?: ""))
+                            requestShowSnackBar(R.string.home_view_model_day_save_error, e.message ?: "")
                         }
                     }
                 }
@@ -355,11 +346,11 @@ class HomeViewModel
                 val diaAGuardar = pendingDayToOverwrite ?: return@launch
                 try {
                     homeRepository.saveDay(diaAGuardar)
-                    requestShowSnackBar(application.getString(R.string.home_view_model_day_updated_success))
+                    requestShowSnackBar(R.string.home_view_model_day_updated_success)
 
                     onCleanForm()
                 } catch (e: Exception) {
-                    requestShowSnackBar(application.getString(R.string.home_view_model_day_update_error, e.message ?: ""))
+                    requestShowSnackBar(R.string.home_view_model_day_update_error, e.message ?: "")
 
                     // Ocultamos el diálogo limpiando el estado, pase lo que pase
                     updateUiState(uiState.value.copy(duplicateDateToConfirm = null))
@@ -407,7 +398,7 @@ class HomeViewModel
                 lastBackPressTime = 0L
             } else {
                 lastBackPressTime = currentTime
-                requestShowSnackBar(application.getString(R.string.home_view_model_press_again_to_exit))
+                requestShowSnackBar(R.string.home_view_model_press_again_to_exit)
             }
         }
 
@@ -432,25 +423,9 @@ class HomeViewModel
                 val diaAEditar = homeRepository.getDiaByFecha(fecha)
 
                 if (diaAEditar != null) {
-                    val horaInicio =
-                        if (diaAEditar.horaInicio.isNotBlank()) {
-                            TimeSelected(
-                                hour = diaAEditar.horaInicio.substring(0, 2).toInt(),
-                                minute = diaAEditar.horaInicio.substring(3, 5).toInt(),
-                            )
-                        } else {
-                            null
-                        }
+                    val horaInicio = parseTimeSelected(diaAEditar.horaInicio)
 
-                    val horaFinal =
-                        if (diaAEditar.horaFinal.isNotBlank()) {
-                            TimeSelected(
-                                hour = diaAEditar.horaFinal.substring(0, 2).toInt(),
-                                minute = diaAEditar.horaFinal.substring(3, 5).toInt(),
-                            )
-                        } else {
-                            null
-                        }
+                    val horaFinal = parseTimeSelected(diaAEditar.horaFinal)
 
                     // Cargar el mapa de los nombres de las dietas y su precio
                     val dietasRecuperadas = mutableMapOf<EnumDietaDetalle, SelectedDietInfo?>()
@@ -507,7 +482,7 @@ class HomeViewModel
                     // Una vez cargado, recalculamos los precios y validamos el formulario
                     recalculateAllDietPrices(stateToCalculate = newState)
                 } else {
-                    requestShowSnackBar(application.getString(R.string.home_view_model_day_not_found))
+                    requestShowSnackBar(R.string.home_view_model_day_not_found)
                 }
             }
         }
@@ -533,11 +508,7 @@ class HomeViewModel
 
                 // Crea el objeto con toda la información
                 val selectedInfo =
-                    if (selectedDietName ==
-                        application.getString(
-                            R.string.selected_diets_viewmodel_delete_diet,
-                        )
-                    ) {
+                    if (selectedDietName == DELETE_DIET_OPTION) {
                         null // Si se borra la dieta, guardamos null
                     } else {
                         SelectedDietInfo(name = selectedDietName, price = price ?: 0.0)
@@ -561,14 +532,16 @@ class HomeViewModel
                         dormir = dormirPrice,
                     ),
                 )
-                dietTypeToUpdate = null
                 validateForm()
             }
         }
 
-        fun requestShowSnackBar(message: String) {
+        fun requestShowSnackBar(
+            @StringRes messageResId: Int,
+            vararg args: Any,
+        ) {
             viewModelScope.launch {
-                eventChannel.send(HomeViewEvent.ShowSnackbar(message))
+                eventChannel.send(HomeViewEvent.ShowSnackbar(messageResId, args.toList()))
             }
         }
 
@@ -700,11 +673,12 @@ class HomeViewModel
 
         private fun convertDietTypeToString(dietType: EnumDietaDetalle): String = dietType.name
 
-        private fun loadAvailableYears() {
-            useCaseGetAniosDisponibles()
-                .onEach { years ->
-                    this.availableYears = years
-                }.launchIn(viewModelScope)
+        private fun parseTimeSelected(timeString: String): TimeSelected? {
+            val parts = timeString.split(":")
+            if (parts.size != 2) return null
+            val hour = parts[0].toIntOrNull() ?: return null
+            val minute = parts[1].toIntOrNull() ?: return null
+            return TimeSelected(hour = hour, minute = minute)
         }
 
         /**
@@ -724,7 +698,6 @@ class HomeViewModel
          */
         fun getDietsNamesForSelection(dietType: EnumDietaDetalle): List<String> {
             val esAdrActivado = (uiState.value.selectedADR == EnumADRStatus.SI)
-            val deleteDietText = application.getString(R.string.selected_diets_viewmodel_delete_diet)
 
             val dietasOrdenadas =
                 listOf(
@@ -758,7 +731,11 @@ class HomeViewModel
                         dieta.name
                     }
                 }
-            } + deleteDietText // Añadimos la opción de borrar al final
+            } + DELETE_DIET_OPTION // Añadimos la opción de borrar al final
+        }
+
+        companion object {
+            const val DELETE_DIET_OPTION = "DELETE_DIET_OPTION"
         }
     }
 
@@ -782,7 +759,6 @@ data class HomeUiState(
     val dietsDetallesToShow: List<EnumDietaDetalle> = emptyList(),
     val selectedDiets: Map<EnumDietaDetalle, SelectedDietInfo?> = emptyMap(),
     val isEnabledButton: Boolean = false,
-    val dietNamesForSelection: List<String> = emptyList(),
     val duplicateDateToConfirm: String? = null,
     // Modo edición del día seleccionado
     val isEditing: Boolean = false,

@@ -1,10 +1,12 @@
 package com.nanduky.mycontrolflix.view.screens.home
 
+import androidx.annotation.StringRes
+
 /*
  * Autor: Fernando Piñón (nanduky)
  * Archivo: HomeViewEvent
  * Fecha de creación: 06/09/2025 a las 20:50
- * Fecha de revisión: 28/11/2026
+ * Fecha de revisión: 29/11/2026
  * Para los eventos de la pantalla Home como el
  * snackbar
  *
@@ -12,17 +14,12 @@ package com.nanduky.mycontrolflix.view.screens.home
  */
 
 /**
- * Define el conjunto de eventos de un solo uso que el ViewModel puede enviar a la HomeScreen.
- * Al ser una 'sealed interface', obliga a que el consumidor (normalmente un 'when')
- * maneje todos los eventos posibles, haciendo el código más seguro.
+ * Define los eventos de un solo uso que el HomeViewModel envía a la UI/NavigationWrapper.
  */
 sealed interface HomeViewEvent {
-    /**
-     * Evento para solicitar que se muestre un Snackbar en la UI.
-     * @property message El texto que se mostrará en el Snackbar.
-     */
     data class ShowSnackbar(
-        val message: String,
+        @get:StringRes val messageResId: Int,
+        val args: List<Any> = emptyList(),
     ) : HomeViewEvent
 
     /**
