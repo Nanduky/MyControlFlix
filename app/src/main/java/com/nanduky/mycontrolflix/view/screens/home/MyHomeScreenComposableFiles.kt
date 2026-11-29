@@ -202,6 +202,7 @@ fun TipoDieta(
     tipo: String,
     price: Double?,
     btnSelectedText: String,
+    isSelected: Boolean,
     navigateToSelectedDiet: () -> Unit,
 ) {
     Row(
@@ -220,7 +221,6 @@ fun TipoDieta(
                 .weight(2f)
                 .clickable { navigateToSelectedDiet() },
         ) {
-            val isSelected = btnSelectedText != stringResource(R.string.my_homescreen_button_select)
             val textColor =
                 if (isSelected) MyTheme.customColors.success else MyTheme.colors.onPrimary
             val fontSize = if (isSelected) Dimens.FontSizeXS else Dimens.FontSizeM
@@ -289,7 +289,6 @@ fun ButtonsSaveAndClean(
     onSaveClick: () -> Unit,
     onCleanClick: () -> Unit,
 ) {
-// Variable para las coroutines
     Row(
         modifier =
             Modifier
@@ -341,7 +340,23 @@ private fun TipoDietaPreview() {
                 tipo = "Comida",
                 price = 15.50,
                 btnSelectedText = "NACIONAL",
+                isSelected = true,
                 navigateToSelectedDiet = {},
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ButtonsSaveAndCleanPreview() {
+    MyControlFlixTheme(darkTheme = true) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            ButtonsSaveAndClean(
+                isSaveEnabled = true,
+                isEditing = false,
+                onSaveClick = {},
+                onCleanClick = {},
             )
         }
     }

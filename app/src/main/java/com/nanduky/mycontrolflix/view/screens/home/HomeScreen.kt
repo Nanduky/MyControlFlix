@@ -296,6 +296,7 @@ fun HomeScreen(
                     tipo = stringResource(dieta.stringResId),
                     price = uiState.selectedDiets[dieta]?.price,
                     btnSelectedText = buttonText,
+                    isSelected = selectedDietInfo != null,
                 ) {
                     // Navega a la pantalla de dietas
                     navigateToSelectedDiet(dieta)
