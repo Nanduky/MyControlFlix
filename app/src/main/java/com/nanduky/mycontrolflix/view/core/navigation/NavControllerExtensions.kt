@@ -15,12 +15,15 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
  * Navega a la pantalla principal (Home) gestionando la pila de retroceso.
  */
 fun NavController.navigateToHome() {
-    navigate(NavigationDestinations.Home()) {
-        popUpTo(graph.findStartDestination().id) {
-            saveState = true
+    val startDestId = graph.findStartDestination().id
+    val isPopped = popBackStack(startDestId, inclusive = false)
+    if (!isPopped) {
+        navigate(NavigationDestinations.Home()) {
+            popUpTo(startDestId) {
+                inclusive = false
+            }
+            launchSingleTop = true
         }
-        launchSingleTop = true
-        restoreState = true
     }
 }
 
