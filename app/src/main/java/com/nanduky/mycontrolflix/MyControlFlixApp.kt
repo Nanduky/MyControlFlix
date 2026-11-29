@@ -12,4 +12,4 @@ import dagger.hilt.android.HiltAndroidApp
  */
 
 @HiltAndroidApp
-class MyControlFlixApp: Application()
+class MyControlFlixApp : Application()

@@ -1,5 +1,6 @@
 package com.nanduky.mycontrolflix.ui.components
 
+import android.content.res.Configuration
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
@@ -8,6 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -16,16 +18,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.ui.model.MenuItemSettings
 import com.nanduky.mycontrolflix.ui.theme.Dimens
+import com.nanduky.mycontrolflix.ui.theme.MyControlFlixTheme
 import com.nanduky.mycontrolflix.ui.theme.MyTheme
 import com.nanduky.mycontrolflix.ui.theme.SetStatusBarColor
 
 /*
  * Autor: Fernando Piñón (nanduky)
  * Archivo: MyAppTopAppBar.kt
- * Fecha de creación: ???
+ * Fecha de creación:???
  * Composable para la barra de navegación superior
  *
  * Revisado
@@ -48,7 +52,6 @@ import com.nanduky.mycontrolflix.ui.theme.SetStatusBarColor
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MyAppTopAppBar(
-// Barra de navegación superior
     title: String,
     onOpenDrawer: () -> Unit,
     navigationIcon: @Composable (() -> Unit)? = null,
@@ -122,9 +125,24 @@ fun MyAppTopAppBar(
                 containerColor = MyTheme.colors.secondary,
                 titleContentColor = MyTheme.colors.onBackground,
                 navigationIconContentColor = MyTheme.colors.onBackground,
-                actionIconContentColor =
-                    MyTheme.colors.onBackground,
+                actionIconContentColor = MyTheme.colors.onBackground,
             ),
     )
 }
 
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun MyAppTopAppBarPreview() {
+    MyControlFlixTheme(darkTheme = true) {
+        Surface {
+            MyAppTopAppBar(
+                title = "Control Flix",
+                onOpenDrawer = {},
+                onOpenSettings = {},
+                onNavigateToSettings = {},
+                expandedSettings = false,
+                onDismissSettings = {},
+            )
+        }
+    }
+}
