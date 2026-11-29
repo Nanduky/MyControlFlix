@@ -23,10 +23,10 @@ import javax.inject.Provider
  * de la base de datos.
  */
 class DatabasePopulationCallback(
-    private val dietDaoProvider: Provider<DietDao>
-): RoomDatabase.Callback() {
-
+    private val dietDaoProvider: Provider<DietDao>,
+) : RoomDatabase.Callback() {
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
     /**
      * Se llama una ÚNICA vez, cuando la base de datos es creada.
      */
@@ -40,14 +40,27 @@ class DatabasePopulationCallback(
     }
 
     /**
+     * Sincroníza los precios de dietas iniciales al abrir la base de datos existente.
+     */
+    override fun onOpen(db: SupportSQLiteDatabase) {
+        super.onOpen(db)
+        applicationScope.launch {
+            populateDatabase()
+        }
+    }
+
+    /**
      * Función suspendida que realiza la inserción de datos.
      */
-    private suspend fun populateDatabase(){
+    private suspend fun populateDatabase() {
         // Obtenemos el DAO usando el Provider.
         val dietDao = dietDaoProvider.get()
 
         // Obtenemos la lista de dietas desde nuestro InitialData.
         val initialDiets = InitialData.getDiets()
+
+        // Limpiamos precios anteriores para evitar duplicados por ir autogenerando
+        dietDao.deleteAll()
 
         // Usamos el DAO para insertar toda la lista en la base de datos.
         dietDao.upsertAll(initialDiets)

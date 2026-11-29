@@ -21,7 +21,6 @@ import kotlinx.coroutines.flow.Flow
  */
 @Dao
 interface DietDao {
-
     /** Inserta o actualiza una dieta en la base de datos.*/
     @Upsert
     suspend fun upsertDiet(diet: DietEntity)
@@ -33,9 +32,14 @@ interface DietDao {
     /** Recupera el precio de una dieta específica. */
     @Query(
         "SELECT precio FROM tabla_precios_dietas WHERE anio = :anio " +
-                "AND ambito = :ambito AND tipo_dieta = :tipoDieta AND es_adr = :esAdr"
+            "AND ambito = :ambito AND tipo_dieta = :tipoDieta AND es_adr = :esAdr",
     )
-    suspend fun getPrice(anio: Int, ambito: String, tipoDieta: String, esAdr: Boolean): Double?
+    suspend fun getPrice(
+        anio: Int,
+        ambito: String,
+        tipoDieta: String,
+        esAdr: Boolean,
+    ): Double?
 
     /** Recupera todas las dietas de un año específico. */
     @Query("SELECT * FROM tabla_precios_dietas WHERE anio = :year")
@@ -45,5 +49,8 @@ interface DietDao {
     @Upsert
     suspend fun upsertAll(diets: List<DietEntity>)
 
+    /** Elimina todos los registros de precios de dietas para resincronizarlos. */
+    @Query("DELETE FROM tabla_precios_dietas")
+    suspend fun deleteAll()
 }
 
