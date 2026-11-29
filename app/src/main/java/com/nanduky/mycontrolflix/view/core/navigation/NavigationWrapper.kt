@@ -36,6 +36,7 @@ import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.Hom
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.OtherActivity
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.SelectedDiets
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.Settings
+import com.nanduky.mycontrolflix.view.screens.archive.ArchiveMonthsScreen
 import com.nanduky.mycontrolflix.view.screens.archive.ArchiveScreen
 import com.nanduky.mycontrolflix.view.screens.diets.DietasAniosList
 import com.nanduky.mycontrolflix.view.screens.diets.DietsAniosViewModel
@@ -282,11 +283,35 @@ fun NavigationWrapper(
             val title: String = stringResource(R.string.nav_wrapper_title_archive)
             // Configuración para Archivos
             LaunchedEffect(Unit) {
+                onBottomBarChange {}
                 onTitleChange(title)
                 onNavIconChange { MyAppBackNavIcons(onClick = navController::popBackStack) }
                 onActionsChange { MyAppIconHome(onClick = navController::navigateToHome) }
             }
-            ArchiveScreen(navController = navController, onBottomBarChange = onBottomBarChange)
+            ArchiveScreen(
+                onClickAnio = { anio ->
+                    navController.navigate(NavigationDestinations.ArchiveMonths(anio))
+                },
+            )
+        }
+
+        /**
+         * Ruta para los 12 meses de un año concreto en Archivo.
+         */
+        composable<NavigationDestinations.ArchiveMonths> { navBackStackEntry ->
+            val anio = navBackStackEntry.toRoute<NavigationDestinations.ArchiveMonths>().anio
+            val title = stringResource(R.string.nav_wrapper_title_archive_months, anio)
+            LaunchedEffect(anio) {
+                onBottomBarChange {}
+                onTitleChange(title)
+                onNavIconChange { MyAppBackNavIcons(onClick = navController::popBackStack) }
+                onActionsChange { MyAppIconHome(onClick = navController::navigateToHome) }
+            }
+            ArchiveMonthsScreen(
+                onClickMes = { selectedAnio, selectedMes ->
+                    // En el Paso 3 navegaremos a la hoja Canvas + PDF del mes seleccionado
+                },
+            )
         }
 
         /**

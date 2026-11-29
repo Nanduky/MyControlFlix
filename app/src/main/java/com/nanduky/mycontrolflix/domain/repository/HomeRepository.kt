@@ -20,9 +20,11 @@ interface HomeRepository {
     /** Recupera la fecha más reciente de la base de datos. */
     suspend fun getUltimaFecha(): Dia?
 
-
     /** Recupera todos los días de un mes y año específicos. */
-    fun getDiasDelMes(mes: Int, anio: Int): Flow<List<Dia>>
+    fun getDiasDelMes(
+        mes: Int,
+        anio: Int,
+    ): Flow<List<Dia>>
 
     /** Obtiene un único día basado en su fecha para comprobar si un registro ya existe. */
     suspend fun getDiaByFecha(fecha: String): Dia?
@@ -32,6 +34,11 @@ interface HomeRepository {
 
     /** Resetea los datos de una lista de días. */
     suspend fun resetDaysByDates(fechas: List<String>)
-}
 
+    /** Recupera los años distintos con días trabajados registrados. */
+    fun getAniosConDiasGuardados(): Flow<List<Int>>
+
+    /** Devuelve un mapa (mes 1..12 -> días trabajados) para un año concreto. */
+    fun getDiasTrabajadosPorMes(anio: Int): Flow<Map<Int, Int>>
+}
 

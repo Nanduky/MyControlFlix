@@ -183,6 +183,18 @@
     <string name="document_actions_edit">Editar</string>
     <string name="document_actions_cancel">Cancelar selección</string>
 
+    // ArchiveScreen.kt
+    <string name="archive_screen_header_years">Años registrados</string>
+    <string name="archive_screen_button_year">Año: %1$d</string>
+    <string name="archive_screen_no_data">No hay años con días guardados</string>
+    <string name="nav_wrapper_title_archive_months">Archivo %1$d</string>
+    <string name="archive_months_header">Meses del año %1$d</string>
+    <plurals name="archive_months_worked_days">
+        <item quantity="one">%1$d día trabajado</item>
+        <item quantity="other">%1$d días trabajados</item>
+    </plurals>
+
+
 </resources>
 
 

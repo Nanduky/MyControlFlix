@@ -72,5 +72,11 @@ sealed interface NavigationDestinations {
     /** Pantalla de archivo histórico (Acceso desde el Menú Lateral). */
     @Serializable
     data object Archive : NavigationDestinations
+
+    /** Pantalla con los 12 meses de un año seleccionado en Archivo. */
+    @Serializable
+    data class ArchiveMonths(
+        val anio: Int,
+    ) : NavigationDestinations
 }
 

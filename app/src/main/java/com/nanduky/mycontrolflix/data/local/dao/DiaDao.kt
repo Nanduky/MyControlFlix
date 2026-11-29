@@ -30,13 +30,19 @@ interface DiaDao {
     suspend fun upsertDia(dia: DiaEntity)
 
     /** Busca la fecha más reciente de la DB con minutos trabajados */
-    @Query("SELECT * FROM tabla_mensual WHERE total_minutos > 0 ORDER BY SUBSTR(fecha, 7, 4) DESC, " +
-            "SUBSTR(fecha, 4, 2) DESC, SUBSTR(fecha, 1, 2) DESC LIMIT 1")
+    @Query(
+        "SELECT * FROM tabla_mensual " +
+            "WHERE total_minutos > 0 ORDER BY SUBSTR(fecha, 7, 4) " +
+            "DESC, SUBSTR(fecha, 4, 2) DESC, SUBSTR(fecha, 1, 2) DESC LIMIT 1",
+    )
     suspend fun getUltimaFecha(): DiaEntity?
 
     /** Obtiene todos los días de un mes y año específicos. */
     @Query("SELECT * FROM tabla_mensual WHERE fecha LIKE '%/' || printf('%02d', :month) || '/' || :year")
-    fun getDiasDelMes(month: Int, year: Int): Flow<List<DiaEntity>>
+    fun getDiasDelMes(
+        month: Int,
+        year: Int,
+    ): Flow<List<DiaEntity>>
 
     /** Comprueba si un día existe en la base de datos. */
     @Query("SELECT * FROM tabla_mensual WHERE fecha = :fecha LIMIT 1")
@@ -53,7 +59,8 @@ interface DiaDao {
      * Resetea los datos de una lista de días a sus valores por defecto,
      * manteniendo la fecha y el día de la semana.
      */
-    @Query("""
+    @Query(
+        """
         UPDATE tabla_mensual
         SET
         es_adr = 0,
@@ -67,8 +74,28 @@ interface DiaDao {
         dormir = 0.0,
         extras = 0.0
         WHERE fecha IN (:fechas)
-    """)
+    """,
+    )
     suspend fun resetDiasByFechas(fechas: List<String>)
+
+    /** Recupera los años distintos con días trabajados, ordenados del más reciente al más antiguo. */
+    @Query(
+        "SELECT DISTINCT CAST(SUBSTR(fecha, 7, 4) AS INTEGER) FROM tabla_mensual " +
+            "WHERE total_minutos > 0 ORDER BY SUBSTR(fecha, 7, 4) DESC",
+    )
+    fun getAniosConDiasGuardados(): Flow<List<Int>>
+
+    /** Devuelve el número de días trabajados (total_minutos > 0) por cada mes de un año. */
+    @Query(
+        "SELECT CAST(SUBSTR(fecha, 4, 2) AS INTEGER) AS mes, COUNT(*) AS diasTrabajados " +
+            "FROM tabla_mensual " +
+            "WHERE SUBSTR(fecha, 7, 4) = CAST(:anio AS TEXT) AND total_minutos > 0 " +
+            "GROUP BY mes",
+    )
+    fun getDiasTrabajadosPorMes(anio: Int): Flow<List<MesDiasCount>>
 }
 
-
+data class MesDiasCount(
+    val mes: Int,
+    val diasTrabajados: Int,
+)

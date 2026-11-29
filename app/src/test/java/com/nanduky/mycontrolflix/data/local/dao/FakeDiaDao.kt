@@ -11,13 +11,11 @@ import kotlinx.coroutines.flow.flow
  *
  */
 
-
 /**
  * Una implementación falsa (fake) de DiaDao para usar en tests unitarios.
  * Simula el comportamiento del DAO real usando una lista en memoria,
  */
 class FakeDiaDao : DiaDao {
-
     // Nuestra "base de datos" falsa. Una simple lista mutable.
     private val dias = mutableListOf<DiaEntity>()
 
@@ -35,11 +33,19 @@ class FakeDiaDao : DiaDao {
         // Filtrar solo los días con minutos trabajados.
         val diasTrabajados = dias.filter { it.totalMinutos > 0 }
         // Encontrar el más reciente.
-        return diasTrabajados.maxByOrNull { it.fecha.split("/").reversed().joinToString("-") }
+        return diasTrabajados.maxByOrNull {
+            it.fecha
+                .split("/")
+                .reversed()
+                .joinToString("-")
+        }
     }
 
     /** Obtiene todos los días de un mes y año específicos. */
-    override fun getDiasDelMes(month: Int, year: Int): Flow<List<DiaEntity>> {
+    override fun getDiasDelMes(
+        month: Int,
+        year: Int,
+    ): Flow<List<DiaEntity>> {
         // Imitamos la query real: WHERE fecha LIKE '%/MM/YYYY'
         val mesFormateado = month.toString().padStart(2, '0')
         val sufijoFecha = "/$mesFormateado/$year"
@@ -50,9 +56,7 @@ class FakeDiaDao : DiaDao {
     }
 
     /** Comprueba si un día existe en la base de datos. */
-    override suspend fun getDiaByFecha(fecha: String): DiaEntity? {
-        return dias.find { it.fecha == fecha }
-    }
+    override suspend fun getDiaByFecha(fecha: String): DiaEntity? = dias.find { it.fecha == fecha }
 
     /** Borra días de la base de datos basándose en una lista de fechas. */
     override suspend fun deleteDiasByFechas(fechas: List<String>) {
@@ -63,26 +67,53 @@ class FakeDiaDao : DiaDao {
     override suspend fun resetDiasByFechas(fechas: List<String>) {
         val diasAResetear = dias.filter { it.fecha in fechas }
         for (dia in diasAResetear) {
-            val diaReseteado = dia.copy(
-                esAdr = false,
-                horaInicio = "",
-                horaFinal = "",
-                totalMinutos = 0,
-                desayuno = 0.0, // La entidad es Double
-                comida = 0.0,
-                cena = 0.0,
-                dormir = 0.0,
-                extras = 0.0, // La entidad es Double también
-                totalDietas = 0.0
-                // OJO: Tu query de Room resetea más campos (es_adr, etc.)
-                // Hay que asegurarse que el .copy() los incluya todos a su valor por defecto.
-            )
+            val diaReseteado =
+                dia.copy(
+                    esAdr = false,
+                    horaInicio = "",
+                    horaFinal = "",
+                    totalMinutos = 0,
+                    desayuno = 0.0, // La entidad es Double
+                    comida = 0.0,
+                    cena = 0.0,
+                    dormir = 0.0,
+                    extras = 0.0, // La entidad es Double también
+                    totalDietas = 0.0,
+                    // OJO: Tu query de Room resetea más campos (es_adr, etc.)
+                    // Hay que asegurarse que él .copy() los incluya todos a su valor por defecto.
+                )
             upsertDia(diaReseteado)
         }
     }
+
+    /** Recupera los años distintos con días trabajados guardados. */
+    override fun getAniosConDiasGuardados(): Flow<List<Int>> {
+        val anios =
+            dias
+                .filter { it.totalMinutos > 0 }
+                .mapNotNull {
+                    it.fecha
+                        .split("/")
+                        .lastOrNull()
+                        ?.toIntOrNull()
+                }.distinct()
+                .sortedDescending()
+        return flow { emit(anios) }
+    }
+
+    /** Devuelve el número de días trabajados por cada mes de un año. */
+    override fun getDiasTrabajadosPorMes(anio: Int): Flow<List<MesDiasCount>> {
+        val conteoPorMes =
+            dias
+                .filter { dia ->
+                    val partes = dia.fecha.split("/")
+                    dia.totalMinutos > 0 && partes.getOrNull(2)?.toIntOrNull() == anio
+                }.groupBy { dia ->
+                    dia.fecha.split("/")[1].toInt()
+                }.map { (mes, lista) ->
+                    MesDiasCount(mes = mes, diasTrabajados = lista.size)
+                }
+        return flow { emit(conteoPorMes) }
+    }
 }
-
-
-
-
 
