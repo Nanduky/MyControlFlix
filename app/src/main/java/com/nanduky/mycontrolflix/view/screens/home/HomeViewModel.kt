@@ -634,7 +634,7 @@ class HomeViewModel
                 val dormirPrice = recalculatedDiets[EnumDietaDetalle.DORMIR]?.price ?: 0.0
 
                 updateUiState(
-                    stateToCalculate.copy(
+                    _uiState.value.copy(
                         selectedDiets = recalculatedDiets,
                         desayuno = desayunoPrice,
                         comida = comidaPrice,
