@@ -234,8 +234,7 @@ fun NavigationWrapper(
             }
 
             OthersActivityScreen(
-                navController = navController,
-                onBottomBarChange = onBottomBarChange,
+                navigateToHome = navController::navigateToHome,
             )
         }
 
