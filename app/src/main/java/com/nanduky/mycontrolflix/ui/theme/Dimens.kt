@@ -7,7 +7,7 @@ import androidx.compose.ui.unit.sp
  * Autor: Fernando Piñón (nanduky)
  * Archivo: Dimens.kt
  * Fecha de creación: 06/10/2025 a las 8:10
- * Fecha de revisión: 28/11/2026
+ * Fecha de revisión: 29/11/2026
  *
  */
 
@@ -39,6 +39,8 @@ object Dimens {
 
     // FontSize
     val FontSizeXS = 16.sp
+    val FontSize3XS = 13.sp
+    val FontSize2XS = 14.sp
     val FontSizeS = 18.sp
     val FontSizeM = 20.sp
     val FontSizeL = 22.sp
@@ -54,6 +56,7 @@ object Dimens {
     // Componentes específicos
     val FabDrawerWidth = 120.dp
     val FabIconSize = 50.dp
+    val HeightCardMonth = 140.dp
 
     // Borders
     val BorderNormal = 1.dp

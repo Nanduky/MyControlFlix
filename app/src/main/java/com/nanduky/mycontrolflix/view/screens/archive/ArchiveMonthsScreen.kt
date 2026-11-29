@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -110,6 +111,7 @@ fun ArchiveMonthsContent(
                 modifier =
                     Modifier
                         .fillMaxWidth()
+                        .heightIn(min = Dimens.HeightCardMonth)
                         .clickable { onClickMes(uiState.anio, item.monthNumber) },
                 shape = RoundedCornerShape(Dimens.SpacingM),
                 colors = CardDefaults.cardColors(containerColor = containerColor),
@@ -119,23 +121,26 @@ fun ArchiveMonthsContent(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .padding(vertical = Dimens.SpacingM, horizontal = Dimens.SpacingS),
+                            .heightIn(min = Dimens.HeightCardMonth)
+                            .padding(vertical = Dimens.SpacingM, horizontal = Dimens.SpacingXS),
                     horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
                 ) {
                     MyAppText(
                         text = String.format(Locale.ROOT, "%02d", item.monthNumber),
                         fontSize = Dimens.FontSizeXL,
                         fontWeight = FontWeight.Bold,
-                        color = if (tieneDiasTrabajados) MyTheme.colors.primary else MyTheme.colors.onSurface,
+                        color = if (tieneDiasTrabajados) MyTheme.colors.onSecondary else MyTheme.colors.onSurface,
                         textAlign = TextAlign.Center,
                     )
                     Spacer(modifier = Modifier.height(Dimens.SpacingXS))
                     MyAppText(
                         text = item.monthName,
-                        fontSize = Dimens.FontSizeL,
+                        fontSize = Dimens.FontSize2XS,
                         fontWeight = FontWeight.SemiBold,
                         color = MyTheme.colors.onSecondary,
                         textAlign = TextAlign.Center,
+                        maxLines = 1,
                     )
                     Spacer(modifier = Modifier.height(Dimens.SpacingXS))
                     MyAppText(
@@ -145,7 +150,7 @@ fun ArchiveMonthsContent(
                                 count = item.workedDaysCount,
                                 item.workedDaysCount,
                             ),
-                        fontSize = Dimens.FontSizeS,
+                        fontSize = Dimens.FontSize3XS,
                         color =
                             if (tieneDiasTrabajados) {
                                 MyTheme.customColors.success
