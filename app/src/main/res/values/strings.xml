@@ -204,6 +204,11 @@
     <string name="archive_month_pdf_overwrite_confirm">Sobrescribir</string>
     <string name="archive_month_pdf_overwrite_cancel">Cancelar</string>
 
+    // SettingsScreen.kt
+    <string name="settings_screen_coming_soon_title">Próximamente</string>
+    <string name="settings_screen_coming_soon_subtitle">Estamos trabajando en esta sección. Muy pronto podrás configurar tus preferencias aquí.</string>
+
+
 </resources>
 
 
