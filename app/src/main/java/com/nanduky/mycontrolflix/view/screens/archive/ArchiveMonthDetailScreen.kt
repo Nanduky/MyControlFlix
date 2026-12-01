@@ -208,7 +208,7 @@ fun ArchiveMonthDetailScreen(
         onZoomChanged = viewModel::onZoomChanged,
         modifier = modifier,
         onRowLongClick = viewModel::onDiaSeleccionado,
-        showPdfButton = uiState.hasData && !isSelectionMode,
+        showPdfButton = uiState.hasData && !isSelectionMode && snackbarHostState.currentSnackbarData == null,
         onGeneratePdfClick = {
             if (MonthlyPdfGenerator.pdfAlreadyExists(context, viewModel.anio, viewModel.mes)) {
                 showOverwriteDialog = true
