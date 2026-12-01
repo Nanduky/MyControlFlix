@@ -13,7 +13,6 @@ plugins {
     alias(libs.plugins.hilt)
 
     alias(libs.plugins.roborazzi)
-
 }
 
 android {
@@ -31,9 +30,10 @@ android {
 
         javaCompileOptions {
             annotationProcessorOptions {
-                arguments += mapOf(
-                    "room.schemaLocation" to "$projectDir/schemas"
-                )
+                arguments +=
+                    mapOf(
+                        "room.schemaLocation" to "$projectDir/schemas",
+                    )
             }
         }
     }
@@ -43,7 +43,7 @@ android {
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+                "proguard-rules.pro",
             )
         }
     }
@@ -84,6 +84,7 @@ dependencies {
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.material3)
     implementation(libs.androidx.material.icons.extended) // Iconos par la app
+    implementation(libs.androidx.ui.tooling.preview)
 
     // --- Grupo de Otras Librerías ---
     implementation(libs.kotlinx.serialization.json)
@@ -109,9 +110,6 @@ dependencies {
     // --- Instrumented tests (androidTest/) ---
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
-    androidTestImplementation(platform(libs.androidx.compose.bom))
-    androidTestImplementation(libs.kotlinx.coroutines.test)
-    androidTestImplementation(libs.ui.test.junit4)
 //    androidTestImplementation(libs.roborazzi.core)
 //    androidTestImplementation(libs.roborazzi.compose)
 //    androidTestImplementation(libs.robolectric)
@@ -123,7 +121,6 @@ dependencies {
 //    debugImplementation(libs.androidx.ui.tooling.preview)
 //    debugImplementation(libs.androidx.ui.test.manifest)
 }
-
 
 // --- Configuración de Roborazzi ---
 // Con este bloque le decimos a Roborazzi que cambie su comportamiento por defecto.
