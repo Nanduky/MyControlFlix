@@ -73,6 +73,10 @@ class HomeViewModel
             get() = savedStateHandle.get<Boolean>("is_editing") ?: false
             set(value) = savedStateHandle.set("is_editing", value)
 
+        private var originalDateToEdit: String?
+            get() = savedStateHandle.get<String>("original_date_to_edit")
+            set(value) = savedStateHandle.set("original_date_to_edit", value)
+
         private var hasLoadedForEditing = false
         private var lastBackPressTime = 0L
         private val doubleBackPressExitDelay = 2000L // 2 segundos
@@ -157,6 +161,7 @@ class HomeViewModel
                 HomeAction.OnCancelEdit -> {
                     // Cuando cancela, simplemente queremos volver atrás.
                     isEditing = false // Reseteamos el estado interno
+                    originalDateToEdit = null
                     hasLoadedForEditing = false
                     viewModelScope.launch {
                         eventChannel.send(HomeViewEvent.NavigateBack)
@@ -295,9 +300,14 @@ class HomeViewModel
                 if (isEditing) {
                     // Si estamos editando, actualizamos el día existente
                     try {
+                        val previousDate = originalDateToEdit
+                        if (!previousDate.isNullOrBlank() && previousDate != diaDominio.fecha) {
+                            homeRepository.deleteDaysByDates(listOf(previousDate))
+                        }
                         homeRepository.saveDay(diaDominio)
                         requestShowSnackBar(R.string.home_view_model_day_updated_success)
                         isEditing = false
+                        originalDateToEdit = null
                         hasLoadedForEditing = false
                         eventChannel.send(HomeViewEvent.NavigateBack)
                     } catch (e: Exception) {
@@ -327,6 +337,7 @@ class HomeViewModel
             isEditing = false
             hasLoadedForEditing = false
             val initialState = HomeUiState(isEditing = false)
+            originalDateToEdit = null
             updateUiState(initialState)
             persistStateToDataStore()
             loadDietsDetallesToShow()
@@ -418,6 +429,7 @@ class HomeViewModel
             if (hasLoadedForEditing) return
             hasLoadedForEditing = true
             isEditing = true
+            originalDateToEdit = fecha
 
             viewModelScope.launch {
                 val diaAEditar = homeRepository.getDiaByFecha(fecha)

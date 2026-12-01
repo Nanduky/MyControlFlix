@@ -36,6 +36,8 @@ import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.Hom
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.OtherActivity
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.SelectedDiets
 import com.nanduky.mycontrolflix.view.core.navigation.NavigationDestinations.Settings
+import com.nanduky.mycontrolflix.view.screens.archive.ArchiveMonthDetailScreen
+import com.nanduky.mycontrolflix.view.screens.archive.ArchiveMonthDetailViewModel
 import com.nanduky.mycontrolflix.view.screens.archive.ArchiveMonthsScreen
 import com.nanduky.mycontrolflix.view.screens.archive.ArchiveScreen
 import com.nanduky.mycontrolflix.view.screens.diets.DietasAniosList
@@ -309,8 +311,51 @@ fun NavigationWrapper(
             }
             ArchiveMonthsScreen(
                 onClickMes = { selectedAnio, selectedMes ->
-                    // En el Paso 3 navegaremos a la hoja Canvas + PDF del mes seleccionado
+                    navController.navigate(
+                        NavigationDestinations.ArchiveMonthDetail(
+                            anio = selectedAnio,
+                            mes = selectedMes,
+                        ),
+                    )
                 },
+            )
+        }
+
+        /**
+         * Ruta para la hoja mensual (Canvas + PDF) de un mes archivado.
+         */
+        composable<NavigationDestinations.ArchiveMonthDetail> { navBackStackEntry ->
+            val viewModel: ArchiveMonthDetailViewModel = hiltViewModel()
+            val editSuccess by navBackStackEntry.savedStateHandle
+                .getStateFlow(Document.KEY_EDIT_SUCCESS, false)
+                .collectAsStateWithLifecycle()
+
+            LaunchedEffect(editSuccess) {
+                if (editSuccess) {
+                    viewModel.loadArchivedMonth()
+                    navBackStackEntry.savedStateHandle[Document.KEY_EDIT_SUCCESS] = false
+                }
+            }
+
+            val ruta = navBackStackEntry.toRoute<NavigationDestinations.ArchiveMonthDetail>()
+            val title =
+                stringResource(
+                    R.string.nav_wrapper_title_archive_month_detail,
+                    ruta.mes,
+                    ruta.anio,
+                )
+            LaunchedEffect(ruta.anio, ruta.mes) {
+                onBottomBarChange {}
+                onTitleChange(title)
+                onNavIconChange { MyAppBackNavIcons(onClick = navController::popBackStack) }
+                onActionsChange { MyAppIconHome(onClick = navController::navigateToHome) }
+            }
+            ArchiveMonthDetailScreen(
+                viewModel = viewModel,
+                onNavigateToEditDay = { fechaAEditar ->
+                    navController.navigate(Home(dateToEdit = fechaAEditar))
+                },
+                onBottomBarChange = onBottomBarChange,
             )
         }
 

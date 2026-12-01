@@ -193,6 +193,7 @@
         <item quantity="one">%1$d día trabajado</item>
         <item quantity="other">%1$d días trabajados</item>
     </plurals>
+    <string name="nav_wrapper_title_archive_month_detail">%1$02d/%2$d</string>
 
 
 </resources>

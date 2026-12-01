@@ -78,5 +78,12 @@ sealed interface NavigationDestinations {
     data class ArchiveMonths(
         val anio: Int,
     ) : NavigationDestinations
+
+    /** Pantalla con la hoja mensual (Canvas + PDF) de un mes archivado concreto. */
+    @Serializable
+    data class ArchiveMonthDetail(
+        val anio: Int,
+        val mes: Int,
+    ) : NavigationDestinations
 }
 
