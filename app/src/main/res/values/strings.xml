@@ -1,6 +1,6 @@
 <!--
     Archivo: strings.xml
-    Última actualización: 29/11/2026
+    Última actualización: 01/12/2026
 -->
 <resources>
     // AndroidManifest.xml
@@ -193,8 +193,16 @@
         <item quantity="one">%1$d día trabajado</item>
         <item quantity="other">%1$d días trabajados</item>
     </plurals>
+    <string name="archive_month_pdf_fab_label">Generar PDF</string>
+    <string name="archive_month_pdf_saved">PDF guardado en Documentos/TransFlix/%1$d/%2$s</string>
+    <string name="archive_month_pdf_open">Abrir</string>
+    <string name="archive_month_pdf_error">Error al generar el PDF</string>
+    <string name="archive_month_pdf_title">Control Flix - %1$s</string>
     <string name="nav_wrapper_title_archive_month_detail">%1$02d/%2$d</string>
-
+    <string name="archive_month_pdf_overwrite_title">Archivo existente</string>
+    <string name="archive_month_pdf_overwrite_message">El archivo %1$s ya existe en Documentos/TransFlix/%2$d. ¿Deseas sobrescribirlo?</string>
+    <string name="archive_month_pdf_overwrite_confirm">Sobrescribir</string>
+    <string name="archive_month_pdf_overwrite_cancel">Cancelar</string>
 
 </resources>
 
