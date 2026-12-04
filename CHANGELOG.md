@@ -1,0 +1,19 @@
+# Historial de cambios (Changelog)
+
+Todos los cambios notables de **MyControlFlix** quedarán documentados en este archivo.
+
+## Versión 1.1.0 - En desarrollo
+### Añadido
+- Tarifas oficiales de dietas para los años 2027 y 2028 en todos los ámbitos (Plaza, Nacional, ADR, TIR, Italiana y Alemana).
+
+---
+
+## Versión 1.0.0 - 2026-12-04
+### Añadido
+- **Inicio (`HomeScreen`):** Registro diario de fecha, hora de inicio y fin de jornada, ámbito de servicio (Nacional, Internacional, ADR, Plaza) y selección de dietas (desayuno, comida, cena, dormir).
+- **Cálculo automático:** Cómputo de minutos trabajados, importes de dietas por año, pluses de fin de semana y horas extra mensuales (> 160 h).
+- **Mes actual (`DocumentScreen`):** Tabla mensual interactiva en Canvas con zoom persistente, fila de totales, edición rápida y borrado con opción de deshacer.
+- **Archivo (`ArchiveScreen`):** Navegación por años y cuadrícula de los 12 meses con conteo real de días trabajados, vista de detalle mensual y exportación a PDF A4 apaisado en `Documentos/TransFlix/`.
+- **Precios de dietas (`SelectedDietsScreen`):** Consulta detallada de tarifas oficiales por año (2023–2026).
+- **Ajustes (`SettingsScreen`):** Pantalla inicial con estado «Próximamente».
+- **Pruebas:** Suite completa de 143 tests unitarios y visuales Roborazzi.
