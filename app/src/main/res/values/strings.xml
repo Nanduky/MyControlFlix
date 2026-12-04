@@ -1,6 +1,6 @@
 <!--
     Archivo: strings.xml
-    Última actualización: 01/12/2026
+    Última actualización: 04/12/2026
 -->
 <resources>
     // AndroidManifest.xml
@@ -110,6 +110,22 @@
     <string name="enum_others_activity_sanciones">Sanciones</string>
     <string name="enum_others_activity_fin_de_semana">Fin de semana</string>
     <string name="enum_others_activity_others">Otros</string>
+
+    // OthersActivityScreen.kt
+    <string name="others_activity_vacaciones_dialog_title">Registrar Vacaciones</string>
+    <string name="others_activity_vacaciones_start_date">Fecha inicio</string>
+    <string name="others_activity_vacaciones_end_date">Fecha fin</string>
+    <string name="others_activity_vacaciones_select_date">Seleccionar</string>
+    <string name="others_activity_vacaciones_preview_header">Días laborables a registrar (%1$d):</string>
+    <string name="others_activity_vacaciones_preview_hint">Desmarca los festivos que no computen.</string>
+    <string name="others_activity_vacaciones_empty_range">No hay días laborables (L-V) en este rango.</string>
+    <string name="others_activity_vacaciones_invalid_range">La fecha fin no puede ser anterior al inicio.</string>
+    <string name="others_activity_vacaciones_conflict_warning">Aviso: %1$d día(s) tienen datos y se sobrescribirán.</string>
+    <plurals name="others_activity_vacaciones_saved_success">
+        <item quantity="one">Se ha guardado %1$d día de vacaciones.</item>
+        <item quantity="other">Se han guardado %1$d días de vacaciones.</item>
+    </plurals>
+    <string name="others_activity_save_error">Error al guardar: %1$s</string>
 
     // MyAppFABHome.kt
     <string name="mi_app_fab_home_description_icon_home">Icon home</string>
