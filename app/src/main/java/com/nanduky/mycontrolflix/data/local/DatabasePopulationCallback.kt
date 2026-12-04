@@ -14,6 +14,7 @@ import javax.inject.Provider
  * Autor: Fernando Piñón (nanduky)
  * Archivo: DatabasePopulationCallback.kt
  * Fecha de creación: 07/11/2025 a las 21:05
+ * Fecha de revisión: 04/12/2026
  *
  */
 
@@ -26,12 +27,14 @@ class DatabasePopulationCallback(
     private val dietDaoProvider: Provider<DietDao>,
 ) : RoomDatabase.Callback() {
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var isCreating = false
 
     /**
      * Se llama una ÚNICA vez, cuando la base de datos es creada.
      */
     override fun onCreate(db: SupportSQLiteDatabase) {
         super.onCreate(db)
+        isCreating = true
 
         // Lanzamos una corrutina
         applicationScope.launch {
@@ -44,6 +47,10 @@ class DatabasePopulationCallback(
      */
     override fun onOpen(db: SupportSQLiteDatabase) {
         super.onOpen(db)
+        if (isCreating) { // <-- NUEVO
+            isCreating = false // <-- NUEVO
+            return // <-- NUEVO
+        } // <-- NUEVO
         applicationScope.launch {
             populateDatabase()
         }
@@ -60,9 +67,6 @@ class DatabasePopulationCallback(
         val initialDiets = InitialData.getDiets()
 
         // Limpiamos precios anteriores para evitar duplicados por ir autogenerando
-        dietDao.deleteAll()
-
-        // Usamos el DAO para insertar toda la lista en la base de datos.
-        dietDao.upsertAll(initialDiets)
+        dietDao.resyncDiets(initialDiets)
     }
 }

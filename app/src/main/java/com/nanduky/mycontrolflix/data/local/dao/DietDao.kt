@@ -2,6 +2,7 @@ package com.nanduky.mycontrolflix.data.local.dao
 
 import androidx.room.Dao
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Upsert
 import com.nanduky.mycontrolflix.data.local.model.DietEntity
 import kotlinx.coroutines.flow.Flow
@@ -10,6 +11,7 @@ import kotlinx.coroutines.flow.Flow
  * Autor: Fernando Piñón (nanduky)
  * Archivo: DietDao.kt
  * Fecha de creación: 02/11/2025 a las 22:10
+ * Fecha de revisión: 04/12/2026
  *
  */
 
@@ -52,5 +54,12 @@ interface DietDao {
     /** Elimina todos los registros de precios de dietas para resincronizarlos. */
     @Query("DELETE FROM tabla_precios_dietas")
     suspend fun deleteAll()
+
+    /** Resincroniza las dietas de forma atómica dentro de una transacción. */
+    @Transaction
+    suspend fun resyncDiets(diets: List<DietEntity>) {
+        deleteAll()
+        upsertAll(diets)
+    }
 }
 
