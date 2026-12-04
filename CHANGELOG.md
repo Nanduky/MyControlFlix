@@ -13,6 +13,7 @@ Todos los cambios notables de **MyControlFlix** quedarán documentados en este a
 ### Añadido
 - Tarifas oficiales de dietas para los años 2027 y 2028 en todos los ámbitos (Plaza, Nacional, ADR, TIR, Italiana y Alemana).
 - **Base de datos:** Soporte en el modelo de datos (migración v1 → v2) para registrar actividades no productivas en la hoja mensual (vacaciones, bajas, festivos, asuntos propios, etc.).
+- **Vacaciones:** Registro de vacaciones por rango de fechas laborales con filtro automático de fines de semana y lista previa editable para desmarcar festivos. 
 ### Cambiado
 - **Cálculo de horas extra:** Actualización de los baremos de tramos por exceso sobre 160 horas mensuales en la hoja mensual y en la exportación PDF.
 ---
