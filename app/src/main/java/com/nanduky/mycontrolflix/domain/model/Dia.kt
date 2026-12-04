@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
  * Autor: Fernando Piñón (nanduky)
  * Archivo: Dia.kt
  * Fecha de creación: 24/01/2026 a las 19:55
- * Fecha de revisión 26/04/2026
+ * Fecha de revisión: 04/12/2026
  *
  */
 
@@ -33,6 +33,8 @@ data class Dia(
     val nombreComida: String = "",
     val nombreCena: String = "",
     val nombreDormir: String = "",
+    val tipoActividad: EnumTipoActividad? = null,
+    val descripcionActividad: String = "",
 )
 
 /**
@@ -56,4 +58,6 @@ fun Dia.toResetState(): Dia =
         nombreComida = "",
         nombreCena = "",
         nombreDormir = "",
+        tipoActividad = null,
+        descripcionActividad = "",
     )
