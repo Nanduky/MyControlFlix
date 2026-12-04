@@ -8,6 +8,7 @@ import org.junit.Test
  * Autor: Fernando Piñón (nanduky)
  * Archivo: InitialDataTest.kt
  * Fecha de creación: 18/01/2026 a las 15:37
+ * Fecha de revisión: 04/12/2026
  *
  */
 
@@ -15,7 +16,7 @@ class InitialDataTest {
     @Test
     fun `getDiets, devuelve el numero correcto de dietas totales`() {
         // Arrange
-        val numeroDeAnios = defaultDietPricesByYearMap.keys.size // 4 años
+        val numeroDeAnios = defaultDietPricesByYearMap.keys.size // 6 años
         val dietasPorAnio = 22 // 2 de Plaza + (5 ámbitos * 4 dietas cada uno)
         val numeroTotalEsperado = numeroDeAnios * dietasPorAnio
 

@@ -8,6 +8,7 @@ import com.nanduky.mycontrolflix.domain.model.PreciosPlaza
  * Autor: Fernando Piñón (nanduky)
  * Archivo: DatasetDietPrice
  * Fecha de creación: 27/08/2025 a las 13:12
+ * Fecha de revisión: 04/12/2026
  * Descripción: Contiene los precios finales de cada dieta por año.
  *
  */
@@ -50,6 +51,24 @@ val defaultDietPricesByYearMap =
                 tir = PreciosGrupoGeneral(comida = 28.96, cena = 26.71, dormir = 24.94, desayuno = 10.25),
                 italiana = PreciosGrupoGeneral(comida = 30.97, cena = 28.57, dormir = 26.67, desayuno = 10.96),
                 alemana = PreciosGrupoGeneral(comida = 36.24, cena = 33.43, dormir = 31.21, desayuno = 12.83),
+            ),
+        2027 to
+            DesgloseDetallesDietas(
+                plaza = PreciosPlaza(normal = 13.44, adr = 13.76),
+                nacional = PreciosGrupoGeneral(comida = 18.37, cena = 18.37, dormir = 17.30, desayuno = 6.93),
+                adr = PreciosGrupoGeneral(comida = 18.81, cena = 18.81, dormir = 17.71, desayuno = 7.10),
+                tir = PreciosGrupoGeneral(comida = 29.92, cena = 27.59, dormir = 25.76, desayuno = 10.59),
+                italiana = PreciosGrupoGeneral(comida = 32.00, cena = 29.51, dormir = 27.55, desayuno = 11.33),
+                alemana = PreciosGrupoGeneral(comida = 37.44, cena = 34.53, dormir = 32.24, desayuno = 13.25),
+            ),
+        2028 to
+            DesgloseDetallesDietas(
+                plaza = PreciosPlaza(normal = 13.87, adr = 14.20),
+                nacional = PreciosGrupoGeneral(comida = 18.96, cena = 18.96, dormir = 17.85, desayuno = 7.15),
+                adr = PreciosGrupoGeneral(comida = 19.42, cena = 19.42, dormir = 18.27, desayuno = 7.32),
+                tir = PreciosGrupoGeneral(comida = 30.88, cena = 28.47, dormir = 26.58, desayuno = 10.93),
+                italiana = PreciosGrupoGeneral(comida = 33.03, cena = 30.45, dormir = 28.43, desayuno = 11.69),
+                alemana = PreciosGrupoGeneral(comida = 38.65, cena = 35.63, dormir = 33.26, desayuno = 13.68),
             ),
     )
 
