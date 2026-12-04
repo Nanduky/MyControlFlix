@@ -2,6 +2,13 @@
 
 Todos los cambios notables de **MyControlFlix** quedarán documentados en este archivo.
 
+## Versión 1.0.1 - 2026-12-04
+### Corregido
+- **Base de datos:** Solución al error de duplicidad de registros de dietas al iniciar la aplicación por primera vez.
+- **Build:** Incremento a `versionCode = 2` (`versionName = "1.0.1"`) para actualización de parche en Google Play Store.
+
+---
+
 ## Versión 1.1.0 - En desarrollo
 ### Añadido
 - Tarifas oficiales de dietas para los años 2027 y 2028 en todos los ámbitos (Plaza, Nacional, ADR, TIR, Italiana y Alemana).
