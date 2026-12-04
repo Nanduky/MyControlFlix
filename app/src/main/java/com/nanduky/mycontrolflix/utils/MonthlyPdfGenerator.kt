@@ -26,6 +26,7 @@ import java.util.Locale
  * Autor: Fernando Piñón (nanduky)
  * Archivo: MonthlyPdfGenerator.kt
  * Fecha de creación: 01/12/2026 a las 2022
+ * Fecha de revisión: 04/12/2026
  *
  * Genera el informe PDF mensual en formato A4 apaisado
  * con cabeceras azules y fondo blanco,
@@ -336,11 +337,11 @@ object MonthlyPdfGenerator {
             val horasTramo = excesoMinutos / 60
             val importeTramos =
                 when {
-                    horasTramo in 1..15 -> 90.0
-                    horasTramo in 16..30 -> 180.0
-                    horasTramo in 31..45 -> 270.0
-                    horasTramo in 46..60 -> 360.0
-                    horasTramo > 60 -> 450.0
+                    horasTramo in 1..15 -> 100.0
+                    horasTramo in 16..30 -> 200.0
+                    horasTramo in 31..45 -> 300.0
+                    horasTramo in 46..60 -> 400.0
+                    horasTramo > 60 -> 500.0
                     else -> 0.0
                 }
             val yTramos = yTotales + rowHeight

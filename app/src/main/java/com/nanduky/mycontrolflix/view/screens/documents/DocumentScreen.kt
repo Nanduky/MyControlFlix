@@ -55,7 +55,7 @@ import com.nanduky.mycontrolflix.view.screens.documents.components.DocumentActio
  * Autor: Fernando Piñón (nanduky)
  * Archivo: DocumentScreen.kt
  * Fecha de creación: 27/07/2025 a las 7:56
-* Fecha de revisión 29/11/2026
+ * Fecha de revisión: 04/12/2026
  *
  * Archivo que contiene la pantalla de Hoja Mensual
  */
@@ -292,11 +292,11 @@ fun TablaDeDocumentos(
 
     val importeTramosExtras =
         when {
-            horasTramosCompletas in 1..15 -> 90.0
-            horasTramosCompletas in 16..30 -> 180.0
-            horasTramosCompletas in 31..45 -> 270.0
-            horasTramosCompletas in 46..60 -> 360.0
-            horasTramosCompletas > 60 -> 450.0
+            horasTramosCompletas in 1..15 -> 100.0
+            horasTramosCompletas in 16..30 -> 200.0
+            horasTramosCompletas in 31..45 -> 300.0
+            horasTramosCompletas in 46..60 -> 400.0
+            horasTramosCompletas > 60 -> 500.0
             else -> 0.0 // Si las horas extra son 0, el importe es 0
         }
 
