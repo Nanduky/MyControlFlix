@@ -315,7 +315,7 @@ class HomeViewModel
                     }
                 } else {
                     // Si no estamos editando, comprobamos si el día ya existe
-                    if (diaExistente != null && diaExistente.totalMinutos > 0) {
+                    if (diaExistente != null && (diaExistente.totalMinutos > 0 || diaExistente.tipoActividad != null)) {
                         pendingDayToOverwrite = diaDominio
                         // Si existe, actualizamos el estado para que la UI muestre el diálogo
                         updateUiState(_uiState.value.copy(duplicateDateToConfirm = diaDominio.fecha))

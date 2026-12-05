@@ -161,7 +161,7 @@ class ArchiveMonthDetailViewModel
                     }
 
                 homeRepository.getDiasDelMes(mes = mes, anio = anio).collect { diasFromDb ->
-                    val tieneRegistros = diasFromDb.any { it.totalMinutos > 0 }
+                    val tieneRegistros = diasFromDb.any { it.totalMinutos > 0 || it.tipoActividad != null }
                     if (!tieneRegistros) {
                         _uiState.update {
                             it.copy(

@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.flow
  * Autor: Fernando Piñón (nanduky)
  * Archivo: FakeDiaDao.kt
  * Fecha de creación: 16/01/2026 a las 18:24
+ * Fecha de revisión: 06/12/2026
  *
  */
 
@@ -28,10 +29,10 @@ class FakeDiaDao : DiaDao {
         dias.add(dia)
     }
 
-    /** Busca la fecha más reciente de la DB con minutos trabajados */
+    /** Busca la fecha más reciente de la DB con actividad registrada */
     override suspend fun getUltimaFecha(): DiaEntity? {
-        // Filtrar solo los días con minutos trabajados.
-        val diasTrabajados = dias.filter { it.totalMinutos > 0 }
+        // Filtrar solo los días con minutos trabajados o actividad.
+        val diasTrabajados = dias.filter { it.totalMinutos > 0 || it.tipoActividad.isNotBlank() }
         // Encontrar el más reciente.
         return diasTrabajados.maxByOrNull {
             it.fecha
@@ -79,6 +80,8 @@ class FakeDiaDao : DiaDao {
                     dormir = 0.0,
                     extras = 0.0, // La entidad es Double también
                     totalDietas = 0.0,
+                    tipoActividad = "",
+                    descripcionActividad = "",
                     // OJO: Tu query de Room resetea más campos (es_adr, etc.)
                     // Hay que asegurarse que él .copy() los incluya todos a su valor por defecto.
                 )
@@ -90,7 +93,7 @@ class FakeDiaDao : DiaDao {
     override fun getAniosConDiasGuardados(): Flow<List<Int>> {
         val anios =
             dias
-                .filter { it.totalMinutos > 0 }
+                .filter { it.totalMinutos > 0 || it.tipoActividad.isNotBlank() }
                 .mapNotNull {
                     it.fecha
                         .split("/")
@@ -107,7 +110,8 @@ class FakeDiaDao : DiaDao {
             dias
                 .filter { dia ->
                     val partes = dia.fecha.split("/")
-                    dia.totalMinutos > 0 && partes.getOrNull(2)?.toIntOrNull() == anio
+                    (dia.totalMinutos > 0 || dia.tipoActividad.isNotBlank()) &&
+                        partes.getOrNull(2)?.toIntOrNull() == anio
                 }.groupBy { dia ->
                     dia.fecha.split("/")[1].toInt()
                 }.map { (mes, lista) ->

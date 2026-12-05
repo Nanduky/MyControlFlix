@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.Flow
  * Autor: Fernando Piñón (nanduky)
  * Archivo: DiaDao.kt
  * Fecha de creación: 02/11/2025 a las 12:52
+ * Fecha de revisión: 06/12/2026
  *
  */
 
@@ -29,10 +30,10 @@ interface DiaDao {
     @Upsert
     suspend fun upsertDia(dia: DiaEntity)
 
-    /** Busca la fecha más reciente de la DB con minutos trabajados */
+    /** Busca la fecha más reciente de la DB con actividad registrada (minutos trabajados o actividad) */
     @Query(
         "SELECT * FROM tabla_mensual " +
-            "WHERE total_minutos > 0 ORDER BY SUBSTR(fecha, 7, 4) " +
+            "WHERE total_minutos > 0 OR tipo_actividad != '' ORDER BY SUBSTR(fecha, 7, 4) " +
             "DESC, SUBSTR(fecha, 4, 2) DESC, SUBSTR(fecha, 1, 2) DESC LIMIT 1",
     )
     suspend fun getUltimaFecha(): DiaEntity?
@@ -72,24 +73,26 @@ interface DiaDao {
         comida = 0.0,
         cena = 0.0,
         dormir = 0.0,
-        extras = 0.0
+        extras = 0.0,
+        tipo_actividad = '',
+        descripcion_actividad = ''
         WHERE fecha IN (:fechas)
     """,
     )
     suspend fun resetDiasByFechas(fechas: List<String>)
 
-    /** Recupera los años distintos con días trabajados, ordenados del más reciente al más antiguo. */
+    /** Recupera los años distintos con días registrados, ordenados del más reciente al más antiguo. */
     @Query(
         "SELECT DISTINCT CAST(SUBSTR(fecha, 7, 4) AS INTEGER) FROM tabla_mensual " +
-            "WHERE total_minutos > 0 ORDER BY SUBSTR(fecha, 7, 4) DESC",
+            "WHERE total_minutos > 0 OR tipo_actividad != '' ORDER BY SUBSTR(fecha, 7, 4) DESC",
     )
     fun getAniosConDiasGuardados(): Flow<List<Int>>
 
-    /** Devuelve el número de días trabajados (total_minutos > 0) por cada mes de un año. */
+    /** Devuelve el número de días registrados por cada mes de un año. */
     @Query(
         "SELECT CAST(SUBSTR(fecha, 4, 2) AS INTEGER) AS mes, COUNT(*) AS diasTrabajados " +
             "FROM tabla_mensual " +
-            "WHERE SUBSTR(fecha, 7, 4) = CAST(:anio AS TEXT) AND total_minutos > 0 " +
+            "WHERE SUBSTR(fecha, 7, 4) = CAST(:anio AS TEXT) AND (total_minutos > 0 OR tipo_actividad != '') " +
             "GROUP BY mes",
     )
     fun getDiasTrabajadosPorMes(anio: Int): Flow<List<MesDiasCount>>
