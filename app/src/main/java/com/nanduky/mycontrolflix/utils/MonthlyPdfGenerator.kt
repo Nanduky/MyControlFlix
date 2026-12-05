@@ -14,6 +14,7 @@ import android.provider.MediaStore
 import androidx.core.graphics.toColorInt
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.domain.model.Dia
+import com.nanduky.mycontrolflix.domain.model.EnumTipoActividad
 import com.nanduky.mycontrolflix.ui.model.EnumCabeceraTabla
 import com.nanduky.mycontrolflix.view.screens.documents.DocumentState
 import java.io.File
@@ -26,7 +27,7 @@ import java.util.Locale
  * Autor: Fernando Piñón (nanduky)
  * Archivo: MonthlyPdfGenerator.kt
  * Fecha de creación: 01/12/2026 a las 2022
- * Fecha de revisión: 04/12/2026
+ * Fecha de revisión: 05/12/2026
  *
  * Genera el informe PDF mensual en formato A4 apaisado
  * con cabeceras azules y fondo blanco,
@@ -184,8 +185,15 @@ object MonthlyPdfGenerator {
         val startX = ((PAGE_WIDTH_A4_LANDSCAPE - totalTableWidth) / 2f).coerceAtLeast(MARGIN_HORIZONTAL)
         val startY = MARGIN_TOP + 14f
 
-        val excesoMinutos = (state.totales.totalHoras - EXCESO_MINUTOS_MENSUALES).coerceAtLeast(0L)
-        val mostrarFilaTramos = state.totales.totalHoras > EXCESO_MINUTOS_MENSUALES
+        val diasVacacionesLaborables =
+            state.dias.count { dia ->
+                val esFinde = dia.fecha.getDayOfWeekAsInt().let { it == 6 || it == 7 }
+                dia.tipoActividad == EnumTipoActividad.VACACIONES && !esFinde
+            }
+        val baseMinutosMensuales =
+            (EXCESO_MINUTOS_MENSUALES - (diasVacacionesLaborables * 7 * 60)).coerceAtLeast(0)
+        val excesoMinutos = (state.totales.totalHoras - baseMinutosMensuales).coerceAtLeast(0L)
+        val mostrarFilaTramos = state.totales.totalHoras > baseMinutosMensuales
         val totalFilas = state.dias.size + 2 + if (mostrarFilaTramos) 1 else 0
         val availableHeight = PAGE_HEIGHT_A4_LANDSCAPE - startY - 20f
         val rowHeight = (availableHeight / totalFilas).coerceIn(12f, 16f)
@@ -228,6 +236,7 @@ object MonthlyPdfGenerator {
         val textoSi = context.getString(R.string.document_screen_yes)
         val textoNo = context.getString(R.string.document_screen_no)
         val textoFinde = context.getString(R.string.document_screen_weekend)
+        val textoVacaciones = context.getString(R.string.enum_others_activity_vacaciones)
         val textoHoraDefecto = context.getString(R.string.document_screen_default_time)
 
         val headerBlue = HEADER_BLUE_HEX.toColorInt()
@@ -252,7 +261,8 @@ object MonthlyPdfGenerator {
         state.dias.forEachIndexed { index, dia ->
             val yRow = startY + (index + 1) * rowHeight
             val esFinde = dia.fecha.getDayOfWeekAsInt().let { it == 6 || it == 7 }
-            val esRelleno = dia.totalMinutos == 0
+            val esVacaciones = dia.tipoActividad == EnumTipoActividad.VACACIONES
+            val esRelleno = dia.totalMinutos == 0 && !esVacaciones
 
             val textosDia =
                 listOf(
@@ -291,6 +301,7 @@ object MonthlyPdfGenerator {
                 textos = textosDia,
                 textColor = rowTextColor,
                 textoFinde = textoFinde,
+                textoVacaciones = textoVacaciones,
                 bgPaint = bgPaint,
                 borderPaint = borderPaint,
                 textPaint = textPaint,
@@ -391,12 +402,14 @@ object MonthlyPdfGenerator {
         textos: List<String>,
         textColor: Int,
         textoFinde: String,
+        textoVacaciones: String,
         bgPaint: Paint,
         borderPaint: Paint,
         textPaint: Paint,
     ) {
         val esFinde = dia.fecha.getDayOfWeekAsInt().let { it == 6 || it == 7 }
-        val esRelleno = dia.totalMinutos == 0
+        val esVacaciones = dia.tipoActividad == EnumTipoActividad.VACACIONES
+        val esRelleno = dia.totalMinutos == 0 && !esVacaciones
         var currentX = startX
         var col = 0
         while (col < anchos.size) {
@@ -406,7 +419,7 @@ object MonthlyPdfGenerator {
                 col++
                 continue
             }
-            if (col == 2 && esFinde && esRelleno) {
+            if (col == 2 && ((esFinde && esRelleno) || esVacaciones)) {
                 val anchoUnido = anchos[col] + anchos[col + 1]
                 drawCellPdf(
                     canvas = canvas,
@@ -414,7 +427,7 @@ object MonthlyPdfGenerator {
                     y = y,
                     width = anchoUnido,
                     height = rowHeight,
-                    text = textoFinde,
+                    text = if (esVacaciones) textoVacaciones else textoFinde,
                     bgColor = Color.WHITE,
                     textColor = textColor,
                     isBold = false,

@@ -37,10 +37,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.domain.model.Dia
+import com.nanduky.mycontrolflix.domain.model.EnumTipoActividad
 import com.nanduky.mycontrolflix.ui.components.MyAppText
 import com.nanduky.mycontrolflix.ui.model.EnumCabeceraTabla
 import com.nanduky.mycontrolflix.ui.theme.Dimens
@@ -55,7 +55,7 @@ import com.nanduky.mycontrolflix.view.screens.documents.components.DocumentActio
  * Autor: Fernando Piñón (nanduky)
  * Archivo: DocumentScreen.kt
  * Fecha de creación: 27/07/2025 a las 7:56
- * Fecha de revisión: 04/12/2026
+ * Fecha de revisión: 05/12/2026
  *
  * Archivo que contiene la pantalla de Hoja Mensual
  */
@@ -281,10 +281,16 @@ fun TablaDeDocumentos(
     val canvasState = rememberTablaCanvasState(escalaInicial = state.zoomLevel)
     val density = LocalDensity.current
 
-    val baseFontSizePx = remember { with(density) { 10.sp.toPx() } }
-    val cellHeightPx = remember { with(density) { 24.dp.toPx() } }
+    val baseFontSizePx = remember { with(density) { Dimens.FontSize4XS.toPx() } }
+    val cellHeightPx = remember { with(density) { Dimens.SpacingXL.toPx() } }
 
-    val excesoDeHorasTrabajadas = remember { 160 * 60 }
+    val diasVacacionesLaborables =
+        state.dias.count { dia ->
+            val esFinde = dia.fecha.getDayOfWeekAsInt().let { it == 6 || it == 7 }
+            dia.tipoActividad == EnumTipoActividad.VACACIONES && !esFinde
+        }
+    val excesoDeHorasTrabajadas =
+        ((160 * 60) - (diasVacacionesLaborables * 7 * 60)).coerceAtLeast(0)
     val mostrarFilaTramos = state.totales.totalHoras > excesoDeHorasTrabajadas
     val tramoExtraEnMinutos = (state.totales.totalHoras - excesoDeHorasTrabajadas).coerceAtLeast(0)
 
@@ -323,11 +329,11 @@ fun TablaDeDocumentos(
         }
     val anchosPx = remember(anchosDp) { anchosDp.map { with(density) { it.toPx() } } }
     val totalTableWidthPx = remember(anchosPx) { anchosPx.sum() }
-    val spacerWidthPx = remember { with(density) { 8.dp.toPx() } }
-    val borderWidthPx = remember { with(density) { 1.dp.toPx() } }
+    val spacerWidthPx = remember { with(density) { Dimens.SpacingS.toPx() } }
+    val borderWidthPx = remember { with(density) { Dimens.BorderNormal.toPx() } }
 
     // Para añadir un padding top a la línea de totales
-    val totalsPaddingTopPx = remember { with(density) { 4.dp.toPx() } }
+    val totalsPaddingTopPx = remember { with(density) { Dimens.SpacingXS.toPx() } }
 
     val textPaint =
         remember {
@@ -342,6 +348,7 @@ fun TablaDeDocumentos(
     val textoSi = stringResource(R.string.document_screen_yes)
     val textoNo = stringResource(R.string.document_screen_no)
     val textoFinde = stringResource(R.string.document_screen_weekend)
+    val textoVacaciones = stringResource(R.string.enum_others_activity_vacaciones)
     val textoHoraDefecto = stringResource(R.string.document_screen_default_time)
 
     // todos los colores en un contexto composable
@@ -424,6 +431,7 @@ fun TablaDeDocumentos(
                     isSeleccionada = false,
                     textoTotales = textoTotales,
                     textoFinde = textoFinde,
+                    textoVacaciones = textoVacaciones,
                 )
 
                 // DIBUJAR FILAS DE DATOS
@@ -463,6 +471,7 @@ fun TablaDeDocumentos(
                         isSeleccionada = (dia.fecha in fechasSeleccionadas),
                         textoTotales = textoTotales,
                         textoFinde = textoFinde,
+                        textoVacaciones = textoVacaciones,
                     )
                 }
 
@@ -503,6 +512,7 @@ fun TablaDeDocumentos(
                     isSeleccionada = false,
                     textoTotales = textoTotales,
                     textoFinde = textoFinde,
+                    textoVacaciones = textoVacaciones,
                 )
 
                 // Dibujar fila tramos extras si se pasan de las 160 horas mensuales
@@ -544,6 +554,7 @@ fun TablaDeDocumentos(
                         isSeleccionada = false,
                         textoTotales = textoTotales,
                         textoFinde = textoFinde,
+                        textoVacaciones = textoVacaciones,
                     )
                 }
             }
@@ -616,6 +627,7 @@ private fun dibujarFila(
     isSeleccionada: Boolean,
     textoTotales: String,
     textoFinde: String,
+    textoVacaciones: String,
 ) {
     val isHeader = rowIndex == -1
     val isTotalsRow = rowIndex == totalFilasDeDatos
@@ -631,7 +643,9 @@ private fun dibujarFila(
             dia?.fecha?.getDayOfWeekAsInt() == 6 ||
                 dia?.fecha?.getDayOfWeekAsInt() == 7
         ) // 6 = sábado, 7 = domingo
-    val esDiaDeRelleno = !isHeader && !isTotalsRow && dia?.totalMinutos == 0
+    val esVacaciones =
+        !isHeader && !isTotalsRow && dia?.tipoActividad == EnumTipoActividad.VACACIONES
+    val esDiaDeRelleno = !isHeader && !isTotalsRow && dia?.totalMinutos == 0 && !esVacaciones
 
     var currentX = 0f
 
@@ -762,12 +776,14 @@ private fun dibujarFila(
             // Si "Inicio" (índice 2) es un fin de semana sin trabajar
             val esCeldaInicioDeFindeSinTrabajo =
                 !isHeader && colIndex == 2 && esDiaDeRelleno && esFinDeSemana
+            val esCeldaInicioVacaciones =
+                !isHeader && colIndex == 2 && esVacaciones
 
-            if (esCeldaInicioDeFindeSinTrabajo) {
+            if (esCeldaInicioDeFindeSinTrabajo || esCeldaInicioVacaciones) {
                 // Unimos celdas "Inicio" y "Final"
                 val anchoFinde = anchosPx[colIndex] + anchosPx[colIndex + 1]
                 drawScope.dibujarCelda(
-                    texto = textoFinde,
+                    texto = if (esCeldaInicioVacaciones) textoVacaciones else textoFinde,
                     x = currentX,
                     y = yPos,
                     ancho = anchoFinde,
@@ -775,7 +791,7 @@ private fun dibujarFila(
                     backgroundColor = backgroundColor,
                     textColor = textColor,
                     isBold = false,
-                    textAlign = Paint.Align.LEFT,
+                    textAlign = if (esCeldaInicioVacaciones) Paint.Align.CENTER else Paint.Align.LEFT,
                     textPaint = textPaint,
                     borderWidthPx = borderWidthPx,
                     baseFontSizePx = baseFontSizePx,
