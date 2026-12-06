@@ -9,7 +9,7 @@ Todos los cambios notables de **MyControlFlix** quedarán documentados en este a
 
 ---
 
-## Versión 1.1.0 - En desarrollo
+## Versión 1.1.0 - 2026-12-06
 ### Añadido
 - Tarifas oficiales de dietas para los años 2027 y 2028 en todos los ámbitos (Plaza, Nacional, ADR, TIR, Italiana y Alemana).
 - **Base de datos:** Soporte en el modelo de datos (migración v1 → v2) para registrar actividades no productivas en la hoja mensual (vacaciones, bajas, festivos, asuntos propios, etc.).
