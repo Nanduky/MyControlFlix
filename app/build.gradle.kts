@@ -95,6 +95,9 @@ dependencies {
     ksp(libs.hilt.compiler)
     implementation(libs.androidx.datastore.preferences)
 
+    // --- Google Play In-App Updates ---
+    implementation(libs.google.app.update.ktx)
+
     // ---  Unit tests (test/)---
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

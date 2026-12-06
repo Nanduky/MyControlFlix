@@ -31,6 +31,9 @@ hilt-navigation = "1.3.0"
 # --- Grupo Persistencia de Datos ---
 roomKtx = "2.8.4"
 
+# --- Grupo Google Play In-App Updates ---
+appUpdate = "2.1.0"
+
 # --- Grupo Serialización ---
 kotlinSerialization = "1.10.0"
 
@@ -85,6 +88,9 @@ androidx-room-compiler = { group = "androidx.room", name = "room-compiler", vers
 
 # --- Grupo Serialización ---
 kotlinx-serialization-json = {module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinSerialization"}
+
+# --- Grupo Google Play In-App Updates ---
+google-app-update-ktx = { module = "com.google.android.play:app-update-ktx", version.ref = "appUpdate" }
 
 # --- Unit Testing (JVM) ---
 junit = { group = "junit", name = "junit", version.ref = "junit" }

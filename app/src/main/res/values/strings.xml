@@ -1,6 +1,6 @@
 <!--
     Archivo: strings.xml
-    Última actualización: 04/12/2026
+    Última actualización: 06/12/2026
 -->
 <resources>
     // AndroidManifest.xml
@@ -224,6 +224,9 @@
     <string name="settings_screen_coming_soon_title">Próximamente</string>
     <string name="settings_screen_coming_soon_subtitle">Estamos trabajando en esta sección. Muy pronto podrás configurar tus preferencias aquí.</string>
 
+    <!-- Actualizaciones In-App -->
+    <string name="in_app_update_downloaded_message">Nueva versión descargada y lista para instalar.</string>
+    <string name="in_app_update_downloaded_action">Instalar</string>
 
 </resources>
 

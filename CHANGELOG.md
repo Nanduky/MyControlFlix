@@ -14,8 +14,10 @@ Todos los cambios notables de **MyControlFlix** quedarán documentados en este a
 - Tarifas oficiales de dietas para los años 2027 y 2028 en todos los ámbitos (Plaza, Nacional, ADR, TIR, Italiana y Alemana).
 - **Base de datos:** Soporte en el modelo de datos (migración v1 → v2) para registrar actividades no productivas en la hoja mensual (vacaciones, bajas, festivos, asuntos propios, etc.).
 - **Vacaciones:** Registro de vacaciones por rango de fechas laborales con filtro automático de fines de semana y lista previa editable para desmarcar festivos. 
+- **Actualizaciones In-App:** Integración de la API de Google Play en modo flexible (`FlexibleInAppUpdateHandler`) en `MainActivity` para notificar al usuario cuando haya una nueva versión lista para instalar.
 ### Cambiado
 - **Cálculo de horas extra:** Actualización de los baremos de tramos por exceso sobre 160 horas mensuales en la hoja mensual y en la exportación PDF.
+- **Consultas de archivo y base de datos:** Ajuste en `DiaDao` y `ArchiveMonthDetailViewModel` para incluir días con actividad registrada (`tipo_actividad != ''`) en la fecha más reciente, detalle de archivo y detección de duplicados.
 ---
 
 ## Versión 1.0.0 - 2026-12-04
