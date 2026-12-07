@@ -22,10 +22,10 @@ enum class EnumOthersActivityOptions(
     @get:StringRes val stringResId: Int,
 ) {
     VACACIONES(stringResId = R.string.enum_others_activity_vacaciones),
-    BAJA(stringResId = R.string.enum_others_activity_baja),
-    ASUNTOS_PROPIOS(stringResId = R.string.enum_others_activity_asuntos_propios),
-    FESTIVO(stringResId = R.string.enum_others_activity_festivo),
-    SANCIONES(stringResId = R.string.enum_others_activity_sanciones),
-    FIN_DE_SEMANA(stringResId = R.string.enum_others_activity_fin_de_semana),
-    OTRAS(stringResId = R.string.enum_others_activity_others),
+    // BAJA(stringResId = R.string.enum_others_activity_baja),
+    // ASUNTOS_PROPIOS(stringResId = R.string.enum_others_activity_asuntos_propios),
+    // FESTIVO(stringResId = R.string.enum_others_activity_festivo),
+    // SANCIONES(stringResId = R.string.enum_others_activity_sanciones),
+    // FIN_DE_SEMANA(stringResId = R.string.enum_others_activity_fin_de_semana),
+    // OTRAS(stringResId = R.string.enum_others_activity_others),
 }

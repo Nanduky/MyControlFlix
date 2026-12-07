@@ -1,19 +1,19 @@
 <!--
     Archivo: TASKS.md
     Fecha de creación: 06/12/2026
-    Última actualización: 06/12/2026
+    Última actualización: 07/12/2026
 -->
 
 # Lista de Tareas Pendientes - MyControlFlix
 
 ## 📋 Tareas Pendientes
 
+- `[ ]` **Feedback de Confirmación al Guardar Jornada en HomeScreen:**
+  - Mostrar una confirmación visual más clara y destacada (Toast del sistema, banner flotante o diálogo de éxito) al guardar un día correctamente en lugar de solo limpiar el formulario.
+
 - `[ ]` **Nombre de Usuario/Conductor en Ajustes y PDF:**
   - Añadir campo en `SettingsScreen` para configurar el nombre del usuario/conductor (guardado en DataStore).
   - Incluir el nombre del conductor en la cabecera de la Hoja Mensual (`DocumentScreen`) y en el informe exportado por `MonthlyPdfGenerator`.
-
-- `[ ]` **Indicador/Desactivación de Botones en Otras Actividades:**
-  - Para los botones de actividades aún no implementadas (`Baja`, `Asuntos Propios`, `Festivo`, `Sanciones`, `Fin de Semana`, `Otras`), desactivar el botón o mostrar un aviso de "En construcción / Próximamente" al pulsarlos.
 
 - `[ ]` **Copia de Seguridad y Restauración de Datos (Backup & Restore):**
   - Exportar todas las jornadas de la base de datos a un archivo JSON seguro (`mycontrolflix_backup.json`) desde `SettingsScreen`.
@@ -35,4 +35,5 @@
 
 ## 📑 Historial de Tareas Completadas
 
+- `[x]` **Visibilidad de Otras Actividades:** Comentar temporalmente los elementos no implementados en `EnumOthersActivityOptions` para mostrar únicamente el botón activo de Vacaciones en `OthersActivityScreen`.
 - `[x]` **Vacaciones (Otras Actividades):** Registro por rango de días laborables, exclusión automática de fines de semana, vista previa desmarcable, descuento de 7h/día a la base mensual de 160h y texto "Vacaciones" fusionado en tabla/PDF.
