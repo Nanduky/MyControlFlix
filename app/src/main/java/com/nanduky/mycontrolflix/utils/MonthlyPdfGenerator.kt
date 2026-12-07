@@ -237,6 +237,7 @@ object MonthlyPdfGenerator {
         val textoNo = context.getString(R.string.document_screen_no)
         val textoFinde = context.getString(R.string.document_screen_weekend)
         val textoVacaciones = context.getString(R.string.enum_others_activity_vacaciones)
+        val textoFestivo = context.getString(R.string.enum_others_activity_festivo)
         val textoHoraDefecto = context.getString(R.string.document_screen_default_time)
 
         val headerBlue = HEADER_BLUE_HEX.toColorInt()
@@ -262,7 +263,8 @@ object MonthlyPdfGenerator {
             val yRow = startY + (index + 1) * rowHeight
             val esFinde = dia.fecha.getDayOfWeekAsInt().let { it == 6 || it == 7 }
             val esVacaciones = dia.tipoActividad == EnumTipoActividad.VACACIONES
-            val esRelleno = dia.totalMinutos == 0 && !esVacaciones
+            val esFestivo = dia.tipoActividad == EnumTipoActividad.FESTIVO // <-- NUEVO
+            val esRelleno = dia.totalMinutos == 0 && !esVacaciones && !esFestivo
 
             val textosDia =
                 listOf(
@@ -302,6 +304,7 @@ object MonthlyPdfGenerator {
                 textColor = rowTextColor,
                 textoFinde = textoFinde,
                 textoVacaciones = textoVacaciones,
+                textoFestivo = textoFestivo,
                 bgPaint = bgPaint,
                 borderPaint = borderPaint,
                 textPaint = textPaint,
@@ -403,13 +406,15 @@ object MonthlyPdfGenerator {
         textColor: Int,
         textoFinde: String,
         textoVacaciones: String,
+        textoFestivo: String,
         bgPaint: Paint,
         borderPaint: Paint,
         textPaint: Paint,
     ) {
         val esFinde = dia.fecha.getDayOfWeekAsInt().let { it == 6 || it == 7 }
         val esVacaciones = dia.tipoActividad == EnumTipoActividad.VACACIONES
-        val esRelleno = dia.totalMinutos == 0 && !esVacaciones
+        val esFestivo = dia.tipoActividad == EnumTipoActividad.FESTIVO
+        val esRelleno = dia.totalMinutos == 0 && !esVacaciones && !esFestivo
         var currentX = startX
         var col = 0
         while (col < anchos.size) {
@@ -419,17 +424,26 @@ object MonthlyPdfGenerator {
                 col++
                 continue
             }
-            if (col == 2 && ((esFinde && esRelleno) || esVacaciones)) {
+            if (col == 2 && ((esFinde && esRelleno) || esVacaciones || esFestivo)) {
                 val anchoUnido = anchos[col] + anchos[col + 1]
+                val textoAMostrar =
+                    when {
+                        esVacaciones -> textoVacaciones
+                        esFestivo -> dia.descripcionActividad.ifBlank { textoFestivo }
+                        else -> textoFinde
+                    }
+                val textoColor =
+                    if (esFestivo) Color.rgb(183, 28, 28) else textColor
+
                 drawCellPdf(
                     canvas = canvas,
                     x = currentX,
                     y = y,
                     width = anchoUnido,
                     height = rowHeight,
-                    text = if (esVacaciones) textoVacaciones else textoFinde,
+                    text = textoAMostrar,
                     bgColor = Color.WHITE,
-                    textColor = textColor,
+                    textColor = textoColor,
                     isBold = false,
                     bgPaint = bgPaint,
                     borderPaint = borderPaint,
@@ -527,8 +541,14 @@ object MonthlyPdfGenerator {
             } else {
                 Typeface.DEFAULT
             }
+        val originalSize = textPaint.textSize
+        val maxTextWidth = (width - 4f).coerceAtLeast(1f)
+        while (textPaint.measureText(text) > maxTextWidth && textPaint.textSize > 5f) {
+            textPaint.textSize -= 0.4f
+        }
         val textY = y + height / 2f + textPaint.textSize / 3f
         canvas.drawText(text, x + width / 2f, textY, textPaint)
+        textPaint.textSize = originalSize
     }
 
     private fun savePdfToDocumentsTransFlix(

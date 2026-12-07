@@ -1,6 +1,6 @@
 <!--
     Archivo: strings.xml
-    Última actualización: 06/12/2026
+    Última actualización: 07/12/2026
 -->
 <resources>
     // AndroidManifest.xml
@@ -126,6 +126,16 @@
         <item quantity="other">Se han guardado %1$d días de vacaciones.</item>
     </plurals>
     <string name="others_activity_save_error">Error al guardar: %1$s</string>
+    <string name="others_activity_festivo_dialog_title">Registrar Festivo</string>
+    <string name="others_activity_festivo_date_label">Fecha del festivo</string>
+    <string name="others_activity_festivo_type_label">Tipo de festivo</string>
+    <string name="others_activity_festivo_option_nacional">Fiesta Nacional</string>
+    <string name="others_activity_festivo_option_local">Festivo Local</string>
+    <string name="others_activity_festivo_option_empresa">Fiesta empresa</string>
+    <string name="others_activity_festivo_option_otro">Otro festivo</string>
+    <string name="others_activity_festivo_custom_label">Nombre del festivo (opcional)</string>
+    <string name="others_activity_festivo_conflict_warning">Aviso: Esta fecha ya tiene datos y se sobrescribirá.</string>
+    <string name="others_activity_festivo_saved_success">Festivo guardado correctamente.</string>
 
     // MyAppFABHome.kt
     <string name="mi_app_fab_home_description_icon_home">Icon home</string>

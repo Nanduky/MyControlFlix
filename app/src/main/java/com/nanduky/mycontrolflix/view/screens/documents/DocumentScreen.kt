@@ -354,6 +354,7 @@ fun TablaDeDocumentos(
     val textoNo = stringResource(R.string.document_screen_no)
     val textoFinde = stringResource(R.string.document_screen_weekend)
     val textoVacaciones = stringResource(R.string.enum_others_activity_vacaciones)
+    val textoFestivo = stringResource(R.string.enum_others_activity_festivo)
     val textoHoraDefecto = stringResource(R.string.document_screen_default_time)
 
     // todos los colores en un contexto composable
@@ -437,6 +438,7 @@ fun TablaDeDocumentos(
                     textoTotales = textoTotales,
                     textoFinde = textoFinde,
                     textoVacaciones = textoVacaciones,
+                    textoFestivo = textoFestivo,
                 )
 
                 // DIBUJAR FILAS DE DATOS
@@ -477,6 +479,7 @@ fun TablaDeDocumentos(
                         textoTotales = textoTotales,
                         textoFinde = textoFinde,
                         textoVacaciones = textoVacaciones,
+                        textoFestivo = textoFestivo,
                     )
                 }
 
@@ -518,6 +521,7 @@ fun TablaDeDocumentos(
                     textoTotales = textoTotales,
                     textoFinde = textoFinde,
                     textoVacaciones = textoVacaciones,
+                    textoFestivo = textoFestivo,
                 )
 
                 // Dibujar fila tramos extras si se pasan de las 160 horas mensuales
@@ -560,6 +564,7 @@ fun TablaDeDocumentos(
                         textoTotales = textoTotales,
                         textoFinde = textoFinde,
                         textoVacaciones = textoVacaciones,
+                        textoFestivo = textoFestivo,
                     )
                 }
             }
@@ -640,6 +645,7 @@ private fun dibujarFila(
     textoTotales: String,
     textoFinde: String,
     textoVacaciones: String,
+    textoFestivo: String,
 ) {
     val isHeader = rowIndex == -1
     val isTotalsRow = rowIndex == totalFilasDeDatos
@@ -657,7 +663,10 @@ private fun dibujarFila(
         ) // 6 = sábado, 7 = domingo
     val esVacaciones =
         !isHeader && !isTotalsRow && dia?.tipoActividad == EnumTipoActividad.VACACIONES
-    val esDiaDeRelleno = !isHeader && !isTotalsRow && dia?.totalMinutos == 0 && !esVacaciones
+    val esFestivo =
+        !isHeader && !isTotalsRow && dia?.tipoActividad == EnumTipoActividad.FESTIVO
+    val esDiaDeRelleno =
+        !isHeader && !isTotalsRow && dia?.totalMinutos == 0 && !esVacaciones && !esFestivo
 
     var currentX = 0f
 
@@ -790,20 +799,28 @@ private fun dibujarFila(
                 !isHeader && colIndex == 2 && esDiaDeRelleno && esFinDeSemana
             val esCeldaInicioVacaciones =
                 !isHeader && colIndex == 2 && esVacaciones
+            val esCeldaInicioFestivo =
+                !isHeader && colIndex == 2 && esFestivo
 
-            if (esCeldaInicioDeFindeSinTrabajo || esCeldaInicioVacaciones) {
+            if (esCeldaInicioDeFindeSinTrabajo || esCeldaInicioVacaciones || esCeldaInicioFestivo) {
                 // Unimos celdas "Inicio" y "Final"
                 val anchoFinde = anchosPx[colIndex] + anchosPx[colIndex + 1]
+                val textoAMostrar =
+                    when {
+                        esCeldaInicioVacaciones -> textoVacaciones
+                        esCeldaInicioFestivo -> dia.descripcionActividad.ifBlank { textoFestivo }
+                        else -> textoFinde
+                    }
                 drawScope.dibujarCelda(
-                    texto = if (esCeldaInicioVacaciones) textoVacaciones else textoFinde,
+                    texto = textoAMostrar,
                     x = currentX,
                     y = yPos,
                     ancho = anchoFinde,
                     alto = cellHeightPx,
                     backgroundColor = backgroundColor,
-                    textColor = textColor,
+                    textColor = if (esCeldaInicioFestivo && !isSeleccionada) colores.textoFinDeSemana else textColor,
                     isBold = false,
-                    textAlign = if (esCeldaInicioVacaciones) Paint.Align.CENTER else Paint.Align.LEFT,
+                    textAlign = if (esCeldaInicioVacaciones || esCeldaInicioFestivo) Paint.Align.CENTER else Paint.Align.LEFT,
                     textPaint = textPaint,
                     borderWidthPx = borderWidthPx,
                     baseFontSizePx = baseFontSizePx,

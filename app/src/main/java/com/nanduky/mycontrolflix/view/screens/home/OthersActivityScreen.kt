@@ -19,6 +19,9 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -54,7 +57,7 @@ import kotlinx.coroutines.flow.collectLatest
  * Autor: Fernando Piñón (nanduky)
  * Archivo: OthersActivityScreen.kt
  * Fecha de creación: 26/07/2025 a las 11:19
- * Fecha de revisión: 05/12/2026
+ * Fecha de revisión: 07/12/2026
  *
  */
 
@@ -110,6 +113,11 @@ fun OthersActivityScreen(
         onToggleVacationDay = othersActivityViewModel::onToggleVacationDay,
         onConfirmVacaciones = othersActivityViewModel::onConfirmVacaciones,
         onDismissVacacionesDialog = othersActivityViewModel::onDismissVacacionesDialog,
+        onFestivoDateSelected = othersActivityViewModel::onFestivoDateSelected,
+        onTipoFestivoSelected = othersActivityViewModel::onTipoFestivoSelected,
+        onFestivoCustomDescripcionChanged = othersActivityViewModel::onFestivoCustomDescripcionChanged,
+        onConfirmFestivo = othersActivityViewModel::onConfirmFestivo,
+        onDismissFestivoDialog = othersActivityViewModel::onDismissFestivoDialog,
         navigateToHome = navigateToHome,
         modifier = modifier,
     )
@@ -130,6 +138,11 @@ fun OthersActivityContent(
     onToggleVacationDay: (String) -> Unit = {},
     onConfirmVacaciones: () -> Unit = {},
     onDismissVacacionesDialog: () -> Unit = {},
+    onFestivoDateSelected: (Int, Int, Int) -> Unit = { _, _, _ -> },
+    onTipoFestivoSelected: (EnumTipoFestivo) -> Unit = {},
+    onFestivoCustomDescripcionChanged: (String) -> Unit = {},
+    onConfirmFestivo: () -> Unit = {},
+    onDismissFestivoDialog: () -> Unit = {},
 ) {
     if (uiState.showVacacionesDialog) {
         VacacionesRangeDialog(
@@ -139,6 +152,16 @@ fun OthersActivityContent(
             onToggleVacationDay = onToggleVacationDay,
             onConfirm = onConfirmVacaciones,
             onDismiss = onDismissVacacionesDialog,
+        )
+    }
+    if (uiState.showFestivoDialog) {
+        FestivoDialog(
+            uiState = uiState,
+            onDateSelected = onFestivoDateSelected,
+            onTipoSelected = onTipoFestivoSelected,
+            onCustomDescripcionChanged = onFestivoCustomDescripcionChanged,
+            onConfirm = onConfirmFestivo,
+            onDismiss = onDismissFestivoDialog,
         )
     }
     Scaffold(
@@ -309,6 +332,120 @@ private fun VacacionesRangeDialog(
                     text = stringResource(R.string.my_dialogs_confirm),
                     color =
                         if (checkedDays.isNotEmpty() && !uiState.isInvalidRange) {
+                            MyTheme.colors.primary
+                        } else {
+                            MyTheme.colors.onSurface.copy(alpha = 0.38f)
+                        },
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                MyAppText(
+                    text = stringResource(R.string.my_dialogs_cancel),
+                    color = MyTheme.colors.onSurface,
+                )
+            }
+        },
+    )
+}
+
+@Composable
+private fun FestivoDialog(
+    uiState: OthersActivityUiState,
+    onDateSelected: (Int, Int, Int) -> Unit,
+    onTipoSelected: (EnumTipoFestivo) -> Unit,
+    onCustomDescripcionChanged: (String) -> Unit,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = MyTheme.colors.surface,
+        title = {
+            MyAppText(
+                text = stringResource(R.string.others_activity_festivo_dialog_title),
+                fontSize = Dimens.FontSizeL,
+                fontWeight = FontWeight.Bold,
+                color = MyTheme.colors.onSurface,
+            )
+        },
+        text = {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                DateRangeSelectorColumn(
+                    label = stringResource(R.string.others_activity_festivo_date_label),
+                    dateText = uiState.festivoDate,
+                    dateMillis = uiState.festivoMillis,
+                    onDateSelected = onDateSelected,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(modifier = Modifier.height(Dimens.SpacingM))
+                MyAppText(
+                    text = stringResource(R.string.others_activity_festivo_type_label),
+                    fontSize = Dimens.FontSizeS,
+                    fontWeight = FontWeight.Bold,
+                    color = MyTheme.colors.onSurface,
+                )
+                Spacer(modifier = Modifier.height(Dimens.SpacingXS))
+                EnumTipoFestivo.entries.forEach { tipo ->
+                    Row(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable { onTipoSelected(tipo) }
+                                .padding(vertical = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(
+                            selected = uiState.selectedTipoFestivo == tipo,
+                            onClick = { onTipoSelected(tipo) },
+                            colors =
+                                RadioButtonDefaults.colors(
+                                    selectedColor = MyTheme.colors.primary,
+                                    unselectedColor = MyTheme.colors.onSurface,
+                                ),
+                        )
+                        MyAppText(
+                            text = stringResource(tipo.labelResId),
+                            fontSize = Dimens.FontSizeS,
+                            color = MyTheme.colors.onSurface,
+                        )
+                    }
+                }
+                if (uiState.selectedTipoFestivo == EnumTipoFestivo.OTRO_FESTIVO) {
+                    Spacer(modifier = Modifier.height(Dimens.SpacingXS))
+                    OutlinedTextField(
+                        value = uiState.festivoCustomDescripcion,
+                        onValueChange = onCustomDescripcionChanged,
+                        singleLine = true,
+                        label = {
+                            MyAppText(
+                                text = stringResource(R.string.others_activity_festivo_custom_label),
+                                fontSize = Dimens.FontSizeXS,
+                            )
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                if (uiState.festivoHasExistingData) {
+                    Spacer(modifier = Modifier.height(Dimens.SpacingS))
+                    MyAppText(
+                        text = stringResource(R.string.others_activity_festivo_conflict_warning),
+                        fontSize = Dimens.FontSizeXS,
+                        color = MyTheme.colors.error,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = onConfirm,
+                enabled = uiState.festivoDate.isNotBlank() && !uiState.isSaving,
+            ) {
+                MyAppText(
+                    text = stringResource(R.string.my_dialogs_confirm),
+                    color =
+                        if (uiState.festivoDate.isNotBlank()) {
                             MyTheme.colors.primary
                         } else {
                             MyTheme.colors.onSurface.copy(alpha = 0.38f)

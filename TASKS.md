@@ -26,7 +26,6 @@
 - `[/]` **Gestión de Otras Actividades (Días no productivos):**
   - `[ ]` **Baja:** Registro de períodos de baja laboral y tratamiento en el cómputo mensual.
   - `[ ]` **Asuntos Propios:** Registro de días por asuntos propios y ajuste en el cómputo de la jornada.
-  - `[ ]` **Festivo:** Marcado de festivos (locales/nacionales) para excluirlos de vacaciones y de jornadas de trabajo estándar.
   - `[ ]` **Sanciones:** Registro de días de sanción / suspenso de empleo y sueldo.
   - `[ ]` **Fin de Semana:** Tratamiento específico para jornadas o incidencias de fin de semana no estándar.
   - `[ ]` **Otras:** Registro genérico para cualquier otro motivo no contemplado con opción de descripción personalizada.
@@ -35,6 +34,7 @@
 
 ## 📑 Historial de Tareas Completadas
 
+- `[x]` **Festivo (Otras Actividades):** Registro de festivos (Fiesta Nacional, Festivo Local, Fiesta Empresa u Otro personalizado), descarte automático en el selector de vacaciones y renderizado fusionado en rojo en tabla Canvas y PDF.
 - `[x]` **Diseño y Márgenes del Canvas (DocumentScreen):** Ajuste de anchos de columna en anchosDp, auto-escalado dinámico de texto para evitar recortes y márgenes horizontales simétricos (16dp).
-- `[x]` **Visibilidad de Otras Actividades:** Comentar temporalmente los elementos no implementados en `EnumOthersActivityOptions` para mostrar únicamente el botón activo de Vacaciones en `OthersActivityScreen`.
+- `[x]` **Visibilidad de Otras Actividades:** Ocultar elementos no implementados en `EnumOthersActivityOptions` para mostrar únicamente los botones activos de Vacaciones y Festivo en `OthersActivityScreen`.
 - `[x]` **Vacaciones (Otras Actividades):** Registro por rango de días laborables, exclusión automática de fines de semana, vista previa desmarcable, descuento de 7h/día a la base mensual de 160h y texto "Vacaciones" fusionado en tabla/PDF.
