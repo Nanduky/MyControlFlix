@@ -3,9 +3,12 @@
 Todos los cambios notables de **MyControlFlix** quedarán documentados en este archivo.
 
 ## Versión 1.1.1 - 2026-12-07
+### Añadido
+- **Festivos:** Registro de festivos (Fiesta Nacional, Festivo Local, Fiesta Empresa o personalizado), descarte automático en el selector de vacaciones y renderizado fusionado en rojo en tabla Canvas y PDF.
 ### Cambiado
-- **Otras Actividades:** Ocultar temporalmente las opciones de actividades no implementadas mostrando exclusivamente el botón activo de Vacaciones.
+- **Otras Actividades:** Ocultar temporalmente las opciones de actividades no implementadas mostrando exclusivamente los botones activos de Vacaciones y Festivo.
 - **Hoja Mensual Canvas:** Ajuste de anchos de columna, auto-escalado dinámico de texto y márgenes horizontales simétricos de 16dp para evitar recortes.
+- **Exportación PDF:** Auto-escalado dinámico de fuente en `MonthlyPdfGenerator` para evitar recortes de texto en las celdas del informe A4.
 
 ---
 
