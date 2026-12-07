@@ -2,10 +2,9 @@
 
 Todos los cambios notables de **MyControlFlix** quedarán documentados en este archivo.
 
-## Versión 1.0.1 - 2026-12-04
-### Corregido
-- **Base de datos:** Solución al error de duplicidad de registros de dietas al iniciar la aplicación por primera vez.
-- **Build:** Incremento a `versionCode = 2` (`versionName = "1.0.1"`) para actualización de parche en Google Play Store.
+## Versión 1.1.1 - 2026-12-07
+### Cambiado
+- **Otras Actividades:** Ocultar temporalmente las opciones de actividades no implementadas mostrando exclusivamente el botón activo de Vacaciones.
 
 ---
 
@@ -18,6 +17,14 @@ Todos los cambios notables de **MyControlFlix** quedarán documentados en este a
 ### Cambiado
 - **Cálculo de horas extra:** Actualización de los baremos de tramos por exceso sobre 160 horas mensuales en la hoja mensual y en la exportación PDF.
 - **Consultas de archivo y base de datos:** Ajuste en `DiaDao` y `ArchiveMonthDetailViewModel` para incluir días con actividad registrada (`tipo_actividad != ''`) en la fecha más reciente, detalle de archivo y detección de duplicados.
+
+---
+
+## Versión 1.0.1 - 2026-12-04
+### Corregido
+- **Base de datos:** Solución al error de duplicidad de registros de dietas al iniciar la aplicación por primera vez.
+- **Build:** Incremento a `versionCode = 2` (`versionName = "1.0.1"`) para actualización de parche en Google Play Store.
+
 ---
 
 ## Versión 1.0.0 - 2026-12-04
