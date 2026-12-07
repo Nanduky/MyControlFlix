@@ -5,6 +5,7 @@ Todos los cambios notables de **MyControlFlix** quedarán documentados en este a
 ## Versión 1.1.1 - 2026-12-07
 ### Cambiado
 - **Otras Actividades:** Ocultar temporalmente las opciones de actividades no implementadas mostrando exclusivamente el botón activo de Vacaciones.
+- **Hoja Mensual Canvas:** Ajuste de anchos de columna, auto-escalado dinámico de texto y márgenes horizontales simétricos de 16dp para evitar recortes.
 
 ---
 

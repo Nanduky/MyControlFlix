@@ -35,5 +35,6 @@
 
 ## 📑 Historial de Tareas Completadas
 
+- `[x]` **Diseño y Márgenes del Canvas (DocumentScreen):** Ajuste de anchos de columna en anchosDp, auto-escalado dinámico de texto para evitar recortes y márgenes horizontales simétricos (16dp).
 - `[x]` **Visibilidad de Otras Actividades:** Comentar temporalmente los elementos no implementados en `EnumOthersActivityOptions` para mostrar únicamente el botón activo de Vacaciones en `OthersActivityScreen`.
 - `[x]` **Vacaciones (Otras Actividades):** Registro por rango de días laborables, exclusión automática de fines de semana, vista previa desmarcable, descuento de 7h/día a la base mensual de 160h y texto "Vacaciones" fusionado en tabla/PDF.

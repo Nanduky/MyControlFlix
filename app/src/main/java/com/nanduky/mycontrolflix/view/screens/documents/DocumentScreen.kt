@@ -278,8 +278,13 @@ fun TablaDeDocumentos(
     onRowLongClick: (fecha: String) -> Unit,
     fechasSeleccionadas: List<String>,
 ) {
-    val canvasState = rememberTablaCanvasState(escalaInicial = state.zoomLevel)
     val density = LocalDensity.current
+    val marginHorizontalPx = remember { with(density) { Dimens.SpacingL.toPx() } }
+    val canvasState =
+        rememberTablaCanvasState(
+            escalaInicial = state.zoomLevel,
+            offsetXInicial = marginHorizontalPx,
+        )
 
     val baseFontSizePx = remember { with(density) { Dimens.FontSize4XS.toPx() } }
     val cellHeightPx = remember { with(density) { Dimens.SpacingXL.toPx() } }
@@ -310,21 +315,21 @@ fun TablaDeDocumentos(
     val anchosDp =
         remember {
             listOf(
-                70.dp, // Fecha
-                60.dp, // Día
-                50.dp, // inicio
-                50.dp, // Final
-                40.dp, // Total hora
+                74.dp, // Fecha
+                68.dp, // Día
+                58.dp, // inicio
+                58.dp, // Final
+                48.dp, // Total hora
                 8.dp, // space
                 40.dp, // ADR
                 8.dp, // space
-                65.dp, // Desayuno
-                50.dp, // Comida
-                45.dp, // Cena
-                50.dp, // Dormir
-                50.dp, // Total dieta
+                72.dp, // Desayuno
+                58.dp, // Comida
+                48.dp, // Cena
+                56.dp, // Dormir
+                54.dp, // Total dieta
                 8.dp, // space
-                55.dp, // Extra
+                58.dp, // Extra
             )
         }
     val anchosPx = remember(anchosDp) { anchosDp.map { with(density) { it.toPx() } } }
@@ -395,7 +400,7 @@ fun TablaDeDocumentos(
         Canvas(modifier = Modifier.fillMaxSize()) {
             // calculamos límites (en px) para evitar que la tabla "se escape"
             val minOffsetX =
-                (size.width - totalTableWidthPx * canvasState.escala).coerceAtMost(0f)
+                (size.width - totalTableWidthPx * canvasState.escala - marginHorizontalPx).coerceAtMost(marginHorizontalPx)
             val filaTramos = if (mostrarFilaTramos) 2 else 0
             val totalTableHeightPx =
                 (state.dias.size + 2 + filaTramos) * cellHeightPx // +1 para cabecera, +1 para totales + filaTramos
@@ -405,7 +410,7 @@ fun TablaDeDocumentos(
                 )
 
             // Forzamos offsets dentro de límites aquí (render time clamp)
-            canvasState.offsetX = canvasState.offsetX.coerceIn(minOffsetX, 0f)
+            canvasState.offsetX = canvasState.offsetX.coerceIn(minOffsetX, marginHorizontalPx)
             canvasState.offsetY = canvasState.offsetY.coerceIn(minOffsetY, 0f)
 
             drawIntoCanvas { canvas ->
@@ -590,19 +595,26 @@ private fun DrawScope.dibujarCelda(
 
     // Dibuja texto
     drawIntoCanvas { canvas ->
-        textPaint.textSize = baseFontSizePx
+
         textPaint.isFakeBoldText = isBold
         textPaint.color = textColor.toArgb()
         textPaint.textAlign = textAlign
 
+        val maxAnchoTexto = (ancho - 6.dp.toPx()).coerceAtLeast(1f)
+        var fontSizeFinalPx = baseFontSizePx
+        textPaint.textSize = fontSizeFinalPx
+
+        // Reduce el tamaño del texto si no cabe en la celda
+        while (textPaint.measureText(texto) > maxAnchoTexto && fontSizeFinalPx > 6.dp.toPx()) {
+            fontSizeFinalPx -= 0.5f
+            textPaint.textSize = fontSizeFinalPx
+        }
+
         val textX =
             when (textAlign) {
                 Paint.Align.CENTER -> x + ancho / 2
-
-                // Padding izquierdo
-                Paint.Align.LEFT -> x + 12.dp.toPx()
-
-                Paint.Align.RIGHT -> x + ancho - 8.dp.toPx() // Padding derecho
+                Paint.Align.LEFT -> x + 4.dp.toPx()
+                Paint.Align.RIGHT -> x + ancho - 4.dp.toPx()
             }
         val textY = y + alto / 2 + textPaint.textSize / 3
         canvas.nativeCanvas.drawText(texto, textX, textY, textPaint)
