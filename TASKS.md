@@ -8,6 +8,13 @@
 
 ## 📋 Tareas Pendientes
 
+- `[ ]` **Nombre de Usuario/Conductor en Ajustes y PDF:**
+  - Añadir campo en `SettingsScreen` para configurar el nombre del usuario/conductor (guardado en DataStore).
+  - Incluir el nombre del conductor en la cabecera de la Hoja Mensual (`DocumentScreen`) y en el informe exportado por `MonthlyPdfGenerator`.
+
+- `[ ]` **Indicador/Desactivación de Botones en Otras Actividades:**
+  - Para los botones de actividades aún no implementadas (`Baja`, `Asuntos Propios`, `Festivo`, `Sanciones`, `Fin de Semana`, `Otras`), desactivar el botón o mostrar un aviso de "En construcción / Próximamente" al pulsarlos.
+
 - `[ ]` **Copia de Seguridad y Restauración de Datos (Backup & Restore):**
   - Exportar todas las jornadas de la base de datos a un archivo JSON seguro (`mycontrolflix_backup.json`) desde `SettingsScreen`.
   - Restaurar e importar un archivo de copia de seguridad previa con confirmación y prevención de pérdida de datos.
