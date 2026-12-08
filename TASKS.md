@@ -8,6 +8,9 @@
 
 ## 📋 Tareas Pendientes
 
+- `[ ]` **Insertar Extras Manualmente en HomeScreen:**
+  - Añadir un campo u opción en el formulario de registro diario (`HomeScreen`) para permitir introducir importes de extras manualmente de forma flexible.
+
 - `[ ]` **Feedback de Confirmación al Guardar Jornada en HomeScreen:**
   - Mostrar una confirmación visual más clara y destacada (Toast del sistema, banner flotante o diálogo de éxito) al guardar un día correctamente en lugar de solo limpiar el formulario.
 
