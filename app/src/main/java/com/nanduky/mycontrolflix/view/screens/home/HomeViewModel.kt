@@ -32,7 +32,7 @@ import javax.inject.Inject
  * Autor: Fernando Piñón (nanduky)
  * Archivo: HomeViewModel.kt
  * Fecha de creación: 06/09/2025 a las 1:37
- * Fecha de revisión 28/11/2026
+ * Fecha de revisión 08/12/2026
  *
  * ViewModel para la pantalla Home
  *
@@ -95,8 +95,15 @@ class HomeViewModel
                     if (isEditing) {
                         return@onEach
                     }
+                    // Preservar el estado del banner activo en memoria
+                    val currentBannerDate = _uiState.value.savedBannerDate
+                    val currentBannerIsUpdate = _uiState.value.savedBannerIsUpdate
 
-                    _uiState.value = savedState
+                    _uiState.value =
+                        savedState.copy(
+                            savedBannerDate = currentBannerDate,
+                            savedBannerIsUpdate = currentBannerIsUpdate,
+                        )
 
                     // Si la lista de dietas está vacía (primera vez), la cargamos.
                     if (savedState.dietsDetallesToShow.isEmpty()) {
@@ -166,6 +173,14 @@ class HomeViewModel
                     viewModelScope.launch {
                         eventChannel.send(HomeViewEvent.NavigateBack)
                     }
+                }
+
+                HomeAction.OnDismissSuccessBanner -> {
+                    _uiState.value =
+                        _uiState.value.copy(
+                            savedBannerDate = null,
+                            savedBannerIsUpdate = false,
+                        )
                 }
             }
         }
@@ -322,8 +337,12 @@ class HomeViewModel
                     } else {
                         try {
                             homeRepository.saveDay(diaDominio)
-                            requestShowSnackBar(R.string.home_view_model_day_saved_success)
                             onCleanForm()
+                            _uiState.value =
+                                _uiState.value.copy(
+                                    savedBannerDate = diaDominio.fecha,
+                                    savedBannerIsUpdate = false,
+                                )
                         } catch (e: Exception) {
                             requestShowSnackBar(R.string.home_view_model_day_save_error, e.message ?: "")
                         }
@@ -357,9 +376,12 @@ class HomeViewModel
                 val diaAGuardar = pendingDayToOverwrite ?: return@launch
                 try {
                     homeRepository.saveDay(diaAGuardar)
-                    requestShowSnackBar(R.string.home_view_model_day_updated_success)
-
                     onCleanForm()
+                    _uiState.value =
+                        _uiState.value.copy(
+                            savedBannerDate = diaAGuardar.fecha,
+                            savedBannerIsUpdate = true,
+                        )
                 } catch (e: Exception) {
                     requestShowSnackBar(R.string.home_view_model_day_update_error, e.message ?: "")
 
@@ -774,6 +796,9 @@ data class HomeUiState(
     val duplicateDateToConfirm: String? = null,
     // Modo edición del día seleccionado
     val isEditing: Boolean = false,
+    // Banner de confirmación de guardado
+    val savedBannerDate: String? = null,
+    val savedBannerIsUpdate: Boolean = false,
 )
 
 // Valor de hora seleccionada

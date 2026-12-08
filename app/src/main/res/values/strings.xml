@@ -1,6 +1,6 @@
 <!--
     Archivo: strings.xml
-    Última actualización: 07/12/2026
+    Última actualización: 08/12/2026
 -->
 <resources>
     // AndroidManifest.xml
@@ -156,6 +156,8 @@
     <string name="home_view_model_day_updated_success">Día actualizado correctamente</string>
     <string name="home_view_model_day_update_error">Error al actualizar: %1$s</string>
     <string name="home_view_model_day_not_found">Error: No se encontró el día a editar.</string>
+    <string name="home_screen_banner_saved_success">Jornada del %1$s guardada correctamente</string>
+    <string name="home_screen_banner_updated_success">Jornada del %1$s actualizada correctamente</string>
 
     // NavigationBar
     <string name="navigation_bar_go_back">Volver atrás</string>

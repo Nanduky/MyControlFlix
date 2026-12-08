@@ -1,7 +1,7 @@
 <!--
     Archivo: TASKS.md
     Fecha de creación: 06/12/2026
-    Última actualización: 07/12/2026
+    Última actualización: 08/12/2026
 -->
 
 # Lista de Tareas Pendientes - MyControlFlix
@@ -10,9 +10,6 @@
 
 - `[ ]` **Insertar Extras Manualmente en HomeScreen:**
   - Añadir un campo u opción en el formulario de registro diario (`HomeScreen`) para permitir introducir importes de extras manualmente de forma flexible.
-
-- `[ ]` **Feedback de Confirmación al Guardar Jornada en HomeScreen:**
-  - Mostrar una confirmación visual más clara y destacada (Toast del sistema, banner flotante o diálogo de éxito) al guardar un día correctamente en lugar de solo limpiar el formulario.
 
 - `[ ]` **Nombre de Usuario/Conductor en Ajustes y PDF:**
   - Añadir campo en `SettingsScreen` para configurar el nombre del usuario/conductor (guardado en DataStore).
@@ -37,6 +34,7 @@
 
 ## 📑 Historial de Tareas Completadas
 
+- `[x]` **Feedback al Guardar Jornada (HomeScreen):** Banner flotante animado superior de confirmación con fecha del día guardado/actualizado y autocierre de 2.5s.
 - `[x]` **Festivo (Otras Actividades):** Registro de festivos (Fiesta Nacional, Festivo Local, Fiesta Empresa u Otro personalizado), descarte automático en el selector de vacaciones y renderizado fusionado en rojo en tabla Canvas y PDF.
 - `[x]` **Diseño y Márgenes del Canvas (DocumentScreen):** Ajuste de anchos de columna en anchosDp, auto-escalado dinámico de texto para evitar recortes y márgenes horizontales simétricos (16dp).
 - `[x]` **Visibilidad de Otras Actividades:** Ocultar elementos no implementados en `EnumOthersActivityOptions` para mostrar únicamente los botones activos de Vacaciones y Festivo en `OthersActivityScreen`.
