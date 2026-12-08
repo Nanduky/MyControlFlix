@@ -25,6 +25,7 @@ import org.robolectric.annotation.GraphicsMode
  * Autor: Fernando Piñón (nanduky)
  * Archivo: OthersActivityScreenTest.kt
  * Fecha de creación: 29/11/2026 a las 16:22
+ * Fecha de revisión: 08/12/2026
  *
  */
 
@@ -99,5 +100,29 @@ class OthersActivityScreenTest {
         composeTestRule.onNodeWithContentDescription(fabDescription).performClick()
 
         assertTrue(homeClicked)
+    }
+
+    @Test
+    fun captureOthersActivityContent_dialogoFestivo() {
+        val stateWithFestivoDialog =
+            OthersActivityUiState(
+                showFestivoDialog = true,
+                festivoDate = "08/12/2026",
+                selectedTipoFestivo = EnumTipoFestivo.FIESTA_NACIONAL,
+            )
+
+        composeTestRule.setContent {
+            MyControlFlixTheme(darkTheme = true) {
+                OthersActivityContent(
+                    uiState = stateWithFestivoDialog,
+                    onItemSelected = {},
+                    navigateToHome = {},
+                )
+            }
+        }
+
+        composeTestRule
+            .onRoot()
+            .captureRoboImage("src/test/snapshots/images/others_activity_screen_festivo_dialog.png")
     }
 }

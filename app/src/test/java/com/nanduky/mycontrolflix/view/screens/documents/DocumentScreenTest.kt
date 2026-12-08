@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.nanduky.mycontrolflix.domain.model.Dia
+import com.nanduky.mycontrolflix.domain.model.EnumTipoActividad
 import com.nanduky.mycontrolflix.ui.theme.MyControlFlixTheme
 import org.junit.Rule
 import org.junit.Test
@@ -20,6 +21,7 @@ import org.robolectric.annotation.GraphicsMode
  * Autor: Fernando Piñón (nanduky)
  * Archivo: DocumentScreenTest.kt
  * Fecha de creación: 27/11/2026 a las 16:30
+ * Fecha de revisión: 08/12/2026
  *
  */
 
@@ -124,5 +126,42 @@ class DocumentScreenTest {
         composeTestRule
             .onRoot()
             .captureRoboImage("src/test/snapshots/images/document_screen_content_error.png")
+    }
+
+    @Test
+    fun captureDocumentContent_conVacacionesYFestivos_renderizaCeldasUnidas() {
+        val mockState =
+            DocumentState(
+                dias =
+                    listOf(
+                        Dia(
+                            fecha = "07/12/2026",
+                            diaSemana = "Lunes",
+                            tipoActividad = EnumTipoActividad.VACACIONES,
+                        ),
+                        Dia(
+                            fecha = "08/12/2026",
+                            diaSemana = "Martes",
+                            tipoActividad = EnumTipoActividad.FESTIVO,
+                            descripcionActividad = "Fiesta Nacional",
+                        ),
+                    ),
+                hasData = true,
+            )
+
+        composeTestRule.setContent {
+            MyControlFlixTheme(darkTheme = true) {
+                DocumentContent(
+                    state = mockState,
+                    snackbarHostState = remember { SnackbarHostState() },
+                    onZoomChanged = {},
+                    onRowLongClick = {},
+                )
+            }
+        }
+
+        composeTestRule
+            .onRoot()
+            .captureRoboImage("src/test/snapshots/images/document_screen_content_vacaciones_festivo.png")
     }
 }
