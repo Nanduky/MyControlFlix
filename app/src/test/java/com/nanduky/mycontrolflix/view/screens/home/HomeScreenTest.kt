@@ -253,4 +253,34 @@ class HomeScreenTest {
         composeTestRule.onNodeWithText("Sobrescribir").performClick()
         assertEquals(HomeAction.OnConfirmOverwrite, accionEmitida)
     }
+
+    @Test
+    fun captureHomeScreen_bannerConfirmacionGuardado() {
+        val mockState =
+            HomeUiState(
+                savedBannerDate = "08/12/2026",
+                savedBannerIsUpdate = false,
+            )
+
+        composeTestRule.setContent {
+            MyControlFlixTheme(darkTheme = true) {
+                HomeScreen(
+                    uiState = mockState,
+                    snackBarHostState = remember { SnackbarHostState() },
+                    listState = rememberLazyListState(),
+                    onAction = {},
+                    navigateToOtherActivity = {},
+                    navigateToSelectedDiet = {},
+                )
+            }
+        }
+
+        composeTestRule
+            .onNodeWithText("Jornada del 08/12/2026 guardada correctamente")
+            .assertIsDisplayed()
+
+        composeTestRule
+            .onRoot()
+            .captureRoboImage("src/test/snapshots/images/home_screen_saved_banner.png")
+    }
 }

@@ -1,7 +1,6 @@
 package com.nanduky.mycontrolflix.view.screens.home
 
 import androidx.lifecycle.SavedStateHandle
-import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.data.datastore.UserPreferencesRepository
 import com.nanduky.mycontrolflix.domain.model.Dia
 import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
@@ -24,6 +23,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -145,7 +145,7 @@ class HomeViewModelTest {
         }
 
     @Test
-    fun `al guardar un dia nuevo sin duplicado invoca al repositorio y emite snackbar de exito`() =
+    fun `al guardar un dia nuevo sin duplicado invoca al repositorio y establece savedBannerDate`() =
         runTest {
             advanceUntilIdle()
             coEvery { homeRepository.getDiaByFecha(any()) } returns null
@@ -159,12 +159,8 @@ class HomeViewModelTest {
             advanceUntilIdle()
 
             coVerify(exactly = 1) { homeRepository.saveDay(any()) }
-            val event = viewModel.eventFlow.first()
-            assertTrue(event is HomeViewEvent.ShowSnackbar)
-            assertEquals(
-                R.string.home_view_model_day_saved_success,
-                (event as HomeViewEvent.ShowSnackbar).messageResId,
-            )
+            assertEquals("28/11/2026", viewModel.uiState.value.savedBannerDate)
+            assertFalse(viewModel.uiState.value.savedBannerIsUpdate)
         }
 
     @Test
@@ -257,5 +253,34 @@ class HomeViewModelTest {
             advanceUntilIdle()
 
             assertNull(viewModel.uiState.value.selectedDiets[EnumDietaDetalle.COMIDA])
+        }
+
+    @Test
+    fun `al guardar un dia nuevo sin duplicado establece savedBannerDate en el uiState`() =
+        runTest {
+            advanceUntilIdle()
+            coEvery { homeRepository.getDiaByFecha(any()) } returns null
+
+            viewModel.handleAction(HomeAction.OnOtherDaySelected(28, 11, 2026))
+            viewModel.handleAction(HomeAction.OnStartTimeChange(TimeSelected(8, 0)))
+            viewModel.handleAction(HomeAction.OnEndTimeChange(TimeSelected(16, 0)))
+            advanceUntilIdle()
+
+            viewModel.handleAction(HomeAction.OnSaveForm)
+            advanceUntilIdle()
+
+            assertEquals("28/11/2026", viewModel.uiState.value.savedBannerDate)
+            assertFalse(viewModel.uiState.value.savedBannerIsUpdate)
+        }
+
+    @Test
+    fun `al descartar banner de exito resetea savedBannerDate a null`() =
+        runTest {
+            advanceUntilIdle()
+
+            viewModel.handleAction(HomeAction.OnDismissSuccessBanner)
+            advanceUntilIdle()
+
+            assertNull(viewModel.uiState.value.savedBannerDate)
         }
 }
