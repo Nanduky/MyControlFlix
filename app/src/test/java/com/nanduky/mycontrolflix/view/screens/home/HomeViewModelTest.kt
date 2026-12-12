@@ -33,6 +33,7 @@ import org.junit.Test
  * Autor: Fernando Piñón (nanduky)
  * Archivo: HomeViewModelTest.kt
  * Fecha de creación: 29/11/2026 a las 9:01
+ * Fecha de revisión: 12/12/2026
  */
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -282,5 +283,111 @@ class HomeViewModelTest {
             advanceUntilIdle()
 
             assertNull(viewModel.uiState.value.savedBannerDate)
+        }
+
+    @Test
+    fun `al introducir extras con coma o punto valida decimales y actualiza el estado`() =
+        runTest {
+            advanceUntilIdle()
+
+            viewModel.handleAction(HomeAction.OnExtrasChange("50.25"))
+            advanceUntilIdle()
+            assertEquals("50,25", viewModel.uiState.value.extrasInput)
+            assertEquals(50.25, viewModel.uiState.value.extras, 0.01)
+
+            // Rechaza letras o mas de 2 decimales manteniendo el valor previo
+            viewModel.handleAction(HomeAction.OnExtrasChange("50,259"))
+            viewModel.handleAction(HomeAction.OnExtrasChange("50,2a"))
+            advanceUntilIdle()
+            assertEquals("50,25", viewModel.uiState.value.extrasInput)
+            assertEquals(50.25, viewModel.uiState.value.extras, 0.01)
+        }
+
+    @Test
+    fun `al editar dia con extra previo y cambiar el importe muestra dialogo de fusion`() =
+        runTest {
+            advanceUntilIdle()
+            val diaBD =
+                Dia(
+                    fecha = "15/11/2026",
+                    horaInicio = "08:00",
+                    horaFinal = "16:00",
+                    totalMinutos = 480,
+                    extras = 50.0,
+                    diaSemana = "Domingo",
+                )
+            coEvery { homeRepository.getDiaByFecha("15/11/2026") } returns diaBD
+
+            viewModel.loadDayToEdit("15/11/2026")
+            advanceUntilIdle()
+
+            viewModel.handleAction(HomeAction.OnExtrasChange("30,00"))
+            viewModel.handleAction(HomeAction.OnSaveForm)
+            advanceUntilIdle()
+
+            assertTrue(viewModel.uiState.value.showExtrasMergeDialog)
+            coVerify(exactly = 0) { homeRepository.saveDay(any()) }
+        }
+
+    @Test
+    fun `al confirmar sumar extras en edicion guarda la suma del importe previo y el nuevo`() =
+        runTest {
+            advanceUntilIdle()
+            val diaBD =
+                Dia(
+                    fecha = "15/11/2026",
+                    horaInicio = "08:00",
+                    horaFinal = "16:00",
+                    totalMinutos = 480,
+                    extras = 50.0,
+                    diaSemana = "Domingo",
+                )
+            coEvery { homeRepository.getDiaByFecha("15/11/2026") } returns diaBD
+
+            viewModel.loadDayToEdit("15/11/2026")
+            advanceUntilIdle()
+
+            viewModel.handleAction(HomeAction.OnExtrasChange("30,00"))
+            viewModel.handleAction(HomeAction.OnSaveForm)
+            advanceUntilIdle()
+
+            viewModel.handleAction(HomeAction.OnConfirmAddExtras)
+            advanceUntilIdle()
+
+            coVerify(exactly = 1) {
+                homeRepository.saveDay(match { it.extras == 80.0 })
+            }
+            assertFalse(viewModel.uiState.value.showExtrasMergeDialog)
+        }
+
+    @Test
+    fun `al confirmar sustituir extras en edicion guarda unicamente el nuevo importe`() =
+        runTest {
+            advanceUntilIdle()
+            val diaBD =
+                Dia(
+                    fecha = "15/11/2026",
+                    horaInicio = "08:00",
+                    horaFinal = "16:00",
+                    totalMinutos = 480,
+                    extras = 50.0,
+                    diaSemana = "Domingo",
+                )
+            coEvery { homeRepository.getDiaByFecha("15/11/2026") } returns diaBD
+
+            viewModel.loadDayToEdit("15/11/2026")
+            advanceUntilIdle()
+
+            viewModel.handleAction(HomeAction.OnExtrasChange("30,00"))
+            viewModel.handleAction(HomeAction.OnSaveForm)
+            advanceUntilIdle()
+
+            viewModel.handleAction(HomeAction.OnConfirmReplaceExtras)
+            advanceUntilIdle()
+
+            coVerify(exactly = 1) {
+                homeRepository.saveDay(match { it.extras == 30.0 })
+            }
+            assertFalse(viewModel.uiState.value.showExtrasMergeDialog)
         }
 }

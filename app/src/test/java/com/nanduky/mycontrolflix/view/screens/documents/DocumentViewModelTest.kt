@@ -27,7 +27,7 @@ import org.junit.Test
  * Autor: Fernando Piñón (nanduky)
  * Archivo: DocumentViewModelTest.kt
  * Fecha de creación: 27/11/2026 a las 23:24
-* Fecha de revisión 29/11/2026
+ * Fecha de revisión: 12/12/2026
  *
  */
 
@@ -149,5 +149,31 @@ class DocumentViewModelTest {
 
             testDispatcher.scheduler.advanceTimeBy(3500)
             coVerify(exactly = 0) { useCaseResetDays(any()) }
+        }
+
+    @Test
+    fun `cuando un dia de fin de semana ya tiene extras manuales no se sobrescribe con el plus automatico`() =
+        runTest {
+            val diasDb =
+                listOf(
+                    Dia(
+                        fecha = "02/11/2025",
+                        diaSemana = "Domingo",
+                        totalMinutos = 480,
+                        extras = 75.0,
+                    ),
+                )
+            coEvery { useCaseGetLastMonthData() } returns flowOf(diasDb)
+
+            viewModel =
+                DocumentViewModel(
+                    useCaseGetLastMonthData,
+                    useCaseResetDays,
+                    userPreferencesRepository,
+                )
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            val state = viewModel.uiState.value
+            assertEquals(75.0, state.totales.totalExtras, 0.01)
         }
 }

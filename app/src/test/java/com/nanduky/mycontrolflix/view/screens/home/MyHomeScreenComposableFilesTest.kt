@@ -25,6 +25,7 @@ import org.robolectric.annotation.GraphicsMode
  * Autor: Fernando Piñón (nanduky)
  * Archivo: MyHomeScreenComposableFilesTest.kt
  * Fecha de creación: 29/11/2026 a las 10:42
+ * Fecha de revisión: 12/12/2026
  *
  */
 
@@ -95,5 +96,26 @@ class MyHomeScreenComposableFilesTest {
 
         assertTrue(saveClicked)
         assertTrue(cleanClicked)
+    }
+
+    @Test
+    fun captureExtrasInputRow_renderizaCorrectamenteEnTemaOscuro() {
+        composeTestRule.setContent {
+            MyControlFlixTheme(darkTheme = true) {
+                Surface {
+                    ExtrasInputRow(
+                        extrasText = "75,50",
+                        onExtrasChange = {},
+                    )
+                }
+            }
+        }
+
+        composeTestRule.onNodeWithText("Importe extra (€):").assertIsDisplayed()
+        composeTestRule.onNodeWithText("75,50").assertIsDisplayed()
+
+        composeTestRule
+            .onRoot()
+            .captureRoboImage("src/test/snapshots/images/home_extras_input_row.png")
     }
 }
