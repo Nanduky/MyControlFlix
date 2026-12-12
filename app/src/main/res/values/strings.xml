@@ -1,6 +1,6 @@
 <!--
     Archivo: strings.xml
-    Última actualización: 08/12/2026
+    Última actualización: 12/12/2026
 -->
 <resources>
     // AndroidManifest.xml
@@ -30,6 +30,10 @@
     <string name="home_dialog_message_update">La fecha %1$s ya tiene datos. ¿Confirmas la actualización?</string>
     <string name="home_dialog_message_overwrite">La fecha %1$s ya existe. ¿Quieres sobrescribir los datos?</string>
     <string name="home_dialog_button_overwrite">Sobrescribir</string>
+    <string name="home_dialog_extras_title">Extra existente detectado</string>
+    <string name="home_dialog_extras_message">Este día ya tenía %1$s de extras. ¿Quieres sumar los %2$s nuevos (total %3$s) o sustituir el importe?</string>
+    <string name="home_dialog_extras_button_add">Sumar</string>
+    <string name="home_dialog_extras_button_replace">Sustituir</string>
 
     // MyDialogs.kt
     <string name="my_dialogs_cancel">Cancelar</string>
@@ -46,6 +50,8 @@
     <string name="my_homescreen_button_select">Selecciona</string>
     <string name="my_homescreen_label_diets_zero">00,00</string>
     <string name="my_homescreen_label_total_diets">Total dietas:</string>
+    <string name="homescreen_header_extras">Extras</string>
+    <string name="my_homescreen_label_extras">Importe extra (€):</string>
     <string name="my_homescreen_button_save">Guardar</string>
     <string name="my_homescreen_button_clean">Limpiar</string>
     <string name="my_homescreen_button_update">Actualizar</string>

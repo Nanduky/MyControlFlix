@@ -2,6 +2,13 @@
 
 Todos los cambios notables de **MyControlFlix** quedarán documentados en este archivo.
 
+## Versión 1.2.0 - En desarrollo
+### Añadido
+- **Inicio (HomeScreen):** Campo de entrada manual de extras (`ExtrasInputRow`) con teclado decimal, validación de formato español, cargado automático al editar y diálogo de fusión de extras existentes.
+- **Hoja Mensual:** Respeto de los extras introducidos manualmente en fin de semana sin sobrescribir por pluses automáticos.
+
+---
+
 ## Versión 1.1.2 - 2026-12-08
 ### Añadido
 - **Festivos:** Registro de festivos (Fiesta Nacional, Festivo Local, Fiesta Empresa o personalizado), descarte automático en el selector de vacaciones y renderizado fusionado en rojo en tabla Canvas y PDF.

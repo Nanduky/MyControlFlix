@@ -29,7 +29,7 @@ import kotlin.time.Duration.Companion.seconds
 * Autor: Fernando Piñón (nanduky)
 * Archivo: DocumentViewModel.kt
 * Fecha de creación: 02/11/2025 a las 19:26
-* Fecha de revisión 29/11/2026
+* Fecha de revisión 12/12/2026
 *
 */
 
@@ -281,7 +281,7 @@ class DocumentViewModel
         private fun applyWeekendExtras(dias: List<Dia>): List<Dia> =
             dias.map { dia ->
                 val esFinDeSemana = dia.fecha.getDayOfWeekAsInt().let { it == 6 || it == 7 }
-                if (esFinDeSemana && dia.totalMinutos > 0) {
+                if (esFinDeSemana && dia.totalMinutos > 0 && dia.extras == 0.0) {
                     val nuevosExtras = if (dia.totalMinutos <= MINUTOS_JORNADA_CORTA_EXTRA) IMPORTE_EXTRA_CORTO else IMPORTE_EXTRA_LARGO
                     dia.copy(extras = nuevosExtras)
                 } else {

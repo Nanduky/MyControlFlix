@@ -11,13 +11,19 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.ui.components.MyAppLabelFilled
@@ -38,7 +44,7 @@ import com.nanduky.mycontrolflix.utils.toSpanishEuroFormat
  * Autor: Fernando Piñón (nanduky)
  * Archivo: MyHomeScreenComposableFiles.kt
  * Fecha de creación: 05/08/2025 a las 21:24
- * Fecha de revisión 28/11/2026
+ * Fecha de revisión 12/12/2026
  * Archivo que contendrá los composable de la pantalla HomesScreen.kt
  *
  */
@@ -280,6 +286,62 @@ fun LabelsTotalDiets(totalPrice: Double) {
 }
 /*********************************** ZONA DIETAS *************************************************/
 
+/*********************************** ZONA EXTRAS *************************************************/
+
+@Composable
+fun ExtrasInputRow(
+    extrasText: String,
+    onExtrasChange: (String) -> Unit,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Dimens.SpacingL),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(modifier = Modifier.weight(2f)) {
+            MyAppLabelFilled(
+                text = stringResource(R.string.my_homescreen_label_extras),
+                shape = ShapeLabelStart,
+                alignment = Alignment.CenterStart,
+            )
+        }
+        Spacer(modifier = Modifier.width(Dimens.SpacingS))
+        OutlinedTextField(
+            value = extrasText,
+            onValueChange = onExtrasChange,
+            singleLine = true,
+            placeholder = {
+                MyAppText(
+                    text = stringResource(R.string.my_homescreen_label_diets_zero),
+                    fontSize = Dimens.FontSizeM,
+                    color = MyTheme.colors.onSurface.copy(alpha = 0.45f),
+                )
+            },
+            textStyle =
+                TextStyle(
+                    fontSize = Dimens.FontSizeM,
+                    fontWeight = FontWeight.Bold,
+                    color = MyTheme.colors.onSurface,
+                    textAlign = TextAlign.End,
+                ),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            shape = ShapeLabelEnd,
+            colors =
+                OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MyTheme.colors.surface,
+                    unfocusedContainerColor = MyTheme.colors.surface,
+                    focusedBorderColor = MyTheme.colors.primary,
+                    unfocusedBorderColor = MyTheme.colors.onSurface.copy(alpha = 0.3f),
+                ),
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+/*********************************** ZONA EXTRAS *************************************************/
+
 /*********************************** ZONA BOTONES GUARDAR Y LIMPIAR ******************************/
 // Botones de guardar y limpiar
 @Composable
@@ -342,6 +404,19 @@ private fun TipoDietaPreview() {
                 btnSelectedText = "NACIONAL",
                 isSelected = true,
                 navigateToSelectedDiet = {},
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ExtrasInputRowPreview() {
+    MyControlFlixTheme(darkTheme = true) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            ExtrasInputRow(
+                extrasText = "50,00",
+                onExtrasChange = {},
             )
         }
     }

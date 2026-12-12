@@ -12,6 +12,7 @@ import com.nanduky.mycontrolflix.domain.model.EnumDietaGeneral
 import com.nanduky.mycontrolflix.domain.repository.HomeRepository
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseCalculateDietPrice
 import com.nanduky.mycontrolflix.domain.util.HorasCalculator
+import com.nanduky.mycontrolflix.utils.dosDecimales
 import com.nanduky.mycontrolflix.utils.formatTime
 import com.nanduky.mycontrolflix.utils.toDayOfWeekName
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -32,7 +33,7 @@ import javax.inject.Inject
  * Autor: Fernando Piñón (nanduky)
  * Archivo: HomeViewModel.kt
  * Fecha de creación: 06/09/2025 a las 1:37
- * Fecha de revisión 08/12/2026
+ * Fecha de revisión: 12/12/2026
  *
  * ViewModel para la pantalla Home
  *
@@ -182,6 +183,22 @@ class HomeViewModel
                             savedBannerIsUpdate = false,
                         )
                 }
+
+                is HomeAction.OnExtrasChange -> {
+                    onExtrasChange(action.rawValue)
+                }
+
+                HomeAction.OnConfirmAddExtras -> {
+                    onConfirmExtrasMerge(addToExisting = true)
+                }
+
+                HomeAction.OnConfirmReplaceExtras -> {
+                    onConfirmExtrasMerge(addToExisting = false)
+                }
+
+                HomeAction.OnDismissExtrasDialog -> {
+                    _uiState.value = _uiState.value.copy(showExtrasMergeDialog = false)
+                }
             }
         }
 
@@ -271,6 +288,24 @@ class HomeViewModel
             validateForm()
         }
 
+        // Válida y normaliza la entrada decimal de extras manuales (€)
+        private fun onExtrasChange(rawValue: String) {
+            val normalized = rawValue.replace('.', ',')
+            val parts = normalized.split(',')
+            if (parts.size > 2) return
+            if (parts.any { part -> part.any { !it.isDigit() } }) return
+            if (parts.size == 2 && parts[1].length > 2) return
+
+            val parsedAmount = normalized.replace(',', '.').toDoubleOrNull() ?: 0.0
+            updateUiState(
+                _uiState.value.copy(
+                    extrasInput = normalized,
+                    extras = parsedAmount,
+                ),
+            )
+            persistStateToDataStore()
+        }
+
         // Función para guardar los datos del form
         private fun onSaveForm() {
             if (!uiState.value.isEnabledButton) {
@@ -313,21 +348,15 @@ class HomeViewModel
                 val diaExistente = homeRepository.getDiaByFecha(diaDominio.fecha)
 
                 if (isEditing) {
-                    // Si estamos editando, actualizamos el día existente
-                    try {
-                        val previousDate = originalDateToEdit
-                        if (!previousDate.isNullOrBlank() && previousDate != diaDominio.fecha) {
-                            homeRepository.deleteDaysByDates(listOf(previousDate))
-                        }
-                        homeRepository.saveDay(diaDominio)
-                        requestShowSnackBar(R.string.home_view_model_day_updated_success)
-                        isEditing = false
-                        originalDateToEdit = null
-                        hasLoadedForEditing = false
-                        eventChannel.send(HomeViewEvent.NavigateBack)
-                    } catch (e: Exception) {
-                        requestShowSnackBar(R.string.home_view_model_day_update_error, e.message ?: "")
+                    // Si estamos editando y ya había un extra previo distinto al nuevo (> 0), preguntamos si sumar o sustituir
+                    if (currentState.originalExtras > 0.0 &&
+                        currentState.extras > 0.0 &&
+                        currentState.extras != currentState.originalExtras
+                    ) {
+                        updateUiState(_uiState.value.copy(showExtrasMergeDialog = true))
+                        return@launch
                     }
+                    executeEditedDaySave(diaDominio)
                 } else {
                     // Si no estamos editando, comprobamos si el día ya existe
                     if (diaExistente != null && (diaExistente.totalMinutos > 0 || diaExistente.tipoActividad != null)) {
@@ -348,6 +377,60 @@ class HomeViewModel
                         }
                     }
                 }
+            }
+        }
+
+        private fun onConfirmExtrasMerge(addToExisting: Boolean) { // <-- NUEVO
+            val currentState = _uiState.value
+            val finalExtras =
+                if (addToExisting) {
+                    currentState.originalExtras + currentState.extras
+                } else {
+                    currentState.extras
+                }
+            val minutosParaGuardar = calcularTotalTime(currentState.startTime, currentState.endTime)
+            val diaDominio =
+                Dia(
+                    fecha = currentState.selectedDate,
+                    diaSemana = currentState.selectedDate.toDayOfWeekName(),
+                    esAdr = currentState.selectedADR == EnumADRStatus.SI,
+                    horaInicio = formatTime(currentState.startTime, ""),
+                    horaFinal = formatTime(currentState.endTime, ""),
+                    totalMinutos = minutosParaGuardar.toInt(),
+                    totalDietas =
+                        currentState.selectedDiets.values
+                            .filterNotNull()
+                            .sumOf { it.price },
+                    desayuno = currentState.desayuno,
+                    comida = currentState.comida,
+                    cena = currentState.cena,
+                    dormir = currentState.dormir,
+                    extras = finalExtras,
+                    nombreDesayuno = currentState.selectedDiets[EnumDietaDetalle.DESAYUNO]?.name ?: "",
+                    nombreComida = currentState.selectedDiets[EnumDietaDetalle.COMIDA]?.name ?: "",
+                    nombreCena = currentState.selectedDiets[EnumDietaDetalle.CENA]?.name ?: "",
+                    nombreDormir = currentState.selectedDiets[EnumDietaDetalle.DORMIR]?.name ?: "",
+                )
+            _uiState.value = _uiState.value.copy(showExtrasMergeDialog = false)
+            viewModelScope.launch {
+                executeEditedDaySave(diaDominio)
+            }
+        }
+
+        private suspend fun executeEditedDaySave(diaDominio: Dia) { // <-- NUEVO
+            try {
+                val previousDate = originalDateToEdit
+                if (!previousDate.isNullOrBlank() && previousDate != diaDominio.fecha) {
+                    homeRepository.deleteDaysByDates(listOf(previousDate))
+                }
+                homeRepository.saveDay(diaDominio)
+                requestShowSnackBar(R.string.home_view_model_day_updated_success)
+                isEditing = false
+                originalDateToEdit = null
+                hasLoadedForEditing = false
+                eventChannel.send(HomeViewEvent.NavigateBack)
+            } catch (e: Exception) {
+                requestShowSnackBar(R.string.home_view_model_day_update_error, e.message ?: "")
             }
         }
 
@@ -485,6 +568,9 @@ class HomeViewModel
                     // Calcular minutos al cargar.
                     val minutosCargados = calcularTotalTime(horaInicio, horaFinal)
 
+                    val extrasFormatted = // <-- NUEVO
+                        if (diaAEditar.extras > 0.0) diaAEditar.extras.dosDecimales() else "" // <-- NUEVO
+
                     // Creamos un nuevo estado basado en el día cargado
                     val newState =
                         _uiState.value.copy(
@@ -499,6 +585,8 @@ class HomeViewModel
                             cena = diaAEditar.cena,
                             dormir = diaAEditar.dormir,
                             extras = diaAEditar.extras,
+                            extrasInput = extrasFormatted, // <-- NUEVO
+                            originalExtras = diaAEditar.extras, // <-- NUEVO
                             selectedDiets = dietasRecuperadas,
                             // Pasa a modo edición el homeScreen
                             isEditing = true,
@@ -787,6 +875,9 @@ data class HomeUiState(
     val cena: Double = 0.0,
     val dormir: Double = 0.0,
     val extras: Double = 0.0,
+    val extrasInput: String = "",
+    val originalExtras: Double = 0.0,
+    val showExtrasMergeDialog: Boolean = false,
     // Otros campos
     val totalMinutes: Long = 0L,
     val totalDietsPrice: Double = 0.0,

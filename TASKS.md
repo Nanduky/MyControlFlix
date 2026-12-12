@@ -1,15 +1,12 @@
 <!--
     Archivo: TASKS.md
     Fecha de creación: 06/12/2026
-    Última actualización: 08/12/2026
+    Última actualización: 12/12/2026
 -->
 
 # Lista de Tareas Pendientes - MyControlFlix
 
 ## 📋 Tareas Pendientes
-
-- `[ ]` **Insertar Extras Manualmente en HomeScreen:**
-  - Añadir un campo u opción en el formulario de registro diario (`HomeScreen`) para permitir introducir importes de extras manualmente de forma flexible.
 
 - `[ ]` **Nombre de Usuario/Conductor en Ajustes y PDF:**
   - Añadir campo en `SettingsScreen` para configurar el nombre del usuario/conductor (guardado en DataStore).
@@ -34,6 +31,7 @@
 
 ## 📑 Historial de Tareas Completadas
 
+- `[x]` **Insertar Extras Manualmente en HomeScreen:** Fila `ExtrasInputRow` en `HomeScreen` con teclado decimal, validación de formato español, cargado automático al editar, diálogo de fusión de extras y respeto de valores manuales en fin de semana.
 - `[x]` **Feedback al Guardar Jornada (HomeScreen):** Banner flotante animado superior de confirmación con fecha del día guardado/actualizado y autocierre de 2.5s.
 - `[x]` **Festivo (Otras Actividades):** Registro de festivos (Fiesta Nacional, Festivo Local, Fiesta Empresa u Otro personalizado), descarte automático en el selector de vacaciones y renderizado fusionado en rojo en tabla Canvas y PDF.
 - `[x]` **Diseño y Márgenes del Canvas (DocumentScreen):** Ajuste de anchos de columna en anchosDp, auto-escalado dinámico de texto para evitar recortes y márgenes horizontales simétricos (16dp).

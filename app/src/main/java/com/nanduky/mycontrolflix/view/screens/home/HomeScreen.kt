@@ -36,6 +36,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -57,6 +58,7 @@ import com.nanduky.mycontrolflix.ui.theme.MyTheme
 import com.nanduky.mycontrolflix.utils.HandleDoubleBackToExit
 import com.nanduky.mycontrolflix.utils.formatTime
 import com.nanduky.mycontrolflix.utils.formatTotalMinutes
+import com.nanduky.mycontrolflix.utils.toSpanishEuroFormat
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -64,7 +66,7 @@ import kotlin.time.Duration.Companion.milliseconds
  * Autor: Fernando Piñón (nanduky)
  * Archivo: HomeScreen.kt
  * Fecha de creación: 26/07/2025 a las 9:54
- * Fecha de revisión 08/12/2026
+ * Fecha de revisión: 12/12/2026
  *
  */
 
@@ -114,6 +116,39 @@ fun HomeScreen(
             dismissButton = {
                 Button(onClick = { onAction(HomeAction.OnDismissDialog) }) {
                     Text(cancelar)
+                }
+            },
+        )
+    }
+
+    if (uiState.showExtrasMergeDialog) {
+        AlertDialog(
+            onDismissRequest = { onAction(HomeAction.OnDismissExtrasDialog) },
+            title = { Text(text = stringResource(R.string.home_dialog_extras_title)) },
+            text = {
+                Text(
+                    text =
+                        stringResource(
+                            R.string.home_dialog_extras_message,
+                            uiState.originalExtras.toSpanishEuroFormat(),
+                            uiState.extras.toSpanishEuroFormat(),
+                            (uiState.originalExtras + uiState.extras).toSpanishEuroFormat(),
+                        ),
+                )
+            },
+            confirmButton = {
+                Button(onClick = { onAction(HomeAction.OnConfirmAddExtras) }) {
+                    Text(stringResource(R.string.home_dialog_extras_button_add))
+                }
+            },
+            dismissButton = {
+                Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingS)) {
+                    TextButton(onClick = { onAction(HomeAction.OnDismissExtrasDialog) }) {
+                        Text(stringResource(R.string.my_dialogs_cancel))
+                    }
+                    Button(onClick = { onAction(HomeAction.OnConfirmReplaceExtras) }) {
+                        Text(stringResource(R.string.home_dialog_extras_button_replace))
+                    }
                 }
             },
         )
@@ -336,6 +371,19 @@ fun HomeScreen(
                 // Spacer separator ******************************** FIN DIETAS ************************
                 item { MyAppDivider() }
 
+                // Extras manuales
+                item { LabelTitle(stringResource(R.string.homescreen_header_extras)) }
+                item { Spacer(Modifier.height(Dimens.SpacingXS)) }
+                item {
+                    ExtrasInputRow(
+                        extrasText = uiState.extrasInput,
+                        onExtrasChange = { value -> onAction(HomeAction.OnExtrasChange(value)) },
+                    )
+                }
+
+                // Spacer separator ******************************** FIN EXTRAS ************************
+                item { MyAppDivider() }
+
                 // Botones Guardar y Limpiar
                 item {
                     ButtonsSaveAndClean(
@@ -445,6 +493,16 @@ sealed interface HomeAction {
     data object OnCancelEdit : HomeAction
 
     data object OnDismissSuccessBanner : HomeAction
+
+    data class OnExtrasChange(
+        val rawValue: String,
+    ) : HomeAction
+
+    data object OnConfirmAddExtras : HomeAction
+
+    data object OnConfirmReplaceExtras : HomeAction
+
+    data object OnDismissExtrasDialog : HomeAction
 }
 
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
