@@ -14,6 +14,7 @@ import com.nanduky.mycontrolflix.domain.usecase.UseCaseCalculateDietPrice
 import com.nanduky.mycontrolflix.domain.util.HorasCalculator
 import com.nanduky.mycontrolflix.utils.dosDecimales
 import com.nanduky.mycontrolflix.utils.formatTime
+import com.nanduky.mycontrolflix.utils.getDayOfWeekAsInt
 import com.nanduky.mycontrolflix.utils.toDayOfWeekName
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
@@ -254,12 +255,12 @@ class HomeViewModel
                     .atStartOfDay(java.time.ZoneOffset.UTC)
                     .toInstant()
                     .toEpochMilli()
-            updateUiState(
+            val stateWithDate =
                 _uiState.value.copy(
                     selectedDate = formatted,
                     selectedDateMillis = millis,
-                ),
-            )
+                )
+            updateUiState(applyAutoWeekendExtra(stateWithDate))
             validateForm()
             recalculateAllDietPrices(stateToCalculate = _uiState.value)
         }
@@ -267,24 +268,24 @@ class HomeViewModel
         // Actualiza el estado de la hora de inicio
         private fun onStartTimeChange(startTime: TimeSelected?) {
             val newTotalTime = calcularTotalTime(startTime, uiState.value.endTime)
-            updateUiState(
+            val stateWithTime =
                 _uiState.value.copy(
                     startTime = startTime,
                     totalMinutes = newTotalTime,
-                ),
-            )
+                )
+            updateUiState(applyAutoWeekendExtra(stateWithTime))
             validateForm()
         }
 
         // Actualiza el estado de la hora de finalización
         private fun onEndTimeChange(endTime: TimeSelected?) {
             val newTotalTime = calcularTotalTime(uiState.value.startTime, endTime)
-            updateUiState(
+            val stateWithTime =
                 _uiState.value.copy(
                     endTime = endTime,
                     totalMinutes = newTotalTime,
-                ),
-            )
+                )
+            updateUiState(applyAutoWeekendExtra(stateWithTime))
             validateForm()
         }
 
@@ -301,6 +302,7 @@ class HomeViewModel
                 _uiState.value.copy(
                     extrasInput = normalized,
                     extras = parsedAmount,
+                    isManualExtra = normalized.isNotBlank(),
                 ),
             )
             persistStateToDataStore()
@@ -380,7 +382,7 @@ class HomeViewModel
             }
         }
 
-        private fun onConfirmExtrasMerge(addToExisting: Boolean) { // <-- NUEVO
+        private fun onConfirmExtrasMerge(addToExisting: Boolean) {
             val currentState = _uiState.value
             val finalExtras =
                 if (addToExisting) {
@@ -417,7 +419,7 @@ class HomeViewModel
             }
         }
 
-        private suspend fun executeEditedDaySave(diaDominio: Dia) { // <-- NUEVO
+        private suspend fun executeEditedDaySave(diaDominio: Dia) {
             try {
                 val previousDate = originalDateToEdit
                 if (!previousDate.isNullOrBlank() && previousDate != diaDominio.fecha) {
@@ -568,8 +570,8 @@ class HomeViewModel
                     // Calcular minutos al cargar.
                     val minutosCargados = calcularTotalTime(horaInicio, horaFinal)
 
-                    val extrasFormatted = // <-- NUEVO
-                        if (diaAEditar.extras > 0.0) diaAEditar.extras.dosDecimales() else "" // <-- NUEVO
+                    val extrasFormatted =
+                        if (diaAEditar.extras > 0.0) diaAEditar.extras.dosDecimales() else ""
 
                     // Creamos un nuevo estado basado en el día cargado
                     val newState =
@@ -585,8 +587,8 @@ class HomeViewModel
                             cena = diaAEditar.cena,
                             dormir = diaAEditar.dormir,
                             extras = diaAEditar.extras,
-                            extrasInput = extrasFormatted, // <-- NUEVO
-                            originalExtras = diaAEditar.extras, // <-- NUEVO
+                            extrasInput = extrasFormatted,
+                            originalExtras = diaAEditar.extras,
                             selectedDiets = dietasRecuperadas,
                             // Pasa a modo edición el homeScreen
                             isEditing = true,
@@ -803,6 +805,32 @@ class HomeViewModel
             return TimeSelected(hour = hour, minute = minute)
         }
 
+        private fun applyAutoWeekendExtra(state: HomeUiState): HomeUiState {
+            if (state.isManualExtra || state.isEditing) return state
+
+            val esFinDeSemana =
+                state.selectedDate.isNotBlank() &&
+                    state.selectedDate.getDayOfWeekAsInt().let { it == 6 || it == 7 }
+
+            return if (esFinDeSemana && state.totalMinutes > 0L) {
+                val autoAmount =
+                    if (state.totalMinutes <= MINUTOS_JORNADA_CORTA_EXTRA) {
+                        IMPORTE_EXTRA_CORTO
+                    } else {
+                        IMPORTE_EXTRA_LARGO
+                    }
+                state.copy(
+                    extras = autoAmount,
+                    extrasInput = autoAmount.dosDecimales(),
+                )
+            } else {
+                state.copy(
+                    extras = 0.0,
+                    extrasInput = "",
+                )
+            }
+        }
+
         /**
          *Función suspendida para obtener el año para el cálculo de precios.
          */
@@ -858,6 +886,9 @@ class HomeViewModel
 
         companion object {
             const val DELETE_DIET_OPTION = "DELETE_DIET_OPTION"
+            private const val MINUTOS_JORNADA_CORTA_EXTRA = 240L
+            private const val IMPORTE_EXTRA_CORTO = 50.0
+            private const val IMPORTE_EXTRA_LARGO = 100.0
         }
     }
 
@@ -876,6 +907,7 @@ data class HomeUiState(
     val dormir: Double = 0.0,
     val extras: Double = 0.0,
     val extrasInput: String = "",
+    val isManualExtra: Boolean = false,
     val originalExtras: Double = 0.0,
     val showExtrasMergeDialog: Boolean = false,
     // Otros campos

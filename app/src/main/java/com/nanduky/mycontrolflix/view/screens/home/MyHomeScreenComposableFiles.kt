@@ -1,6 +1,7 @@
 package com.nanduky.mycontrolflix.view.screens.home
 
 import android.content.res.Configuration
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,10 +12,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -32,11 +32,14 @@ import com.nanduky.mycontrolflix.ui.components.MyAppRadioButtonADR
 import com.nanduky.mycontrolflix.ui.components.MyAppStyleButton
 import com.nanduky.mycontrolflix.ui.components.MyAppStyleButtonLarge
 import com.nanduky.mycontrolflix.ui.components.MyAppText
+import com.nanduky.mycontrolflix.ui.components.rememberDynamicBrush
 import com.nanduky.mycontrolflix.ui.theme.Dimens
 import com.nanduky.mycontrolflix.ui.theme.MyControlFlixTheme
 import com.nanduky.mycontrolflix.ui.theme.MyTheme
 import com.nanduky.mycontrolflix.ui.theme.ShapeLabelEnd
 import com.nanduky.mycontrolflix.ui.theme.ShapeLabelStart
+import com.nanduky.mycontrolflix.ui.theme.dynamicBorder
+import com.nanduky.mycontrolflix.ui.theme.shapes
 import com.nanduky.mycontrolflix.utils.toSpanishDecimalFormat
 import com.nanduky.mycontrolflix.utils.toSpanishEuroFormat
 
@@ -303,40 +306,49 @@ fun ExtrasInputRow(
         Box(modifier = Modifier.weight(2f)) {
             MyAppLabelFilled(
                 text = stringResource(R.string.my_homescreen_label_extras),
-                shape = ShapeLabelStart,
-                alignment = Alignment.CenterStart,
+                modifier = Modifier.padding(end = Dimens.SpacingS),
+                shape = shapes.small,
+                height = Dimens.HeightRowL,
+                alignment = Alignment.CenterEnd,
             )
         }
         Spacer(modifier = Modifier.width(Dimens.SpacingS))
-        OutlinedTextField(
-            value = extrasText,
-            onValueChange = onExtrasChange,
-            singleLine = true,
-            placeholder = {
+        Box(
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .height(Dimens.HeightRowL) // 40.dp (La misma altura que MyAppStyleButton)
+                    .background(MyTheme.colors.surface, MaterialTheme.shapes.small)
+                    .dynamicBorder(
+                        // <-- Borde dinámico oficial de los botones
+                        shape = MaterialTheme.shapes.small,
+                        brush = rememberDynamicBrush(),
+                        width = Dimens.BorderNormal,
+                    ).padding(horizontal = Dimens.SpacingS),
+            contentAlignment = Alignment.CenterEnd,
+        ) {
+            if (extrasText.isEmpty()) {
                 MyAppText(
                     text = stringResource(R.string.my_homescreen_label_diets_zero),
                     fontSize = Dimens.FontSizeM,
                     color = MyTheme.colors.onSurface.copy(alpha = 0.45f),
                 )
-            },
-            textStyle =
-                TextStyle(
-                    fontSize = Dimens.FontSizeM,
-                    fontWeight = FontWeight.Bold,
-                    color = MyTheme.colors.onSurface,
-                    textAlign = TextAlign.End,
-                ),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            shape = ShapeLabelEnd,
-            colors =
-                OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = MyTheme.colors.surface,
-                    unfocusedContainerColor = MyTheme.colors.surface,
-                    focusedBorderColor = MyTheme.colors.primary,
-                    unfocusedBorderColor = MyTheme.colors.onSurface.copy(alpha = 0.3f),
-                ),
-            modifier = Modifier.weight(1f),
-        )
+            }
+            BasicTextField(
+                value = extrasText,
+                onValueChange = onExtrasChange,
+                singleLine = true,
+                textStyle =
+                    TextStyle(
+                        fontSize = Dimens.FontSizeM, // Mismo tamaño de fuente de la app
+                        fontWeight = FontWeight.Bold,
+                        color = MyTheme.colors.onSurface,
+                        textAlign = TextAlign.End,
+                    ),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }
 

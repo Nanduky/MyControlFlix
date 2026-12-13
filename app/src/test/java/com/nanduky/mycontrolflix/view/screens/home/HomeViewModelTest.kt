@@ -390,4 +390,28 @@ class HomeViewModelTest {
             }
             assertFalse(viewModel.uiState.value.showExtrasMergeDialog)
         }
+
+    @Test
+    fun `al seleccionar sabado o domingo con horas rellena automaticamente el extra correspondiente`() =
+        runTest {
+            advanceUntilIdle()
+
+            // 15/11/2026 es Domingo; horasCalculator devuelve 480 min (> 240) -> 100,00
+            viewModel.handleAction(HomeAction.OnOtherDaySelected(15, 11, 2026))
+            viewModel.handleAction(HomeAction.OnStartTimeChange(TimeSelected(8, 0)))
+            viewModel.handleAction(HomeAction.OnEndTimeChange(TimeSelected(16, 0)))
+            advanceUntilIdle()
+
+            assertEquals("100,00", viewModel.uiState.value.extrasInput)
+            assertEquals(100.0, viewModel.uiState.value.extras, 0.01)
+            assertFalse(viewModel.uiState.value.isManualExtra)
+
+            // Si el usuario escribe un importe manual, se respeta y se marca como manual
+            viewModel.handleAction(HomeAction.OnExtrasChange("40,00"))
+            advanceUntilIdle()
+
+            assertEquals("40,00", viewModel.uiState.value.extrasInput)
+            assertEquals(40.0, viewModel.uiState.value.extras, 0.01)
+            assertTrue(viewModel.uiState.value.isManualExtra)
+        }
 }
