@@ -2,7 +2,7 @@
 
 Todos los cambios notables de **MyControlFlix** quedarán documentados en este archivo.
 
-## Versión 1.2.0 - En desarrollo
+## Versión 1.2.0 - 2026-12-12
 ### Añadido
 - **Inicio (HomeScreen):** Campo de entrada manual de extras (`ExtrasInputRow`) con teclado decimal, validación de formato español, cargado automático al editar y diálogo de fusión de extras existentes.
 - **Hoja Mensual:** Respeto de los extras introducidos manualmente en fin de semana sin sobrescribir por pluses automáticos.
