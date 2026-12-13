@@ -16,6 +16,11 @@
   - Exportar todas las jornadas de la base de datos a un archivo JSON seguro (`mycontrolflix_backup.json`) desde `SettingsScreen`.
   - Restaurar e importar un archivo de copia de seguridad previa con confirmación y prevención de pérdida de datos.
 
+- `[ ]` **Selector de Tema (Claro / Oscuro / Seguir Sistema) en Ajustes:**
+  - Añadir selector en `SettingsScreen` para elegir entre Modo Oscuro, Modo Claro o Seguir al Sistema (persistido en DataStore).
+  - Conectar la preferencia a `MyControlFlixTheme(darkTheme = ...)` en `MainActivity` para desacoplarlo definitivamente del SO.
+  - Diseñar un degradado o color visible para los bordes dinámicos en tema claro en `MyAppDynamicBrush` (`myBrushLight`).
+
 - `[/]` **Gestión de Otras Actividades (Días no productivos):**
   - `[ ]` **Baja:** Registro de períodos de baja laboral y tratamiento en el cómputo mensual.
   - `[ ]` **Asuntos Propios:** Registro de días por asuntos propios y ajuste en el cómputo de la jornada.

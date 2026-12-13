@@ -9,15 +9,20 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 /*
  * Autor: Fernando Piñón (nanduky)
  * Archivo: Theme.kt
+ * Fecha de creación: 26/07/2025 (aprox.)
  * Fecha de revisión: 06/04/2026
+ * Fecha de revisión: 13/12/2026
  *
  */
+
+val LocalIsDarkTheme = staticCompositionLocalOf { true }
 
 // ---------------------------------------------------------------------------------
 // Paletas de colores estándar de Material Design
@@ -79,7 +84,10 @@ fun MyControlFlixTheme(
 
     val customColors = if (darkTheme) darkCustomColors else lightCustomColors
 
-    CompositionLocalProvider(LocalCustomColors provides customColors) {
+    CompositionLocalProvider(
+        LocalCustomColors provides customColors,
+        LocalIsDarkTheme provides darkTheme,
+    ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = Typography,
@@ -99,6 +107,10 @@ object MyTheme {
     val customColors: CustomColors
         @Composable
         get() = LocalCustomColors.current
+
+    val isDark: Boolean
+        @Composable
+        get() = LocalIsDarkTheme.current
 
     val success: Color
         @Composable
