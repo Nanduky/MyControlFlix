@@ -2,6 +2,12 @@
 
 Todos los cambios notables de **MyControlFlix** quedarán documentados en este archivo.
 
+## Versión 1.2.1 - 2026-12-13
+### Corregido
+- **Diseño y Tema:** Solución al problema de bordes dinámicos invisibles en botones y menús en dispositivos con modo claro del sistema activo al desacoplar el pincel con `LocalIsDarkTheme`.
+
+---
+
 ## Versión 1.2.0 - 2026-12-13
 ### Añadido
 - **Inicio (HomeScreen):** Campo de entrada manual de extras (`ExtrasInputRow`) con teclado decimal, validación de formato español, cargado automático al editar y diálogo de fusión de extras existentes.

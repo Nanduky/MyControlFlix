@@ -40,7 +40,7 @@ class ChangelogDialogTest {
         }
 
         composeTestRule
-            .onNodeWithText("Novedades de la versión 1.2.0")
+            .onNodeWithText("Novedades de la versión 1.2.1")
             .assertIsDisplayed()
 
         composeTestRule
