@@ -1,6 +1,6 @@
 <!--
     Archivo: strings.xml
-    Última actualización: 12/12/2026
+    Última actualización: 13/12/2026
 -->
 <resources>
     // AndroidManifest.xml
@@ -241,6 +241,32 @@
     // SettingsScreen.kt
     <string name="settings_screen_coming_soon_title">Próximamente</string>
     <string name="settings_screen_coming_soon_subtitle">Estamos trabajando en esta sección. Muy pronto podrás configurar tus preferencias aquí.</string>
+
+    // ChangelogDialog.kt &amp; SettingsScreen.kt
+    <string name="changelog_dialog_title">Novedades de la versión %1$s</string>
+    <string name="changelog_dialog_history_title">Novedades e historial de cambios</string>
+    <string name="changelog_dialog_button_ok">Entendido</string>
+    <string name="settings_changelog_button">Novedades e historial de cambios</string>
+    <string name="settings_current_version_label">Versión instalada: %1$s</string>
+
+    <!-- Versión 1.2.0 -->
+    <string name="changelog_v1_2_0_item_1">• Extras manuales: Nuevo campo en Inicio para añadir importes extra en euros con soporte de decimales y autorrelleno automático en fines de semana (50 € / 100 €).</string>
+    <string name="changelog_v1_2_0_item_2">• Fusión de extras al editar: Al modificar una jornada que ya tenía extra, permite sumar el nuevo importe o sustituirlo.</string>
+    <string name="changelog_v1_2_0_item_3">• Registro de novedades In-App: Diálogo automático tras actualizar y consulta del historial completo desde Ajustes.</string>
+
+    <!-- Versión 1.1.2 -->
+    <string name="changelog_v1_1_2_item_1">• Días festivos: Nuevo registro en Otras actividades (Fiesta Nacional, Festivo Local, Fiesta empresa o personalizado) con descuento automático al seleccionar vacaciones.</string>
+    <string name="changelog_v1_1_2_item_2">• Confirmación al guardar: Banner superior verde con la fecha registrada al guardar o actualizar una jornada.</string>
+    <string name="changelog_v1_1_2_item_3">• Mejoras visuales en Hoja mensual y PDF: Autoescalado de textos y márgenes laterales ampliados para evitar recortes en cabeceras.</string>
+
+    <!-- Versión 1.1.0 -->
+    <string name="changelog_v1_1_0_item_1">• Vacaciones: Registro por rango de fechas laborables excluyendo fines de semana y descontando 7 h/día del cómputo mensual.</string>
+    <string name="changelog_v1_1_0_item_2">• Tarifas 2027–2028: Añadidos los baremos oficiales de dietas para los próximos años en todos los ámbitos.</string>
+    <string name="changelog_v1_1_0_item_3">• Actualizaciones automáticas: Aviso integrado en la app cuando haya una nueva versión disponible en Google Play.</string>
+
+    <!-- Versión 1.0.0 -->
+    <string name="changelog_v1_0_0_item_1">• Lanzamiento inicial: Registro diario de jornadas, cálculo de horas extra (> 160 h), dietas, hoja mensual interactiva y exportación a PDF.</string>
+
 
     <!-- Actualizaciones In-App -->
     <string name="in_app_update_downloaded_message">Nueva versión descargada y lista para instalar.</string>

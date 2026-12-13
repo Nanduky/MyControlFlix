@@ -1,7 +1,7 @@
 <!--
     Archivo: TASKS.md
     Fecha de creación: 06/12/2026
-    Última actualización: 12/12/2026
+    Última actualización: 13/12/2026
 -->
 
 # Lista de Tareas Pendientes - MyControlFlix
@@ -16,10 +16,6 @@
   - Exportar todas las jornadas de la base de datos a un archivo JSON seguro (`mycontrolflix_backup.json`) desde `SettingsScreen`.
   - Restaurar e importar un archivo de copia de seguridad previa con confirmación y prevención de pérdida de datos.
 
-- `[ ]` **Novedades y Registro de Cambios In-App:**
-  - Implementar una sección o diálogo dentro de la app que informe de las novedades/cambios (Changelog).
-  - *Pendiente de decidir ubicación:* Evaluar si añadir la opción dentro de `Ajustes` (`SettingsScreen`) o mediante un nuevo botón/icono dedicado.
-
 - `[/]` **Gestión de Otras Actividades (Días no productivos):**
   - `[ ]` **Baja:** Registro de períodos de baja laboral y tratamiento en el cómputo mensual.
   - `[ ]` **Asuntos Propios:** Registro de días por asuntos propios y ajuste en el cómputo de la jornada.
@@ -31,6 +27,7 @@
 
 ## 📑 Historial de Tareas Completadas
 
+- `[x]` **Novedades y Registro de Cambios In-App:** Detección automática de nueva versión al iniciar la app con diálogo emergente de novedades, persistencia de versión vista en DataStore y acceso permanente al historial completo en SettingsScreen.
 - `[x]` **Insertar Extras Manualmente en HomeScreen:** Fila `ExtrasInputRow` en `HomeScreen` con teclado decimal, validación de formato español, cargado automático al editar, diálogo de fusión de extras y respeto de valores manuales en fin de semana.
 - `[x]` **Feedback al Guardar Jornada (HomeScreen):** Banner flotante animado superior de confirmación con fecha del día guardado/actualizado y autocierre de 2.5s.
 - `[x]` **Festivo (Otras Actividades):** Registro de festivos (Fiesta Nacional, Festivo Local, Fiesta Empresa u Otro personalizado), descarte automático en el selector de vacaciones y renderizado fusionado en rojo en tabla Canvas y PDF.

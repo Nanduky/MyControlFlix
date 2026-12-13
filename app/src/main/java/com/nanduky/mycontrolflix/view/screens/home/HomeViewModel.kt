@@ -12,6 +12,7 @@ import com.nanduky.mycontrolflix.domain.model.EnumDietaGeneral
 import com.nanduky.mycontrolflix.domain.repository.HomeRepository
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseCalculateDietPrice
 import com.nanduky.mycontrolflix.domain.util.HorasCalculator
+import com.nanduky.mycontrolflix.ui.model.ChangelogProvider
 import com.nanduky.mycontrolflix.utils.dosDecimales
 import com.nanduky.mycontrolflix.utils.formatTime
 import com.nanduky.mycontrolflix.utils.getDayOfWeekAsInt
@@ -21,6 +22,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -34,7 +36,7 @@ import javax.inject.Inject
  * Autor: Fernando Piñón (nanduky)
  * Archivo: HomeViewModel.kt
  * Fecha de creación: 06/09/2025 a las 1:37
- * Fecha de revisión: 12/12/2026
+ * Fecha de revisión: 13/12/2026
  *
  * ViewModel para la pantalla Home
  *
@@ -100,11 +102,13 @@ class HomeViewModel
                     // Preservar el estado del banner activo en memoria
                     val currentBannerDate = _uiState.value.savedBannerDate
                     val currentBannerIsUpdate = _uiState.value.savedBannerIsUpdate
+                    val currentShowChangelog = _uiState.value.showChangelogDialog
 
                     _uiState.value =
                         savedState.copy(
                             savedBannerDate = currentBannerDate,
                             savedBannerIsUpdate = currentBannerIsUpdate,
+                            showChangelogDialog = currentShowChangelog,
                         )
 
                     // Si la lista de dietas está vacía (primera vez), la cargamos.
@@ -112,6 +116,8 @@ class HomeViewModel
                         loadDietsDetallesToShow()
                     }
                 }.launchIn(viewModelScope)
+
+            checkAndShowChangelog() // <-- NUEVO
         }
 
         // ================================================================================
@@ -199,6 +205,10 @@ class HomeViewModel
 
                 HomeAction.OnDismissExtrasDialog -> {
                     _uiState.value = _uiState.value.copy(showExtrasMergeDialog = false)
+                }
+
+                HomeAction.OnDismissChangelogDialog -> {
+                    _uiState.value = _uiState.value.copy(showChangelogDialog = false)
                 }
             }
         }
@@ -831,6 +841,16 @@ class HomeViewModel
             }
         }
 
+        private fun checkAndShowChangelog() {
+            viewModelScope.launch {
+                val lastSeenVersion = userPreferencesRepository.lastSeenVersionName.first()
+                if (lastSeenVersion != ChangelogProvider.CURRENT_VERSION_NAME) {
+                    _uiState.value = _uiState.value.copy(showChangelogDialog = true)
+                    userPreferencesRepository.saveLastSeenVersionName(ChangelogProvider.CURRENT_VERSION_NAME)
+                }
+            }
+        }
+
         /**
          *Función suspendida para obtener el año para el cálculo de precios.
          */
@@ -922,6 +942,8 @@ data class HomeUiState(
     // Banner de confirmación de guardado
     val savedBannerDate: String? = null,
     val savedBannerIsUpdate: Boolean = false,
+    // Diálogo automático de novedades de versión
+    val showChangelogDialog: Boolean = false,
 )
 
 // Valor de hora seleccionada

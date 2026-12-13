@@ -8,6 +8,7 @@ import com.nanduky.mycontrolflix.domain.model.EnumDietaGeneral
 import com.nanduky.mycontrolflix.domain.repository.HomeRepository
 import com.nanduky.mycontrolflix.domain.usecase.UseCaseCalculateDietPrice
 import com.nanduky.mycontrolflix.domain.util.HorasCalculator
+import com.nanduky.mycontrolflix.ui.model.ChangelogProvider
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -50,7 +51,8 @@ class HomeViewModelTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
-        coEvery { userPreferencesRepository.homeUiState } returns flowOf(HomeUiState())
+        every { userPreferencesRepository.homeUiState } returns flowOf(HomeUiState())
+        every { userPreferencesRepository.lastSeenVersionName } returns flowOf(ChangelogProvider.CURRENT_VERSION_NAME)
         coEvery { useCaseCalculateDietPrice(any(), any(), any(), any()) } returns 0.0
         every {
             horasCalculator.calcularTotalMinutosTrabajados(any(), any(), any(), any())
@@ -413,5 +415,31 @@ class HomeViewModelTest {
             assertEquals("40,00", viewModel.uiState.value.extrasInput)
             assertEquals(40.0, viewModel.uiState.value.extras, 0.01)
             assertTrue(viewModel.uiState.value.isManualExtra)
+        }
+
+    @Test
+    fun `al iniciar con una version no vista muestra el dialogo de novedades y guarda la version actual`() =
+        runTest {
+            every { userPreferencesRepository.lastSeenVersionName } returns flowOf("1.1.2")
+
+            val freshViewModel =
+                HomeViewModel(
+                    savedStateHandle = SavedStateHandle(),
+                    horasCalculator = horasCalculator,
+                    userPreferencesRepository = userPreferencesRepository,
+                    useCaseCalculateDietPrice = useCaseCalculateDietPrice,
+                    homeRepository = homeRepository,
+                )
+            advanceUntilIdle()
+
+            assertTrue(freshViewModel.uiState.value.showChangelogDialog)
+            coVerify(exactly = 1) {
+                userPreferencesRepository.saveLastSeenVersionName(ChangelogProvider.CURRENT_VERSION_NAME)
+            }
+
+            freshViewModel.handleAction(HomeAction.OnDismissChangelogDialog)
+            advanceUntilIdle()
+
+            assertFalse(freshViewModel.uiState.value.showChangelogDialog)
         }
 }

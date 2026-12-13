@@ -47,6 +47,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.nanduky.mycontrolflix.R
 import com.nanduky.mycontrolflix.domain.model.EnumDietaDetalle
+import com.nanduky.mycontrolflix.ui.components.ChangelogDialog
 import com.nanduky.mycontrolflix.ui.components.MyAppDivider
 import com.nanduky.mycontrolflix.ui.components.MyAppText
 import com.nanduky.mycontrolflix.ui.composables.DatePickerBridge
@@ -66,7 +67,7 @@ import kotlin.time.Duration.Companion.milliseconds
  * Autor: Fernando Piñón (nanduky)
  * Archivo: HomeScreen.kt
  * Fecha de creación: 26/07/2025 a las 9:54
- * Fecha de revisión: 12/12/2026
+ * Fecha de revisión: 13/12/2026
  *
  */
 
@@ -151,6 +152,14 @@ fun HomeScreen(
                     }
                 }
             },
+        )
+    }
+
+    // Diálogo automático de novedades al detectar una nueva versión.
+    if (uiState.showChangelogDialog) {
+        ChangelogDialog(
+            onDismiss = { onAction(HomeAction.OnDismissChangelogDialog) },
+            showAllVersions = false,
         )
     }
 
@@ -503,6 +512,8 @@ sealed interface HomeAction {
     data object OnConfirmReplaceExtras : HomeAction
 
     data object OnDismissExtrasDialog : HomeAction
+
+    data object OnDismissChangelogDialog : HomeAction
 }
 
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
