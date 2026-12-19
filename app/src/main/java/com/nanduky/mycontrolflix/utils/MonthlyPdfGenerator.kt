@@ -27,7 +27,7 @@ import java.util.Locale
  * Autor: Fernando Piñón (nanduky)
  * Archivo: MonthlyPdfGenerator.kt
  * Fecha de creación: 01/12/2026 a las 2022
- * Fecha de revisión: 05/12/2026
+ * Fecha de revisión: 19/12/2026
  *
  * Genera el informe PDF mensual en formato A4 apaisado
  * con cabeceras azules y fondo blanco,
@@ -55,45 +55,45 @@ object MonthlyPdfGenerator {
     fun buildPdfFileName(
         anio: Int,
         mes: Int,
-    ): String { // <-- NUEVO
-        val localeEs = Locale.forLanguageTag("es-ES") // <-- NUEVO
-        val mesNombre = // <-- NUEVO
-            Month // <-- NUEVO
-                .of(mes) // <-- NUEVO
-                .getDisplayName(TextStyle.FULL, localeEs) // <-- NUEVO
-                .lowercase(localeEs) // <-- NUEVO
-        return String.format(Locale.ROOT, "%02d %s %d.pdf", mes, mesNombre, anio) // <-- NUEVO
-    } // <-- NUEVO
+    ): String {
+        val localeEs = Locale.forLanguageTag("es-ES")
+        val mesNombre =
+            Month
+                .of(mes)
+                .getDisplayName(TextStyle.FULL, localeEs)
+                .lowercase(localeEs)
+        return String.format(Locale.ROOT, "%02d %s %d.pdf", mes, mesNombre, anio)
+    }
 
     fun pdfAlreadyExists(
         context: Context,
         anio: Int,
         mes: Int,
-    ): Boolean { // <-- NUEVO
-        val fileName = buildPdfFileName(anio, mes) // <-- NUEVO
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) { // <-- NUEVO
-            val projection = arrayOf(MediaStore.MediaColumns._ID) // <-- NUEVO
-            val selection = // <-- NUEVO
-                "${MediaStore.MediaColumns.DISPLAY_NAME} = ? AND ${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?" // <-- NUEVO
-            val selectionArgs = arrayOf(fileName, "%TransFlix/$anio%") // <-- NUEVO
-            context.contentResolver // <-- NUEVO
-                .query( // <-- NUEVO
-                    MediaStore.Files.getContentUri("external"), // <-- NUEVO
-                    projection, // <-- NUEVO
-                    selection, // <-- NUEVO
-                    selectionArgs, // <-- NUEVO
-                    null, // <-- NUEVO
-                )?.use { cursor -> cursor.count > 0 } ?: false // <-- NUEVO
-        } else { // <-- NUEVO
-            @Suppress("DEPRECATION") // <-- NUEVO
-            val file = // <-- NUEVO
-                File( // <-- NUEVO
-                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), // <-- NUEVO
-                    "TransFlix/$anio/$fileName", // <-- NUEVO
-                ) // <-- NUEVO
-            file.exists() // <-- NUEVO
-        } // <-- NUEVO
-    } // <-- NUEVO
+    ): Boolean {
+        val fileName = buildPdfFileName(anio, mes)
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val projection = arrayOf(MediaStore.MediaColumns._ID)
+            val selection =
+                "${MediaStore.MediaColumns.DISPLAY_NAME} = ? AND ${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?"
+            val selectionArgs = arrayOf(fileName, "%TransFlix/$anio%")
+            context.contentResolver
+                .query(
+                    MediaStore.Files.getContentUri("external"),
+                    projection,
+                    selection,
+                    selectionArgs,
+                    null,
+                )?.use { cursor -> cursor.count > 0 } ?: false
+        } else {
+            @Suppress("DEPRECATION")
+            val file =
+                File(
+                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS),
+                    "TransFlix/$anio/$fileName",
+                )
+            file.exists()
+        }
+    }
 
     fun generateMonthlyPdf(
         context: Context,
@@ -161,6 +161,19 @@ object MonthlyPdfGenerator {
                 textAlign = Paint.Align.LEFT
             }
         canvas.drawText(title, MARGIN_HORIZONTAL, MARGIN_TOP, titlePaint)
+
+        if (state.userName.isNotBlank()) {
+            val driverPaint =
+                Paint().apply {
+                    isAntiAlias = true
+                    color = HEADER_BLUE_HEX.toColorInt()
+                    textSize = 13f
+                    typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                    textAlign = Paint.Align.RIGHT
+                }
+            val driverText = context.getString(R.string.driver_label, state.userName)
+            canvas.drawText(driverText, PAGE_WIDTH_A4_LANDSCAPE - MARGIN_HORIZONTAL, MARGIN_TOP, driverPaint)
+        }
 
         val anchosColumnas =
             listOf(
@@ -263,7 +276,7 @@ object MonthlyPdfGenerator {
             val yRow = startY + (index + 1) * rowHeight
             val esFinde = dia.fecha.getDayOfWeekAsInt().let { it == 6 || it == 7 }
             val esVacaciones = dia.tipoActividad == EnumTipoActividad.VACACIONES
-            val esFestivo = dia.tipoActividad == EnumTipoActividad.FESTIVO // <-- NUEVO
+            val esFestivo = dia.tipoActividad == EnumTipoActividad.FESTIVO
             val esRelleno = dia.totalMinutos == 0 && !esVacaciones && !esFestivo
 
             val textosDia =

@@ -1,6 +1,6 @@
 <!--
     Archivo: strings.xml
-    Última actualización: 13/12/2026
+    Última actualización: 19/12/2026
 -->
 <resources>
     // AndroidManifest.xml
@@ -239,8 +239,11 @@
     <string name="archive_month_pdf_overwrite_cancel">Cancelar</string>
 
     // SettingsScreen.kt
-    <string name="settings_screen_coming_soon_title">Próximamente</string>
-    <string name="settings_screen_coming_soon_subtitle">Estamos trabajando en esta sección. Muy pronto podrás configurar tus preferencias aquí.</string>
+    <string name="settings_driver_name_title">Nombre del conductor</string>
+    <string name="settings_driver_name_hint">Introduce tu nombre</string>
+    <string name="driver_label">Conductor: %1$s</string>
+    <string name="settings_driver_name_description">Este nombre se mostrará en el menú lateral y en los informes PDF.</string>
+    <string name="settings_driver_name_not_set">Sin configurar</string>
 
     // ChangelogDialog.kt &amp; SettingsScreen.kt
     <string name="changelog_dialog_title">Novedades de la versión %1$s</string>
@@ -252,6 +255,7 @@
 
     <!-- Versión 1.2.1 -->
     <string name="changelog_v1_2_1_item_1">• Corrección visual: Los bordes dinámicos de botones y menús ahora se muestran correctamente sin importar si el teléfono está en modo claro u oscuro.</string>
+    <string name="changelog_v1_2_1_item_2">• Perfil del conductor: Configuración del nombre del usuario/conductor desde Ajustes, visualización en el menú lateral e impresión en la cabecera del PDF.</string>
 
     <!-- Versión 1.2.0 -->
     <string name="changelog_v1_2_0_item_1">• Extras manuales: Nuevo campo en Inicio para añadir importes extra en euros con soporte de decimales y autorrelleno automático en fines de semana (50 € / 100 €).</string>

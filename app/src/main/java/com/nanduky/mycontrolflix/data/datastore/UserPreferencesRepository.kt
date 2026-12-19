@@ -19,7 +19,7 @@ import javax.inject.Singleton
  * Autor: Fernando Piñón (nanduky)
  * Archivo: UserPreferencesRepository.kt
  * Fecha de creación: 26/10/2025 a las 10:34
- * Fecha de revisión: 13/12/2026
+ * Fecha de revisión: 19/12/2026
  *
  */
 
@@ -46,6 +46,7 @@ class UserPreferencesRepository
         private val homeUiStateKey = stringPreferencesKey("home_ui_state")
         private val documentStateKey = stringPreferencesKey("document_state")
         private val lastSeenVersionNameKey = stringPreferencesKey("last_seen_version_name")
+        private val userNameKey = stringPreferencesKey("user_name")
 
         // --- HOME STATE ---
         val homeUiState: Flow<HomeUiState> = readState(homeUiStateKey, default = HomeUiState())
@@ -70,6 +71,18 @@ class UserPreferencesRepository
         suspend fun saveLastSeenVersionName(versionName: String) {
             context.dataStore.edit { preferences ->
                 preferences[lastSeenVersionNameKey] = versionName
+            }
+        }
+
+        // --- NOMBRE DE USUARIO / CONDUCTOR --- //
+        val userName: Flow<String> =
+            context.dataStore.data.map { preferences ->
+                preferences[userNameKey] ?: ""
+            }
+
+        suspend fun saveUserName(name: String) {
+            context.dataStore.edit { preferences ->
+                preferences[userNameKey] = name
             }
         }
 

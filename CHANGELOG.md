@@ -2,7 +2,9 @@
 
 Todos los cambios notables de **MyControlFlix** quedarán documentados en este archivo.
 
-## Versión 1.2.1 - 2026-12-13
+## Versión 1.2.1 - 2026-12-19
+### Añadido
+- **Perfil del conductor:** Configuración del nombre del usuario/conductor desde Ajustes, visualización en la cabecera del menú lateral y emisión en la cabecera del PDF exportado.
 ### Corregido
 - **Diseño y Tema:** Solución al problema de bordes dinámicos invisibles en botones y menús en dispositivos con modo claro del sistema activo al desacoplar el pincel con `LocalIsDarkTheme`.
 

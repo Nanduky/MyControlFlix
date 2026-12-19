@@ -18,7 +18,7 @@ import org.robolectric.RobolectricTestRunner
  * Autor: Fernando Piñón (nanduky)
  * Archivo: UserPreferencesRepositoryTest.kt
  * Fecha de creación: 31/12/2025 a las 20:09
- * Fecha de revisión: 13/12/2026
+ * Fecha de revisión: 19/12/2026
  *
  */
 
@@ -87,5 +87,16 @@ class UserPreferencesRepositoryTest {
             repository.saveLastSeenVersionName("1.2.0")
             val savedVersion = repository.lastSeenVersionName.first()
             assertTrue(savedVersion == "1.2.0")
+        }
+
+    @Test
+    fun saveAndReadUserName_returnsCorrectName() =
+        runTest {
+            val defaultName = repository.userName.first()
+            assertTrue(defaultName.isEmpty())
+
+            repository.saveUserName("  Fernando Piñón  ")
+            val savedName = repository.userName.first()
+            assertTrue(savedName == "  Fernando Piñón  ")
         }
 }

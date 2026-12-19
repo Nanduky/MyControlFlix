@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -28,6 +29,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -46,20 +49,20 @@ import kotlinx.coroutines.launch
  * Autor: Fernando Piñón
  * Archivo: ModalDrawer.kt
  * Fecha de creación: 09/07/2025 a las 23:33
- * Fecha de revisión: 06/04/2026
+ * Fecha de revisión: 19/12/2026
  *
  * Gestiona el menú lateral deslizante de la aplicación. *
  */
 
-/** Cabecera del menú lateral (logo, título y subtítulo). */
+/** Cabecera del menú lateral (logo, nombre del conductor, título y subtítulo). */
 @Composable
-private fun DrawerHeader() {
+private fun DrawerHeader(userName: String = "") {
     Box(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .background(MyTheme.colors.background)
-                .padding(start = Dimens.SpacingL, bottom = Dimens.SpacingS),
+                .padding(start = Dimens.SpacingL, end = Dimens.SpacingL, bottom = Dimens.SpacingS),
     ) {
         Column {
             Row(
@@ -67,6 +70,7 @@ private fun DrawerHeader() {
                     Modifier
                         .fillMaxWidth(),
                 horizontalArrangement = Arrangement.Start,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
                     painter = painterResource(R.mipmap.ic_logo_round),
@@ -77,6 +81,22 @@ private fun DrawerHeader() {
                             .size(Dimens.Spacing4XL),
                     tint = Color.Unspecified,
                 )
+                if (userName.isNotBlank()) {
+                    Spacer(modifier = Modifier.width(Dimens.SpacingM))
+                    MyAppText(
+                        text = userName,
+                        color = MyTheme.colors.onBackground,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = Dimens.FontSizeM,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .padding(top = Dimens.SpacingS),
+                    )
+                }
             }
             MyAppText(
                 text = stringResource(R.string.modal_drawer_control_horario),
@@ -167,6 +187,7 @@ fun MyModalDrawer(
     drawerState: DrawerState,
     navController: NavController,
     onNavigate: (route: NavigationDestinations) -> Unit,
+    userName: String = "",
     content: @Composable (() -> Unit),
 ) {
     // Crea un ámbito de corrutinas para manejar la animación del menú lateral
@@ -185,7 +206,7 @@ fun MyModalDrawer(
             ) {
                 Column(modifier = Modifier.fillMaxSize()) {
                     // Cabecera del menú lateral
-                    DrawerHeader()
+                    DrawerHeader(userName = userName)
                     Spacer(modifier = Modifier.height(Dimens.SpacingS))
                     // Contenido del menú lateral
                     Box(

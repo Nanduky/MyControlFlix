@@ -1,16 +1,12 @@
 <!--
     Archivo: TASKS.md
     Fecha de creación: 06/12/2026
-    Última actualización: 13/12/2026
+    Última actualización: 19/12/2026
 -->
 
 # Lista de Tareas Pendientes - MyControlFlix
 
 ## 📋 Tareas Pendientes
-
-- `[ ]` **Nombre de Usuario/Conductor en Ajustes y PDF:**
-  - Añadir campo en `SettingsScreen` para configurar el nombre del usuario/conductor (guardado en DataStore).
-  - Incluir el nombre del conductor en la cabecera de la Hoja Mensual (`DocumentScreen`) y en el informe exportado por `MonthlyPdfGenerator`.
 
 - `[ ]` **Copia de Seguridad y Restauración de Datos (Backup & Restore):**
   - Exportar todas las jornadas de la base de datos a un archivo JSON seguro (`mycontrolflix_backup.json`) desde `SettingsScreen`.
@@ -32,6 +28,7 @@
 
 ## 📑 Historial de Tareas Completadas
 
+- `[x]` **Nombre de Usuario/Conductor en Ajustes, Menú Lateral y PDF:** Configuración del nombre en SettingsScreen (guardado en DataStore), visualización en la cabecera del menú lateral ModalDrawer y en la cabecera del informe PDF.
 - `[x]` **Novedades y Registro de Cambios In-App:** Detección automática de nueva versión al iniciar la app con diálogo emergente de novedades, persistencia de versión vista en DataStore y acceso permanente al historial completo en SettingsScreen.
 - `[x]` **Insertar Extras Manualmente en HomeScreen:** Fila `ExtrasInputRow` en `HomeScreen` con teclado decimal, validación de formato español, cargado automático al editar, diálogo de fusión de extras y respeto de valores manuales en fin de semana.
 - `[x]` **Feedback al Guardar Jornada (HomeScreen):** Banner flotante animado superior de confirmación con fecha del día guardado/actualizado y autocierre de 2.5s.

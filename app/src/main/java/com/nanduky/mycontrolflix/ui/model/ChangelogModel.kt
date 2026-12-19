@@ -7,7 +7,7 @@ import com.nanduky.mycontrolflix.R
  * Autor: Fernando Piñón (nanduky)
  * Archivo: ChangelogModel.kt
  * Fecha de creación: 13/12/2026 a las 11:15
- * Fecha de revisión: 13/12/2026
+ * Fecha de revisión: 19/12/2026
  *
  * Modelo de datos y proveedor estático del historial de novedades de la aplicación.
  */
@@ -29,6 +29,7 @@ object ChangelogProvider {
                 features =
                     listOf(
                         R.string.changelog_v1_2_1_item_1,
+                        R.string.changelog_v1_2_1_item_2,
                     ),
             ),
             ChangelogRelease(

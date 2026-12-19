@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.rememberNavController
 import com.google.android.play.core.appupdate.AppUpdateManager
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
@@ -36,6 +37,7 @@ import com.google.android.play.core.install.InstallStateUpdatedListener
 import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.InstallStatus
 import com.google.android.play.core.install.model.UpdateAvailability
+import com.nanduky.mycontrolflix.data.datastore.UserPreferencesRepository
 import com.nanduky.mycontrolflix.ui.components.MyAppTopAppBar
 import com.nanduky.mycontrolflix.ui.composables.MyModalDrawer
 import com.nanduky.mycontrolflix.ui.theme.MyControlFlixTheme
@@ -48,17 +50,20 @@ import com.nanduky.mycontrolflix.view.core.navigation.navigateToHome
 import com.nanduky.mycontrolflix.view.core.navigation.navigateToSettings
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 /*
  * Autor: Fernando Piñón (nanduky)
  * Archivo: MainActivity.kt
  * Fecha de creación: 26/07/2025 (aprox.)
- * Fecha de revisión: 04/12/2026
+ * Fecha de revisión: 19/12/2026
  *
  */
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    @Inject
+    lateinit var userPreferencesRepository: UserPreferencesRepository
     private lateinit var appUpdateManager: AppUpdateManager
     private var isUpdateDownloaded by mutableStateOf(false)
 
@@ -131,10 +136,15 @@ class MainActivity : ComponentActivity() {
                     mutableStateOf<@Composable RowScope.() -> Unit>({})
                 }
 
+                val userName by userPreferencesRepository.userName.collectAsStateWithLifecycle(
+                    initialValue = "",
+                )
+
                 // Crea el menú lateral deslizante
                 MyModalDrawer(
                     drawerState = drawerState,
                     navController = navController,
+                    userName = userName,
                     onNavigate = { route ->
 
                         when (route) {

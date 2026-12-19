@@ -32,6 +32,7 @@ import kotlin.time.Duration.Companion.seconds
  * Autor: Fernando Piñón (nanduky)
  * Archivo: ArchiveMonthDetailViewModel.kt
  * Fecha de creación: 01/12/2026 a las 19:20
+ * Fecha de revisión 19/12/2026
  */
 
 @HiltViewModel
@@ -160,6 +161,13 @@ class ArchiveMonthDetailViewModel
                         1.5f
                     }
 
+                val savedUserName =
+                    try {
+                        userPreferencesRepository.userName.first()
+                    } catch (_: Exception) {
+                        ""
+                    }
+
                 homeRepository.getDiasDelMes(mes = mes, anio = anio).collect { diasFromDb ->
                     val tieneRegistros = diasFromDb.any { it.totalMinutos > 0 || it.tipoActividad != null }
                     if (!tieneRegistros) {
@@ -186,6 +194,7 @@ class ArchiveMonthDetailViewModel
                             dias = listaConExtras,
                             numDiasMes = listaConExtras.size,
                             zoomLevel = savedZoom,
+                            userName = savedUserName,
                             totales = calculateTotals(listaConExtras),
                         )
                     }

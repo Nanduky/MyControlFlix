@@ -29,7 +29,7 @@ import kotlin.time.Duration.Companion.seconds
 * Autor: Fernando Piñón (nanduky)
 * Archivo: DocumentViewModel.kt
 * Fecha de creación: 02/11/2025 a las 19:26
-* Fecha de revisión 12/12/2026
+* Fecha de revisión 19/12/2026
 *
 */
 
@@ -205,6 +205,12 @@ class DocumentViewModel
                     } catch (_: Exception) {
                         1.5f
                     }
+                val savedUserName =
+                    try {
+                        userPreferencesRepository.userName.first()
+                    } catch (_: Exception) {
+                        ""
+                    }
 
                 // Esto se queda escuchando a la DB. Si editas en Home, esto salta solo.
                 useCaseGetLastMonthData().collect { diasFromDb ->
@@ -240,6 +246,7 @@ class DocumentViewModel
                             dias = listaConExtras,
                             numDiasMes = listaConExtras.size,
                             zoomLevel = savedZoom,
+                            userName = savedUserName,
                             totales = calculateTotals(listaConExtras),
                         )
                     }
@@ -360,6 +367,7 @@ data class DocumentState(
     val fechasSeleccionadas: List<String> = emptyList(),
     val showUndoDeleteSnackbar: Boolean = false,
     val deletedDaysCount: Int = 0,
+    val userName: String = "",
 )
 
 /**
