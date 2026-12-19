@@ -112,11 +112,7 @@ object MonthlyPdfGenerator {
         val mesCapitalizado = mesNombre.replaceFirstChar { it.titlecase(localeEs) }
         val baseName = String.format(Locale.ROOT, "%02d %s %d", mes, mesNombre, anio)
         val fileName = "$baseName.pdf"
-        val tituloDocumento =
-            context.getString(
-                R.string.archive_month_pdf_title,
-                String.format(Locale.ROOT, "%02d %s %d", mes, mesCapitalizado, anio),
-            )
+        val tituloDocumento = "$mesCapitalizado $anio"
 
         val pdfDocument = PdfDocument()
         val pageInfo =
@@ -152,29 +148,6 @@ object MonthlyPdfGenerator {
     ) {
         canvas.drawColor(Color.WHITE)
 
-        val titlePaint =
-            Paint().apply {
-                isAntiAlias = true
-                color = HEADER_BLUE_HEX.toColorInt()
-                textSize = 15f
-                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-                textAlign = Paint.Align.LEFT
-            }
-        canvas.drawText(title, MARGIN_HORIZONTAL, MARGIN_TOP, titlePaint)
-
-        if (state.userName.isNotBlank()) {
-            val driverPaint =
-                Paint().apply {
-                    isAntiAlias = true
-                    color = HEADER_BLUE_HEX.toColorInt()
-                    textSize = 13f
-                    typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-                    textAlign = Paint.Align.RIGHT
-                }
-            val driverText = context.getString(R.string.driver_label, state.userName)
-            canvas.drawText(driverText, PAGE_WIDTH_A4_LANDSCAPE - MARGIN_HORIZONTAL, MARGIN_TOP, driverPaint)
-        }
-
         val anchosColumnas =
             listOf(
                 64f, // Fecha
@@ -196,6 +169,31 @@ object MonthlyPdfGenerator {
 
         val totalTableWidth = anchosColumnas.sum()
         val startX = ((PAGE_WIDTH_A4_LANDSCAPE - totalTableWidth) / 2f).coerceAtLeast(MARGIN_HORIZONTAL)
+        val endX = startX + totalTableWidth
+
+        val titlePaint =
+            Paint().apply {
+                isAntiAlias = true
+                color = Color.BLACK
+                textSize = 15f
+                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                textAlign = Paint.Align.LEFT
+            }
+        canvas.drawText(title, startX, MARGIN_TOP, titlePaint)
+
+        if (state.userName.isNotBlank()) {
+            val driverPaint =
+                Paint().apply {
+                    isAntiAlias = true
+                    color = Color.BLACK
+                    textSize = 13f
+                    typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                    textAlign = Paint.Align.RIGHT
+                }
+            val driverText = context.getString(R.string.driver_label, state.userName)
+            canvas.drawText(driverText, endX, MARGIN_TOP, driverPaint)
+        }
+
         val startY = MARGIN_TOP + 14f
 
         val diasVacacionesLaborables =
