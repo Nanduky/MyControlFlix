@@ -7,7 +7,7 @@ import com.nanduky.mycontrolflix.R
  * Autor: Fernando Piñón (nanduky)
  * Archivo: ChangelogModel.kt
  * Fecha de creación: 13/12/2026 a las 11:15
- * Fecha de revisión: 19/12/2026
+ * Fecha de revisión: 20/12/2026
  *
  * Modelo de datos y proveedor estático del historial de novedades de la aplicación.
  */
@@ -19,10 +19,18 @@ data class ChangelogRelease(
 )
 
 object ChangelogProvider {
-    const val CURRENT_VERSION_NAME = "1.2.1"
+    const val CURRENT_VERSION_NAME = "1.2.2"
 
     val releases: List<ChangelogRelease> =
         listOf(
+            ChangelogRelease(
+                versionName = "1.2.2",
+                releaseDate = "20/12/2026",
+                features =
+                    listOf(
+                        R.string.changelog_v1_2_2_item_1,
+                    ),
+            ),
             ChangelogRelease(
                 versionName = "1.2.1",
                 releaseDate = "13/12/2026",

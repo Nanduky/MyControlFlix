@@ -1,6 +1,6 @@
 <!--
     Archivo: strings.xml
-    Última actualización: 19/12/2026
+    Última actualización: 20/12/2026
 -->
 <resources>
     // AndroidManifest.xml
@@ -252,6 +252,8 @@
     <string name="settings_changelog_button">Novedades e historial de cambios</string>
     <string name="settings_current_version_label">Versión instalada: %1$s</string>
 
+    <!-- Versión 1.2.2 -->
+    <string name="changelog_v1_2_2_item_1">• Perfil del conductor: Configuración del nombre del usuario/conductor desde Ajustes, visualización en el menú lateral e impresión en la cabecera del PDF.</string>
 
     <!-- Versión 1.2.1 -->
     <string name="changelog_v1_2_1_item_1">• Corrección visual: Los bordes dinámicos de botones y menús ahora se muestran correctamente sin importar si el teléfono está en modo claro u oscuro.</string>
