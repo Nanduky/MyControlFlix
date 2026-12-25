@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.Flow
  * Autor: Fernando Piñón (nanduky)
  * Archivo: HomeRepository.kt
  * Fecha de creación: 02/11/2025 a las 16:08
+ * Fecha de revisión: 25/12/2026
  *
  */
 
@@ -40,5 +41,7 @@ interface HomeRepository {
 
     /** Devuelve un mapa (mes 1..12 -> días trabajados) para un año concreto. */
     fun getDiasTrabajadosPorMes(anio: Int): Flow<Map<Int, Int>>
-}
 
+    /** Obtiene todos los días registrados en la base de datos para copias de seguridad. */
+    suspend fun getAllDias(): List<Dia>
+}

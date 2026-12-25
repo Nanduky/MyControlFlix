@@ -1,16 +1,12 @@
 <!--
     Archivo: TASKS.md
     Fecha de creación: 06/12/2026
-    Última actualización: 19/12/2026
+    Última actualización: 25/12/2026
 -->
 
 # Lista de Tareas Pendientes - MyControlFlix
 
 ## 📋 Tareas Pendientes
-
-- `[ ]` **Copia de Seguridad y Restauración de Datos (Backup & Restore):**
-  - Exportar todas las jornadas de la base de datos a un archivo JSON seguro (`mycontrolflix_backup.json`) desde `SettingsScreen`.
-  - Restaurar e importar un archivo de copia de seguridad previa con confirmación y prevención de pérdida de datos.
 
 - `[ ]` **Selector de Tema (Claro / Oscuro / Seguir Sistema) en Ajustes:**
   - Añadir selector en `SettingsScreen` para elegir entre Modo Oscuro, Modo Claro o Seguir al Sistema (persistido en DataStore).
@@ -28,6 +24,7 @@
 
 ## 📑 Historial de Tareas Completadas
 
+- `[x]` **Copia de Seguridad y Restauración de Datos (Backup & Restore):** Exportación e importación manual de todas las jornadas registradas a archivo JSON seguro desde SettingsScreen con Storage Access Framework (SAF), validación previa de backup, diálogo de confirmación y blindaje con tests unitarios.
 - `[x]` **Nombre de Usuario/Conductor en Ajustes, Menú Lateral y PDF:** Configuración del nombre en SettingsScreen (guardado en DataStore), visualización en la cabecera del menú lateral ModalDrawer y en la cabecera del informe PDF.
 - `[x]` **Novedades y Registro de Cambios In-App:** Detección automática de nueva versión al iniciar la app con diálogo emergente de novedades, persistencia de versión vista en DataStore y acceso permanente al historial completo en SettingsScreen.
 - `[x]` **Insertar Extras Manualmente en HomeScreen:** Fila `ExtrasInputRow` en `HomeScreen` con teclado decimal, validación de formato español, cargado automático al editar, diálogo de fusión de extras y respeto de valores manuales en fin de semana.

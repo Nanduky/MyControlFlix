@@ -14,6 +14,7 @@ import javax.inject.Inject
  * Autor: Fernando Piñón (nanduky)
  * Archivo: HomeRepositoryImpl.kt
  * Fecha de creación: 02/11/2025 a las 16:13
+ * Fecha de revisión: 25/12/2026
  *
  */
 
@@ -65,5 +66,6 @@ class HomeRepositoryImpl
         override suspend fun resetDaysByDates(fechas: List<String>) {
             diaDao.resetDiasByFechas(fechas)
         }
-    }
 
+        override suspend fun getAllDias(): List<Dia> = diaDao.getAllDias().map { it.toDomain() }
+    }

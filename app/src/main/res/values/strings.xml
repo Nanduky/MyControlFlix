@@ -1,6 +1,6 @@
 <!--
     Archivo: strings.xml
-    Última actualización: 20/12/2026
+    Última actualización: 25/12/2026
 -->
 <resources>
     // AndroidManifest.xml
@@ -251,6 +251,21 @@
     <string name="changelog_dialog_button_ok">Entendido</string>
     <string name="settings_changelog_button">Novedades e historial de cambios</string>
     <string name="settings_current_version_label">Versión instalada: %1$s</string>
+
+    // Backup &amp; Restore
+    <string name="settings_info_section_title">Información</string>
+    <string name="settings_backup_section_title">Copias de seguridad</string>
+    <string name="settings_backup_export_title">Guardar copia de seguridad</string>
+    <string name="settings_backup_export_subtitle">Guarda un archivo .json seguro con todas tus jornadas</string>
+    <string name="settings_backup_import_title">Recuperar copia de seguridad</string>
+    <string name="settings_backup_import_subtitle">Selecciona un archivo .json previo para restaurar tus jornadas</string>
+    <string name="settings_backup_restore_dialog_message">Copia creada el %1$s con %2$d jornadas registradas. ¿Deseas importar estos datos?</string>
+    <string name="settings_backup_export_success">Copia de seguridad guardada correctamente</string>
+    <string name="settings_backup_import_success">Se han recuperado %1$d jornadas correctamente</string>
+    <string name="settings_backup_error">Error en la copia de seguridad: %1$s</string>
+
+    <!-- Versión 1.3.0 -->
+    <string name="changelog_v1_3_0_item_1">• Copias de seguridad: Guarda y recupera un archivo de seguridad seguro con todas tus jornadas desde la pantalla de Ajustes.</string>
 
     <!-- Versión 1.2.2 -->
     <string name="changelog_v1_2_2_item_1">• Perfil del conductor: Configuración del nombre del usuario/conductor desde Ajustes, visualización en el menú lateral e impresión en la cabecera del PDF.</string>

@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.flow
  * Autor: Fernando Piñón (nanduky)
  * Archivo: FakeDiaDao.kt
  * Fecha de creación: 16/01/2026 a las 18:24
- * Fecha de revisión: 06/12/2026
+ * Fecha de revisión: 25/12/2026
  *
  */
 
@@ -119,5 +119,8 @@ class FakeDiaDao : DiaDao {
                 }
         return flow { emit(conteoPorMes) }
     }
+
+    /** Obtiene todos los días registrados de la lista falsa */
+    override suspend fun getAllDias(): List<DiaEntity> = dias.toList()
 }
 

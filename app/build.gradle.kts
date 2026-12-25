@@ -23,8 +23,8 @@ android {
         applicationId = "com.nanduky.mycontrolflix"
         minSdk = 24
         targetSdk = 36
-        versionCode = 9
-        versionName = "1.2.2"
+        versionCode = 10
+        versionName = "1.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

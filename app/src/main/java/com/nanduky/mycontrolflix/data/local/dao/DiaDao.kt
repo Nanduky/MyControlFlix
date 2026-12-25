@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.Flow
  * Autor: Fernando Piñón (nanduky)
  * Archivo: DiaDao.kt
  * Fecha de creación: 02/11/2025 a las 12:52
- * Fecha de revisión: 06/12/2026
+ * Fecha de revisión: 25/12/2026
  *
  */
 
@@ -96,6 +96,10 @@ interface DiaDao {
             "GROUP BY mes",
     )
     fun getDiasTrabajadosPorMes(anio: Int): Flow<List<MesDiasCount>>
+
+    /** Obtiene todos los días registrados en la base de datos. */
+    @Query("SELECT * FROM tabla_mensual")
+    suspend fun getAllDias(): List<DiaEntity>
 }
 
 data class MesDiasCount(

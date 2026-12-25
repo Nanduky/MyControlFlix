@@ -2,6 +2,12 @@
 
 Todos los cambios notables de **MyControlFlix** quedarán documentados en este archivo.
 
+## Versión 1.3.0 - 2026-12-25
+### Añadido
+- **Copias de Seguridad (Backup & Restore):** Guardado y recuperación manual de todas las jornadas registradas a un archivo JSON seguro desde Ajustes con el selector de archivos nativo de Android (SAF), diálogo de confirmación con resumen de datos y lenguaje cotidiano.
+
+---
+
 ## Versión 1.2.2 - 2026-12-20
 ### Añadido
 - **Perfil del conductor:** Configuración del nombre del usuario/conductor desde Ajustes, visualización en la cabecera del menú lateral y emisión en la cabecera del PDF exportado.
