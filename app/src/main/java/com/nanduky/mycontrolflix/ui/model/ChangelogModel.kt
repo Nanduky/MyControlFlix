@@ -19,10 +19,18 @@ data class ChangelogRelease(
 )
 
 object ChangelogProvider {
-    const val CURRENT_VERSION_NAME = "1.3.1"
+    const val CURRENT_VERSION_NAME = "1.4.0"
 
     val releases: List<ChangelogRelease> =
         listOf(
+            ChangelogRelease(
+                versionName = "1.4.0",
+                releaseDate = "25/12/2026",
+                features =
+                    listOf(
+                        R.string.changelog_v1_4_0_item_1,
+                    ),
+            ),
             ChangelogRelease(
                 versionName = "1.3.1",
                 releaseDate = "25/12/2026",

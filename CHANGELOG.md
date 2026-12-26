@@ -2,6 +2,13 @@
 
 Todos los cambios notables de **MyControlFlix** quedarán documentados en este archivo.
 
+## Versión 1.4.0 - 26/12/2026
+### Añadido
+- **Baja Médica (Otras Actividades):** Registro completo de períodos de baja laboral por rango de fechas (lunes a domingo, incluidos fines de semana), exclusión de días trabajados en las consultas del archivo y renderizado unificado de celdas con el texto "Baja Médica" tanto en la tabla interactiva de `DocumentScreen` como en el informe PDF A4 exportado.
+- **Protección de Datos al Registrar Baja:** Desmarcado automático en el diálogo de candidatos de baja de aquellos días que ya contengan horas trabajadas u otra actividad previa, evitando sobreescrituras accidentales.
+
+---
+
 ## Versión 1.3.0 - 2026-12-25
 ### Añadido
 - **Copias de Seguridad (Backup & Restore):** Guardado y recuperación manual de todas las jornadas registradas a un archivo JSON seguro desde Ajustes con el selector de archivos nativo de Android (SAF), diálogo de confirmación con resumen de datos y lenguaje cotidiano.

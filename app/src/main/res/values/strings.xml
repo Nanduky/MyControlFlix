@@ -276,6 +276,9 @@
     <string name="settings_backup_import_success">Se han recuperado %1$d jornadas correctamente</string>
     <string name="settings_backup_error">Error en la copia de seguridad: %1$s</string>
 
+    <!-- Versión 1.4.0 -->
+    <string name="changelog_v1_4_0_item_1">• Baja médica: Registro completo por rango de fechas (incluidos fines de semana), exclusión de días trabajados en archivo y celdas unidas en la tabla y el PDF.</string>
+
     <!-- Versión 1.3.1 -->
     <string name="changelog_v1_3_1_item_1">• Estabilidad y rendimiento: Corrección del cierre inesperado al arrancar la aplicación y optimización de memoria.</string>
 
