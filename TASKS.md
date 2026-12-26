@@ -8,6 +8,11 @@
 
 ## 📋 Tareas Pendientes
 
+- `[ ]` **Auto-Backup Local Rotativo y Deshacer/Rehacer (Undo/Redo):**
+  - Implementar `AutoBackupManager.kt` para guardar automáticamente una copia snapshot `.json` en `Documentos/TransFlix/Backups/` tras cada acción de guardado, edición o borrado.
+  - Mantener un historial rotativo de las 10 versiones automáticas más recientes eliminando la más antigua cuando se alcance dicho límite.
+  - Añadir acciones/botones de **Deshacer (Undo)** y **Rehacer (Redo)** integrados con `UseCaseImportBackup` para navegar entre los snapshots automáticos.
+
 - `[ ]` **Selector de Tema (Claro / Oscuro / Seguir Sistema) en Ajustes:**
   - Añadir selector en `SettingsScreen` para elegir entre Modo Oscuro, Modo Claro o Seguir al Sistema (persistido en DataStore).
   - Conectar la preferencia a `MyControlFlixTheme(darkTheme = ...)` en `MainActivity` para desacoplarlo definitivamente del SO.
