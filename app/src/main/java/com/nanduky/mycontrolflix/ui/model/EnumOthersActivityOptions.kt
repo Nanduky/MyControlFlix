@@ -7,7 +7,7 @@ import com.nanduky.mycontrolflix.R
  * Autor: Fernando Piñón (nanduky)
  * Archivo: EnumOthersActivityOptions.kt
  * Fecha de creación: 02/10/2025 a las 21:56
- * Fecha de revisión: 07/12/2026
+ * Fecha de revisión: 26/12/2026
  *
  */
 
@@ -22,7 +22,7 @@ enum class EnumOthersActivityOptions(
     @get:StringRes val stringResId: Int,
 ) {
     VACACIONES(stringResId = R.string.enum_others_activity_vacaciones),
-//    BAJA(stringResId = R.string.enum_others_activity_baja),
+    BAJA(stringResId = R.string.enum_others_activity_baja),
 //    ASUNTOS_PROPIOS(stringResId = R.string.enum_others_activity_asuntos_propios),
     FESTIVO(stringResId = R.string.enum_others_activity_festivo),
 //    SANCIONES(stringResId = R.string.enum_others_activity_sanciones),

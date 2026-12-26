@@ -55,7 +55,7 @@ import com.nanduky.mycontrolflix.view.screens.documents.components.DocumentActio
  * Autor: Fernando Piñón (nanduky)
  * Archivo: DocumentScreen.kt
  * Fecha de creación: 27/07/2025 a las 7:56
- * Fecha de revisión: 05/12/2026
+ * Fecha de revisión: 26/12/2026
  *
  * Archivo que contiene la pantalla de Hoja Mensual
  */
@@ -354,6 +354,7 @@ fun TablaDeDocumentos(
     val textoNo = stringResource(R.string.document_screen_no)
     val textoFinde = stringResource(R.string.document_screen_weekend)
     val textoVacaciones = stringResource(R.string.enum_others_activity_vacaciones)
+    val textoBaja = stringResource(R.string.document_screen_baja_medica)
     val textoFestivo = stringResource(R.string.enum_others_activity_festivo)
     val textoHoraDefecto = stringResource(R.string.document_screen_default_time)
 
@@ -401,7 +402,9 @@ fun TablaDeDocumentos(
         Canvas(modifier = Modifier.fillMaxSize()) {
             // calculamos límites (en px) para evitar que la tabla "se escape"
             val minOffsetX =
-                (size.width - totalTableWidthPx * canvasState.escala - marginHorizontalPx).coerceAtMost(marginHorizontalPx)
+                (size.width - totalTableWidthPx * canvasState.escala - marginHorizontalPx).coerceAtMost(
+                    marginHorizontalPx,
+                )
             val filaTramos = if (mostrarFilaTramos) 2 else 0
             val totalTableHeightPx =
                 (state.dias.size + 2 + filaTramos) * cellHeightPx // +1 para cabecera, +1 para totales + filaTramos
@@ -438,6 +441,7 @@ fun TablaDeDocumentos(
                     textoTotales = textoTotales,
                     textoFinde = textoFinde,
                     textoVacaciones = textoVacaciones,
+                    textoBaja = textoBaja,
                     textoFestivo = textoFestivo,
                 )
 
@@ -479,6 +483,7 @@ fun TablaDeDocumentos(
                         textoTotales = textoTotales,
                         textoFinde = textoFinde,
                         textoVacaciones = textoVacaciones,
+                        textoBaja = textoBaja,
                         textoFestivo = textoFestivo,
                     )
                 }
@@ -521,6 +526,7 @@ fun TablaDeDocumentos(
                     textoTotales = textoTotales,
                     textoFinde = textoFinde,
                     textoVacaciones = textoVacaciones,
+                    textoBaja = textoBaja,
                     textoFestivo = textoFestivo,
                 )
 
@@ -564,6 +570,7 @@ fun TablaDeDocumentos(
                         textoTotales = textoTotales,
                         textoFinde = textoFinde,
                         textoVacaciones = textoVacaciones,
+                        textoBaja = textoBaja,
                         textoFestivo = textoFestivo,
                     )
                 }
@@ -645,6 +652,7 @@ private fun dibujarFila(
     textoTotales: String,
     textoFinde: String,
     textoVacaciones: String,
+    textoBaja: String,
     textoFestivo: String,
 ) {
     val isHeader = rowIndex == -1
@@ -663,10 +671,13 @@ private fun dibujarFila(
         ) // 6 = sábado, 7 = domingo
     val esVacaciones =
         !isHeader && !isTotalsRow && dia?.tipoActividad == EnumTipoActividad.VACACIONES
+    val esBaja =
+        !isHeader && !isTotalsRow && dia?.tipoActividad == EnumTipoActividad.BAJA
     val esFestivo =
         !isHeader && !isTotalsRow && dia?.tipoActividad == EnumTipoActividad.FESTIVO
     val esDiaDeRelleno =
-        !isHeader && !isTotalsRow && dia?.totalMinutos == 0 && !esVacaciones && !esFestivo
+        !isHeader && !isTotalsRow && dia?.totalMinutos == 0 && !esVacaciones && !esFestivo &&
+            !esBaja
 
     var currentX = 0f
 
@@ -799,15 +810,20 @@ private fun dibujarFila(
                 !isHeader && colIndex == 2 && esDiaDeRelleno && esFinDeSemana
             val esCeldaInicioVacaciones =
                 !isHeader && colIndex == 2 && esVacaciones
+            val esCeldaInicioBaja =
+                !isHeader && colIndex == 2 && esBaja
             val esCeldaInicioFestivo =
                 !isHeader && colIndex == 2 && esFestivo
 
-            if (esCeldaInicioDeFindeSinTrabajo || esCeldaInicioVacaciones || esCeldaInicioFestivo) {
+            if (esCeldaInicioDeFindeSinTrabajo || esCeldaInicioVacaciones ||
+                esCeldaInicioBaja || esCeldaInicioFestivo
+            ) {
                 // Unimos celdas "Inicio" y "Final"
                 val anchoFinde = anchosPx[colIndex] + anchosPx[colIndex + 1]
                 val textoAMostrar =
                     when {
                         esCeldaInicioVacaciones -> textoVacaciones
+                        esCeldaInicioBaja -> dia.descripcionActividad.ifBlank { textoBaja }
                         esCeldaInicioFestivo -> dia.descripcionActividad.ifBlank { textoFestivo }
                         else -> textoFinde
                     }
@@ -820,7 +836,14 @@ private fun dibujarFila(
                     backgroundColor = backgroundColor,
                     textColor = if (esCeldaInicioFestivo && !isSeleccionada) colores.textoFinDeSemana else textColor,
                     isBold = false,
-                    textAlign = if (esCeldaInicioVacaciones || esCeldaInicioFestivo) Paint.Align.CENTER else Paint.Align.LEFT,
+                    textAlign =
+                        if (esCeldaInicioVacaciones || esCeldaInicioBaja ||
+                            esCeldaInicioFestivo
+                        ) {
+                            Paint.Align.CENTER
+                        } else {
+                            Paint.Align.LEFT
+                        },
                     textPaint = textPaint,
                     borderWidthPx = borderWidthPx,
                     baseFontSizePx = baseFontSizePx,

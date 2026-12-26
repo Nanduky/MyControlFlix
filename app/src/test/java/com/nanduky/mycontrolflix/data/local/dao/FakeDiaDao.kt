@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.flow
  * Autor: Fernando Piñón (nanduky)
  * Archivo: FakeDiaDao.kt
  * Fecha de creación: 16/01/2026 a las 18:24
- * Fecha de revisión: 25/12/2026
+ * Fecha de revisión: 26/12/2026
  *
  */
 
@@ -111,7 +111,8 @@ class FakeDiaDao : DiaDao {
                 .filter { dia ->
                     val partes = dia.fecha.split("/")
                     (dia.totalMinutos > 0 || dia.tipoActividad.isNotBlank()) &&
-                        partes.getOrNull(2)?.toIntOrNull() == anio
+                        partes.getOrNull(2)?.toIntOrNull() == anio &&
+                        dia.tipoActividad != "BAJA"
                 }.groupBy { dia ->
                     dia.fecha.split("/")[1].toInt()
                 }.map { (mes, lista) ->

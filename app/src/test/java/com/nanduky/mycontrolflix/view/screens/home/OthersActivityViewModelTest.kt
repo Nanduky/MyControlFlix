@@ -66,6 +66,47 @@ class OthersActivityViewModelTest {
     }
 
     @Test
+    fun `al seleccionar BAJA abre el dialogo de baja`() {
+        viewModel.onItemSelectedChange(EnumOthersActivityOptions.BAJA)
+
+        assertEquals(EnumOthersActivityOptions.BAJA, viewModel.uiState.value.selectedItem)
+        assertTrue(viewModel.uiState.value.showBajaDialog)
+    }
+
+    @Test
+    fun `al confirmar BAJA guarda los dias seleccionados con EnumTipoActividad BAJA`() =
+        runTest {
+            viewModel.onItemSelectedChange(EnumOthersActivityOptions.BAJA)
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            viewModel.onConfirmBaja()
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            coVerify {
+                homeRepository.saveDay(
+                    match { dia ->
+                        dia.tipoActividad == EnumTipoActividad.BAJA
+                    },
+                )
+            }
+            assertFalse(viewModel.uiState.value.showBajaDialog)
+        }
+
+    @Test
+    fun `al calcular dias de baja incluye fines de semana a diferencia de vacaciones`() =
+        runTest {
+            // Sábado 26/12/2026 a Domingo 27/12/2026
+            viewModel.onItemSelectedChange(EnumOthersActivityOptions.BAJA)
+            viewModel.onBajaStartDateSelected(26, 12, 2026)
+            viewModel.onBajaEndDateSelected(27, 12, 2026)
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            val candidateDays = viewModel.uiState.value.candidateBajaDays
+            assertEquals(2, candidateDays.size)
+            assertTrue(candidateDays.all { it.isChecked })
+        }
+
+    @Test
     fun `al seleccionar FESTIVO abre el dialogo de festivo`() {
         viewModel.onItemSelectedChange(EnumOthersActivityOptions.FESTIVO)
 

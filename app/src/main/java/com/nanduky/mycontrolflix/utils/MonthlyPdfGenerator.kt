@@ -248,6 +248,7 @@ object MonthlyPdfGenerator {
         val textoNo = context.getString(R.string.document_screen_no)
         val textoFinde = context.getString(R.string.document_screen_weekend)
         val textoVacaciones = context.getString(R.string.enum_others_activity_vacaciones)
+        val textoBaja = context.getString(R.string.document_screen_baja_medica)
         val textoFestivo = context.getString(R.string.enum_others_activity_festivo)
         val textoHoraDefecto = context.getString(R.string.document_screen_default_time)
 
@@ -274,8 +275,9 @@ object MonthlyPdfGenerator {
             val yRow = startY + (index + 1) * rowHeight
             val esFinde = dia.fecha.getDayOfWeekAsInt().let { it == 6 || it == 7 }
             val esVacaciones = dia.tipoActividad == EnumTipoActividad.VACACIONES
+            val esBaja = dia.tipoActividad == EnumTipoActividad.BAJA
             val esFestivo = dia.tipoActividad == EnumTipoActividad.FESTIVO
-            val esRelleno = dia.totalMinutos == 0 && !esVacaciones && !esFestivo
+            val esRelleno = dia.totalMinutos == 0 && !esVacaciones && !esBaja && !esFestivo
 
             val textosDia =
                 listOf(
@@ -315,6 +317,7 @@ object MonthlyPdfGenerator {
                 textColor = rowTextColor,
                 textoFinde = textoFinde,
                 textoVacaciones = textoVacaciones,
+                textoBaja = textoBaja,
                 textoFestivo = textoFestivo,
                 bgPaint = bgPaint,
                 borderPaint = borderPaint,
@@ -417,6 +420,7 @@ object MonthlyPdfGenerator {
         textColor: Int,
         textoFinde: String,
         textoVacaciones: String,
+        textoBaja: String,
         textoFestivo: String,
         bgPaint: Paint,
         borderPaint: Paint,
@@ -424,8 +428,9 @@ object MonthlyPdfGenerator {
     ) {
         val esFinde = dia.fecha.getDayOfWeekAsInt().let { it == 6 || it == 7 }
         val esVacaciones = dia.tipoActividad == EnumTipoActividad.VACACIONES
+        val esBaja = dia.tipoActividad == EnumTipoActividad.BAJA
         val esFestivo = dia.tipoActividad == EnumTipoActividad.FESTIVO
-        val esRelleno = dia.totalMinutos == 0 && !esVacaciones && !esFestivo
+        val esRelleno = dia.totalMinutos == 0 && !esVacaciones && !esBaja && !esFestivo
         var currentX = startX
         var col = 0
         while (col < anchos.size) {
@@ -435,11 +440,12 @@ object MonthlyPdfGenerator {
                 col++
                 continue
             }
-            if (col == 2 && ((esFinde && esRelleno) || esVacaciones || esFestivo)) {
+            if (col == 2 && ((esFinde && esRelleno) || esVacaciones || esBaja || esFestivo)) {
                 val anchoUnido = anchos[col] + anchos[col + 1]
                 val textoAMostrar =
                     when {
                         esVacaciones -> textoVacaciones
+                        esBaja -> dia.descripcionActividad.ifBlank { textoBaja }
                         esFestivo -> dia.descripcionActividad.ifBlank { textoFestivo }
                         else -> textoFinde
                     }

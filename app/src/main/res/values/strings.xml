@@ -1,6 +1,6 @@
 <!--
     Archivo: strings.xml
-    Última actualización: 25/12/2026
+    Última actualización: 26/12/2026
 -->
 <resources>
     // AndroidManifest.xml
@@ -131,7 +131,17 @@
         <item quantity="one">Se ha guardado %1$d día de vacaciones.</item>
         <item quantity="other">Se han guardado %1$d días de vacaciones.</item>
     </plurals>
-    <string name="others_activity_save_error">Error al guardar: %1$s</string>
+    <string name="others_activity_baja_dialog_title">Registrar Baja laboral</string>
+    <string name="others_activity_baja_start_date">Fecha inicio</string>
+    <string name="others_activity_baja_end_date">Fecha fin</string>
+    <string name="others_activity_baja_preview_header">Días de baja a registrar (%1$d):</string>
+    <string name="others_activity_baja_invalid_range">La fecha fin no puede ser anterior al inicio.</string>
+    <string name="others_activity_baja_preview_hint">Desmarca los días de baja que no correspondan con la baja.</string>
+    <string name="others_activity_baja_conflict_warning">Aviso: %1$d día(s) tienen datos y se sobrescribirán.</string>
+    <plurals name="others_activity_baja_saved_success">
+        <item quantity="one">Se ha guardado %1$d día de baja laboral.</item>
+        <item quantity="other">Se han guardado %1$d días de baja laboral.</item>
+    </plurals>
     <string name="others_activity_festivo_dialog_title">Registrar Festivo</string>
     <string name="others_activity_festivo_date_label">Fecha del festivo</string>
     <string name="others_activity_festivo_type_label">Tipo de festivo</string>
@@ -142,6 +152,7 @@
     <string name="others_activity_festivo_custom_label">Nombre del festivo (opcional)</string>
     <string name="others_activity_festivo_conflict_warning">Aviso: Esta fecha ya tiene datos y se sobrescribirá.</string>
     <string name="others_activity_festivo_saved_success">Festivo guardado correctamente.</string>
+    <string name="others_activity_save_error">Error al guardar: %1$s</string>
 
     // MyAppFABHome.kt
     <string name="mi_app_fab_home_description_icon_home">Icon home</string>
@@ -193,6 +204,7 @@
     <string name="document_screen_no">NO</string>
     <string name="document_screen_weekend">Fin de semana</string>
     <string name="document_screen_default_time">00:00</string>
+    <string name="document_screen_baja_medica">Baja Médica</string>
 
     // MyAppIconHome.kt
     <string name="go_home_icon_description">Ir a inicio</string>

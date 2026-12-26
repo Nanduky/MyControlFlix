@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.Flow
  * Autor: Fernando Piñón (nanduky)
  * Archivo: DiaDao.kt
  * Fecha de creación: 02/11/2025 a las 12:52
- * Fecha de revisión: 25/12/2026
+ * Fecha de revisión: 26/12/2026
  *
  */
 
@@ -93,6 +93,7 @@ interface DiaDao {
         "SELECT CAST(SUBSTR(fecha, 4, 2) AS INTEGER) AS mes, COUNT(*) AS diasTrabajados " +
             "FROM tabla_mensual " +
             "WHERE SUBSTR(fecha, 7, 4) = CAST(:anio AS TEXT) AND (total_minutos > 0 OR tipo_actividad != '') " +
+            "AND tipo_actividad != 'BAJA' " +
             "GROUP BY mes",
     )
     fun getDiasTrabajadosPorMes(anio: Int): Flow<List<MesDiasCount>>

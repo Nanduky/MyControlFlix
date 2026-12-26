@@ -57,7 +57,7 @@ import kotlinx.coroutines.flow.collectLatest
  * Autor: Fernando Piñón (nanduky)
  * Archivo: OthersActivityScreen.kt
  * Fecha de creación: 26/07/2025 a las 11:19
- * Fecha de revisión: 07/12/2026
+ * Fecha de revisión: 26/12/2026
  *
  */
 
@@ -108,11 +108,16 @@ fun OthersActivityScreen(
         uiState = uiState,
         snackbarHostState = snackbarHostState,
         onItemSelected = othersActivityViewModel::onItemSelectedChange,
-        onStartDateSelected = othersActivityViewModel::onVacacionesStartDateSelected,
-        onEndDateSelected = othersActivityViewModel::onVacacionesEndDateSelected,
+        onVacacionesStartDateSelected = othersActivityViewModel::onVacacionesStartDateSelected,
+        onVacacionesEndDateSelected = othersActivityViewModel::onVacacionesEndDateSelected,
         onToggleVacationDay = othersActivityViewModel::onToggleVacationDay,
         onConfirmVacaciones = othersActivityViewModel::onConfirmVacaciones,
         onDismissVacacionesDialog = othersActivityViewModel::onDismissVacacionesDialog,
+        onBajaStartDateSelected = othersActivityViewModel::onBajaStartDateSelected,
+        onBajaEndDateSelected = othersActivityViewModel::onBajaEndDateSelected,
+        onToggleBajaDay = othersActivityViewModel::onToggleBajaDay,
+        onConfirmBaja = othersActivityViewModel::onConfirmBaja,
+        onDismissBajaDialog = othersActivityViewModel::onDismissBajaDialog,
         onFestivoDateSelected = othersActivityViewModel::onFestivoDateSelected,
         onTipoFestivoSelected = othersActivityViewModel::onTipoFestivoSelected,
         onFestivoCustomDescripcionChanged = othersActivityViewModel::onFestivoCustomDescripcionChanged,
@@ -133,11 +138,16 @@ fun OthersActivityContent(
     navigateToHome: () -> Unit,
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
-    onStartDateSelected: (Int, Int, Int) -> Unit = { _, _, _ -> },
-    onEndDateSelected: (Int, Int, Int) -> Unit = { _, _, _ -> },
+    onVacacionesStartDateSelected: (Int, Int, Int) -> Unit = { _, _, _ -> },
+    onVacacionesEndDateSelected: (Int, Int, Int) -> Unit = { _, _, _ -> },
     onToggleVacationDay: (String) -> Unit = {},
     onConfirmVacaciones: () -> Unit = {},
     onDismissVacacionesDialog: () -> Unit = {},
+    onBajaStartDateSelected: (Int, Int, Int) -> Unit = { _, _, _ -> },
+    onBajaEndDateSelected: (Int, Int, Int) -> Unit = { _, _, _ -> },
+    onToggleBajaDay: (String) -> Unit = {},
+    onConfirmBaja: () -> Unit = {},
+    onDismissBajaDialog: () -> Unit = {},
     onFestivoDateSelected: (Int, Int, Int) -> Unit = { _, _, _ -> },
     onTipoFestivoSelected: (EnumTipoFestivo) -> Unit = {},
     onFestivoCustomDescripcionChanged: (String) -> Unit = {},
@@ -147,11 +157,21 @@ fun OthersActivityContent(
     if (uiState.showVacacionesDialog) {
         VacacionesRangeDialog(
             uiState = uiState,
-            onStartDateSelected = onStartDateSelected,
-            onEndDateSelected = onEndDateSelected,
+            onStartDateSelected = onVacacionesStartDateSelected,
+            onEndDateSelected = onVacacionesEndDateSelected,
             onToggleVacationDay = onToggleVacationDay,
             onConfirm = onConfirmVacaciones,
             onDismiss = onDismissVacacionesDialog,
+        )
+    }
+    if (uiState.showBajaDialog) {
+        BajaRangeDialog(
+            uiState = uiState,
+            onStartDateSelected = onBajaStartDateSelected,
+            onEndDateSelected = onBajaEndDateSelected,
+            onToggleBajaDay = onToggleBajaDay,
+            onConfirm = onConfirmBaja,
+            onDismiss = onDismissBajaDialog,
         )
     }
     if (uiState.showFestivoDialog) {
@@ -247,7 +267,7 @@ private fun VacacionesRangeDialog(
                 }
                 Spacer(modifier = Modifier.height(Dimens.SpacingM))
                 when {
-                    uiState.isInvalidRange -> {
+                    uiState.isInvalidVacacionesRange -> {
                         MyAppText(
                             text = stringResource(R.string.others_activity_vacaciones_invalid_range),
                             fontSize = Dimens.FontSizeS,
@@ -326,12 +346,153 @@ private fun VacacionesRangeDialog(
         confirmButton = {
             TextButton(
                 onClick = onConfirm,
-                enabled = checkedDays.isNotEmpty() && !uiState.isInvalidRange && !uiState.isSaving,
+                enabled = checkedDays.isNotEmpty() && !uiState.isInvalidVacacionesRange && !uiState.isSaving,
             ) {
                 MyAppText(
                     text = stringResource(R.string.my_dialogs_confirm),
                     color =
-                        if (checkedDays.isNotEmpty() && !uiState.isInvalidRange) {
+                        if (checkedDays.isNotEmpty() && !uiState.isInvalidVacacionesRange) {
+                            MyTheme.colors.primary
+                        } else {
+                            MyTheme.colors.onSurface.copy(alpha = 0.38f)
+                        },
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                MyAppText(
+                    text = stringResource(R.string.my_dialogs_cancel),
+                    color = MyTheme.colors.onSurface,
+                )
+            }
+        },
+    )
+}
+
+@Composable
+private fun BajaRangeDialog(
+    uiState: OthersActivityUiState,
+    onStartDateSelected: (Int, Int, Int) -> Unit,
+    onEndDateSelected: (Int, Int, Int) -> Unit,
+    onToggleBajaDay: (String) -> Unit,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val checkedDays = uiState.candidateBajaDays.filter { it.isChecked }
+    val conflictCount = checkedDays.count { it.hasExistingData }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = MyTheme.colors.surface,
+        title = {
+            MyAppText(
+                text = stringResource(R.string.others_activity_baja_dialog_title),
+                fontSize = Dimens.FontSizeL,
+                fontWeight = FontWeight.Bold,
+                color = MyTheme.colors.onSurface,
+            )
+        },
+        text = {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingS),
+                ) {
+                    DateRangeSelectorColumn(
+                        label = stringResource(R.string.others_activity_baja_start_date),
+                        dateText = uiState.bajaStartDate,
+                        dateMillis = uiState.bajaStartMillis,
+                        onDateSelected = onStartDateSelected,
+                        modifier = Modifier.weight(1f),
+                    )
+                    DateRangeSelectorColumn(
+                        label = stringResource(R.string.others_activity_baja_end_date),
+                        dateText = uiState.bajaEndDate,
+                        dateMillis = uiState.bajaEndMillis,
+                        onDateSelected = onEndDateSelected,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                Spacer(modifier = Modifier.height(Dimens.SpacingM))
+                when {
+                    uiState.isInvalidBajaRange -> {
+                        MyAppText(
+                            text = stringResource(R.string.others_activity_baja_invalid_range),
+                            fontSize = Dimens.FontSizeS,
+                            color = MyTheme.colors.error,
+                        )
+                    }
+
+                    else -> {
+                        MyAppText(
+                            text =
+                                stringResource(
+                                    R.string.others_activity_baja_preview_header,
+                                    checkedDays.size,
+                                ),
+                            fontSize = Dimens.FontSizeS,
+                            fontWeight = FontWeight.Bold,
+                            color = MyTheme.colors.onSurface,
+                        )
+                        MyAppText(
+                            text = stringResource(R.string.others_activity_baja_preview_hint),
+                            fontSize = Dimens.FontSizeXS,
+                            color = MyTheme.colors.onSurface.copy(alpha = 0.7f),
+                        )
+                        if (conflictCount > 0) {
+                            Spacer(modifier = Modifier.height(Dimens.SpacingXS))
+                            MyAppText(
+                                text =
+                                    stringResource(
+                                        R.string.others_activity_baja_conflict_warning,
+                                        conflictCount,
+                                    ),
+                                fontSize = Dimens.FontSizeXS,
+                                color = MyTheme.colors.error,
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(Dimens.SpacingS))
+                        LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 220.dp)) {
+                            items(uiState.candidateBajaDays, key = { it.fecha }) { day ->
+                                Row(
+                                    modifier =
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .clickable { onToggleBajaDay(day.fecha) }
+                                            .padding(vertical = 2.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Checkbox(
+                                        checked = day.isChecked,
+                                        onCheckedChange = { onToggleBajaDay(day.fecha) },
+                                        colors =
+                                            CheckboxDefaults.colors(
+                                                checkedColor = MyTheme.colors.primary,
+                                                uncheckedColor = MyTheme.colors.onSurface,
+                                            ),
+                                    )
+                                    MyAppText(
+                                        text = "${day.fecha} (${day.diaSemana})",
+                                        fontSize = Dimens.FontSizeS,
+                                        color = MyTheme.colors.onSurface,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = onConfirm,
+                enabled = checkedDays.isNotEmpty() && !uiState.isInvalidBajaRange && !uiState.isSaving,
+            ) {
+                MyAppText(
+                    text = stringResource(R.string.my_dialogs_confirm),
+                    color =
+                        if (checkedDays.isNotEmpty() && !uiState.isInvalidBajaRange) {
                             MyTheme.colors.primary
                         } else {
                             MyTheme.colors.onSurface.copy(alpha = 0.38f)
