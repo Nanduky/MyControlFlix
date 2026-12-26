@@ -534,19 +534,13 @@ class OthersActivityViewModel
                     workingDates.map { date ->
                         val fechaStr = date.format(DATE_FORMATTER)
                         val existing = homeRepository.getDiaByFecha(fechaStr)
-                        val isFestivo = existing?.tipoActividad == EnumTipoActividad.FESTIVO
                         val hasData =
                             existing != null &&
-                                !isFestivo &&
-                                (
-                                    existing.totalMinutos > 0 ||
-                                        existing.tipoActividad !=
-                                        null
-                                )
+                                (existing.totalMinutos > 0 || existing.tipoActividad != null)
                         ActivityCandidateDay(
                             fecha = fechaStr,
                             diaSemana = fechaStr.toDayOfWeekName(),
-                            isChecked = !isFestivo,
+                            isChecked = !hasData,
                             hasExistingData = hasData,
                         )
                     }
@@ -578,7 +572,7 @@ class OthersActivityViewModel
                         ActivityCandidateDay(
                             fecha = fechaStr,
                             diaSemana = fechaStr.toDayOfWeekName(),
-                            isChecked = true,
+                            isChecked = !hasData,
                             hasExistingData = hasData,
                         )
                     }

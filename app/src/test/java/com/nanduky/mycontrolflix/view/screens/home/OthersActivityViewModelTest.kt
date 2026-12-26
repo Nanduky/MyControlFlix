@@ -42,6 +42,7 @@ class OthersActivityViewModelTest {
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         homeRepository = mockk(relaxed = true)
+        coEvery { homeRepository.getDiaByFecha(any()) } returns null
         viewModel = OthersActivityViewModel(homeRepository)
     }
 
@@ -157,5 +158,63 @@ class OthersActivityViewModelTest {
             assertEquals(1, candidateDays.size)
             assertEquals(fechaFestivoStr, candidateDays.first().fecha)
             assertFalse(candidateDays.first().isChecked)
+        }
+
+    @Test
+    fun `al calcular dias de baja desmarca automaticamente las fechas que ya tienen horas trabajadas`() =
+        runTest {
+            val fechaTrabajada = "21/12/2026"
+            val fechaBaja = "22/12/2026"
+            val diaTrabajado =
+                Dia(
+                    fecha = fechaTrabajada,
+                    diaSemana = "Lunes",
+                    horaInicio = "08:00",
+                    horaFinal = "16:00",
+                    totalMinutos = 480,
+                )
+            coEvery { homeRepository.getDiaByFecha(fechaTrabajada) } returns diaTrabajado
+            coEvery { homeRepository.getDiaByFecha(fechaBaja) } returns null
+
+            viewModel.onItemSelectedChange(EnumOthersActivityOptions.BAJA)
+            viewModel.onBajaStartDateSelected(21, 12, 2026)
+            viewModel.onBajaEndDateSelected(22, 12, 2026)
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            val candidateDays = viewModel.uiState.value.candidateBajaDays
+            assertEquals(2, candidateDays.size)
+            assertEquals(fechaTrabajada, candidateDays[0].fecha)
+            assertFalse(candidateDays[0].isChecked)
+            assertEquals(fechaBaja, candidateDays[1].fecha)
+            assertTrue(candidateDays[1].isChecked)
+        }
+
+    @Test
+    fun `al calcular dias de vacaciones desmarca automaticamente las fechas que ya tienen horas trabajadas`() =
+        runTest {
+            val fechaTrabajada = "21/12/2026"
+            val fechaVacaciones = "22/12/2026"
+            val diaTrabajado =
+                Dia(
+                    fecha = fechaTrabajada,
+                    diaSemana = "Lunes",
+                    horaInicio = "08:00",
+                    horaFinal = "16:00",
+                    totalMinutos = 480,
+                )
+            coEvery { homeRepository.getDiaByFecha(fechaTrabajada) } returns diaTrabajado
+            coEvery { homeRepository.getDiaByFecha(fechaVacaciones) } returns null
+
+            viewModel.onItemSelectedChange(EnumOthersActivityOptions.VACACIONES)
+            viewModel.onVacacionesStartDateSelected(21, 12, 2026)
+            viewModel.onVacacionesEndDateSelected(22, 12, 2026)
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            val candidateDays = viewModel.uiState.value.candidateVacationDays
+            assertEquals(2, candidateDays.size)
+            assertEquals(fechaTrabajada, candidateDays[0].fecha)
+            assertFalse(candidateDays[0].isChecked)
+            assertEquals(fechaVacaciones, candidateDays[1].fecha)
+            assertTrue(candidateDays[1].isChecked)
         }
 }
